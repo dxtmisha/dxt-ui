@@ -1,0 +1,26 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `ArticleContent` показывает тело статьи. Он принимает HTML-строку в `html` или разметку в слоте по умолчанию и задаёт ей читаемый вертикальный ритм; широкие таблицы и блоки кода прокручиваются сами.
+
+**Основные возможности:**
+
+- **Очистка:** `sanitizeHtml` включён по умолчанию
+- **Свои правила:** `sanitizer` заменяет встроенную очистку
+- **Корневой тег:** `tag`
+
+**Типовые сценарии использования:**
+
+- Страница статьи из CMS
+- Справочные и юридические страницы
+
+<Source
+    code={`
+<template>
+  <ArticleContent :html="article.html"/>
+  <ArticleContent><h2>Title</h2><p>Text</p></ArticleContent>
+</template>
+  `}
+    language="html"
+/>
+
+> ArticleContent превращает разметку статьи в читаемую страницу.

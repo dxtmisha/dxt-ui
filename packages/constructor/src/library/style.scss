@@ -6,6 +6,9 @@
 @forward "../constructors/Anchor/style";
 @forward "../constructors/Area/style";
 @forward "../constructors/Arrow/style";
+@forward "../constructors/ArticleCard/style";
+@forward "../constructors/ArticleContent/style";
+@forward "../constructors/ArticleMeta/style";
 @forward "../constructors/Avatar/style";
 @forward "../constructors/Badge/style";
 @forward "../constructors/Bars/style";
@@ -98,6 +101,7 @@
 @forward "../constructors/FieldCounter/style";
 @forward "../constructors/FieldLabel/style";
 @forward "../constructors/FieldMessage/style";
+@forward "../constructors/Figure/style";
 @forward "../constructors/Footer/style";
 @forward "../constructors/Form/style";
 @forward "../constructors/FormattedDate/style";
@@ -184,6 +188,7 @@
 @forward "../constructors/Progress/style";
 @forward "../constructors/ProgressBar/style";
 @forward "../constructors/Quantity/style";
+@forward "../constructors/Quote/style";
 @forward "../constructors/Radio/style";
 @forward "../constructors/Rating/style";
 @forward "../constructors/Result/style";
@@ -197,6 +202,7 @@
 @forward "../constructors/SelectValue/style";
 @forward "../constructors/SelectableArea/style";
 @forward "../constructors/SelectionCard/style";
+@forward "../constructors/Share/style";
 @forward "../constructors/Sidebar/style";
 @forward "../constructors/Skeleton/style";
 @forward "../constructors/SkeletonItem/style";
@@ -219,6 +225,7 @@
 @forward "../constructors/TableFlexRecord/style";
 @forward "../constructors/TableHeaderItem/style";
 @forward "../constructors/TableItem/style";
+@forward "../constructors/TableOfContents/style";
 @forward "../constructors/TableRecord/style";
 @forward "../constructors/Tabs/style";
 @forward "../constructors/TabsNavigation/style";
@@ -227,6 +234,7 @@
 @forward "../constructors/TextLabel/style";
 @forward "../constructors/Textarea/style";
 @forward "../constructors/TextareaAutosize/style";
+@forward "../constructors/Ticker/style";
 @forward "../constructors/TimePicker/style";
 @forward "../constructors/Timeline/style";
 @forward "../constructors/Tooltip/style";

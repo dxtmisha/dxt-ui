@@ -1,0 +1,116 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ArticleContent;
+
+@include ui.initDesignBasic('d1.articleContent') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ArticleContent.mixinArticleContent;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-articleContent-gap: var(--d1-sys-spacing-md);
+    
+    font-family: var(--d1-sys-font-family-basic), sans-serif;
+    @include ui.fontSize(#{var(--d1-sys-font-size-md)});
+    font-weight: var(--d1-sys-font-weight-regular);
+    @include ui.lineHeight(#{var(--d1-sys-lineHeight-md)});
+    letter-spacing: var(--d1-sys-letterSpacing-xl);
+    
+    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    
+    & h2 {
+      margin-top: calc(var(--d1-sys-spacing-lg) * 1.5);
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-headlineSmall)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-headlineSmall)});
+      letter-spacing: var(--d1-sys-letterSpacing-none);
+    }
+    
+    & h3 {
+      margin-top: var(--d1-sys-spacing-lg);
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-lg)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-lg)});
+      letter-spacing: var(--d1-sys-letterSpacing-none);
+    }
+    
+    & h4 {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-md)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-md)});
+      letter-spacing: var(--d1-sys-letterSpacing-sm);
+    }
+    
+    & a {
+      text-underline-offset: var(--d1-ref-spacing-2px);
+      
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+    }
+    
+    & ul, & ol {
+      padding-inline-start: var(--d1-sys-spacing-lg);
+    }
+    
+    & li + li {
+      margin-top: var(--d1-sys-spacing-xs);
+    }
+    
+    & img, & video, & iframe {
+      border-radius: var(--d1-sys-rounded-lg);
+    }
+    
+    & figcaption {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-lg);
+      
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
+    }
+    
+    & blockquote {
+      margin-inline: 0;
+      padding-inline-start: var(--d1-sys-spacing-md);
+      
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      border-inline-start-width: var(--d1-ref-spacing-4px);
+      border-inline-start-style: solid;
+    }
+    
+    & th, & td {
+      padding: var(--d1-sys-spacing-xs);
+      
+      @include ui.textAlign(#{start});
+      
+      border-width: var(--d1-sys-spacing-outline);
+      border-style: solid;
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+    }
+    
+    & pre {
+      padding: var(--d1-sys-spacing-sm);
+      
+      border-radius: var(--d1-sys-rounded-lg);
+      border-width: var(--d1-sys-spacing-outline);
+      border-style: solid;
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+    }
+    
+    & code {
+      font-family: var(--d1-sys-font-family-code), sans-serif;
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

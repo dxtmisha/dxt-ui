@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Ticker` component shows short news in a moving line. The movement stops on hover, on keyboard focus and by the button; with reduced motion the line does not move and is scrolled by hand.
+
+**Key features:**
+
+- **News:** `list` with `label`, `href` and `id`
+- **Speed:** `duration` in seconds of one run
+- **Pause:** `paused`, `controlHide`
+
+**Common use cases:**
+
+- Breaking news in the header
+- Short announcements
+
+<Source
+    code={`
+<template>
+  <Ticker label="Breaking" :list="[{ label: 'Bridge is open', href: '/bridge' }]"/>
+</template>
+  `}
+    language="html"
+/>
+
+> Ticker shows urgent news without taking space from the page.

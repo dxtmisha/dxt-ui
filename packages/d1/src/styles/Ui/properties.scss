@@ -12498,6 +12498,21 @@
         name: 'd1-arrow',
         type: 'component',
       ),
+      'articleCard':(
+        index: 'articleCard',
+        name: 'd1-articleCard',
+        type: 'component',
+      ),
+      'articleContent':(
+        index: 'articleContent',
+        name: 'd1-articleContent',
+        type: 'component',
+      ),
+      'articleMeta':(
+        index: 'articleMeta',
+        name: 'd1-articleMeta',
+        type: 'component',
+      ),
       'avatar':(
         index: 'avatar',
         name: 'd1-avatar',
@@ -12958,6 +12973,11 @@
         name: 'd1-fieldMessage',
         type: 'component',
       ),
+      'figure':(
+        index: 'figure',
+        name: 'd1-figure',
+        type: 'component',
+      ),
       'footer':(
         index: 'footer',
         name: 'd1-footer',
@@ -13388,6 +13408,11 @@
         name: 'd1-quantity',
         type: 'component',
       ),
+      'quote':(
+        index: 'quote',
+        name: 'd1-quote',
+        type: 'component',
+      ),
       'radio':(
         index: 'radio',
         name: 'd1-radio',
@@ -13451,6 +13476,11 @@
       'selectionCard':(
         index: 'selectionCard',
         name: 'd1-selectionCard',
+        type: 'component',
+      ),
+      'share':(
+        index: 'share',
+        name: 'd1-share',
         type: 'component',
       ),
       'sidebar':(
@@ -13563,6 +13593,11 @@
         name: 'd1-tableItem',
         type: 'component',
       ),
+      'tableOfContents':(
+        index: 'tableOfContents',
+        name: 'd1-tableOfContents',
+        type: 'component',
+      ),
       'tableRecord':(
         index: 'tableRecord',
         name: 'd1-tableRecord',
@@ -13601,6 +13636,11 @@
       'textareaAutosize':(
         index: 'textareaAutosize',
         name: 'd1-textareaAutosize',
+        type: 'component',
+      ),
+      'ticker':(
+        index: 'ticker',
+        name: 'd1-ticker',
         type: 'component',
       ),
       'timePicker':(
@@ -13939,6 +13979,21 @@
       'arrow':(
         index: 'arrow',
         name: 'd-arrow',
+        type: 'component',
+      ),
+      'articleCard':(
+        index: 'articleCard',
+        name: 'd-articleCard',
+        type: 'component',
+      ),
+      'articleContent':(
+        index: 'articleContent',
+        name: 'd-articleContent',
+        type: 'component',
+      ),
+      'articleMeta':(
+        index: 'articleMeta',
+        name: 'd-articleMeta',
         type: 'component',
       ),
       'avatar':(
@@ -14401,6 +14456,11 @@
         name: 'd-fieldMessage',
         type: 'component',
       ),
+      'figure':(
+        index: 'figure',
+        name: 'd-figure',
+        type: 'component',
+      ),
       'footer':(
         index: 'footer',
         name: 'd-footer',
@@ -14831,6 +14891,11 @@
         name: 'd-quantity',
         type: 'component',
       ),
+      'quote':(
+        index: 'quote',
+        name: 'd-quote',
+        type: 'component',
+      ),
       'radio':(
         index: 'radio',
         name: 'd-radio',
@@ -14894,6 +14959,11 @@
       'selectionCard':(
         index: 'selectionCard',
         name: 'd-selectionCard',
+        type: 'component',
+      ),
+      'share':(
+        index: 'share',
+        name: 'd-share',
         type: 'component',
       ),
       'sidebar':(
@@ -15006,6 +15076,11 @@
         name: 'd-tableItem',
         type: 'component',
       ),
+      'tableOfContents':(
+        index: 'tableOfContents',
+        name: 'd-tableOfContents',
+        type: 'component',
+      ),
       'tableRecord':(
         index: 'tableRecord',
         name: 'd-tableRecord',
@@ -15044,6 +15119,11 @@
       'textareaAutosize':(
         index: 'textareaAutosize',
         name: 'd-textareaAutosize',
+        type: 'component',
+      ),
+      'ticker':(
+        index: 'ticker',
+        name: 'd-ticker',
         type: 'component',
       ),
       'timePicker':(

@@ -1,0 +1,19 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinTableOfContents {
+  min-width: 0;
+  @include ui.wrapAnywhere;
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__link {
+    display: block;
+    padding-inline-start: calc(var(--sys-level, 0) * #{ui.v('??indent', 1em)});
+    color: inherit;
+    text-decoration: none;
+  }
+}

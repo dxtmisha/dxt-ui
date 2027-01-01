@@ -204,6 +204,14 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Placeholder" name="component-placeholder"/>
         <DemoLink label="Price" name="component-price"/>
         <DemoLink label="ProductCard" name="component-product-card"/>
+        <DemoLink label="ArticleCard" name="component-article-card"/>
+        <DemoLink label="ArticleContent" name="component-article-content"/>
+        <DemoLink label="ArticleMeta" name="component-article-meta"/>
+        <DemoLink label="Figure" name="component-figure"/>
+        <DemoLink label="Quote" name="component-quote"/>
+        <DemoLink label="Share" name="component-share"/>
+        <DemoLink label="TableOfContents" name="component-table-of-contents"/>
+        <DemoLink label="Ticker" name="component-ticker"/>
         <DemoLink label="Progress" name="component-progress"/>
         <DemoLink label="ProgressBar" name="component-progress-bar"/>
         <DemoLink label="Quantity" name="component-quantity"/>

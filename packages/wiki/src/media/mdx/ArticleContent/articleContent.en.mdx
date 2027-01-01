@@ -1,0 +1,26 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ArticleContent` component shows the body of an article. It takes an HTML string in `html` or markup in the default slot and gives it a readable vertical rhythm; wide tables and code blocks scroll by themselves.
+
+**Key features:**
+
+- **Sanitizing:** `sanitizeHtml` is on by default
+- **Own rules:** `sanitizer` replaces the built-in cleaning
+- **Root tag:** `tag`
+
+**Common use cases:**
+
+- Article page filled from a CMS
+- Help and legal pages
+
+<Source
+    code={`
+<template>
+  <ArticleContent :html="article.html"/>
+  <ArticleContent><h2>Title</h2><p>Text</p></ArticleContent>
+</template>
+  `}
+    language="html"
+/>
+
+> ArticleContent turns raw article markup into a readable page.

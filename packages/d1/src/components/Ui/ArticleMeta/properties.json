@@ -1,0 +1,28 @@
+{
+  "main": "{d.articleMeta}",
+  "gap": "{sys.spacing.sm}",
+  "color": "{sys.palette.onSurface}",
+  "link|font": "{font.bodySmall}",
+  "#image": {
+    "width": "{ref.spacing.24px}",
+    "height": "{ref.spacing.24px}",
+    "border-radius": "{sys.rounded.full}"
+  },
+  "#author": {
+    "gap": "{sys.spacing.xs}",
+    "link|font": "{font.labelMedium}",
+    "focus-visible": {
+      "outline": "{outline.md}",
+      "outline-offset": "{ref.spacing.2px}"
+    }
+  },
+  "#date": {
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#readingTime": {
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#views": {
+    "color-opacity": "{sys.opacity.surface.medium}"
+  }
+}

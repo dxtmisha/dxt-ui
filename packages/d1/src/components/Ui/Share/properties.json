@@ -1,0 +1,11 @@
+{
+  "main": "{d.share}",
+  "gap": "{sys.spacing.xs}",
+  "color": "{sys.palette.onSurface}",
+  "#list": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#button": {},
+  "#status": {},
+  "~vertical": {}
+}

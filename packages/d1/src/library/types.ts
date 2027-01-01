@@ -9,6 +9,9 @@ import _D1AlertLink from '../components/Ui/AlertLink/D1AlertLink.vue'
 import _D1Anchor from '../components/Ui/Anchor/D1Anchor.vue'
 import _D1Area from '../components/Ui/Area/D1Area.vue'
 import _D1Arrow from '../components/Ui/Arrow/D1Arrow.vue'
+import _D1ArticleCard from '../components/Ui/ArticleCard/D1ArticleCard.vue'
+import _D1ArticleContent from '../components/Ui/ArticleContent/D1ArticleContent.vue'
+import _D1ArticleMeta from '../components/Ui/ArticleMeta/D1ArticleMeta.vue'
 import _D1Avatar from '../components/Ui/Avatar/D1Avatar.vue'
 import _D1Badge from '../components/Ui/Badge/D1Badge.vue'
 import _D1Bars from '../components/Ui/Bars/D1Bars.vue'
@@ -101,6 +104,7 @@ import _D1Field from '../components/Ui/Field/D1Field.vue'
 import _D1FieldCounter from '../components/Ui/FieldCounter/D1FieldCounter.vue'
 import _D1FieldLabel from '../components/Ui/FieldLabel/D1FieldLabel.vue'
 import _D1FieldMessage from '../components/Ui/FieldMessage/D1FieldMessage.vue'
+import _D1Figure from '../components/Ui/Figure/D1Figure.vue'
 import _D1Footer from '../components/Ui/Footer/D1Footer.vue'
 import _D1Form from '../components/Ui/Form/D1Form.vue'
 import _D1FormattedDate from '../components/Ui/FormattedDate/D1FormattedDate.vue'
@@ -187,6 +191,7 @@ import _D1ProductCard from '../components/Ui/ProductCard/D1ProductCard.vue'
 import _D1Progress from '../components/Ui/Progress/D1Progress.vue'
 import _D1ProgressBar from '../components/Ui/ProgressBar/D1ProgressBar.vue'
 import _D1Quantity from '../components/Ui/Quantity/D1Quantity.vue'
+import _D1Quote from '../components/Ui/Quote/D1Quote.vue'
 import _D1Radio from '../components/Ui/Radio/D1Radio.vue'
 import _D1Rating from '../components/Ui/Rating/D1Rating.vue'
 import _D1Result from '../components/Ui/Result/D1Result.vue'
@@ -200,6 +205,7 @@ import _D1Select from '../components/Ui/Select/D1Select.vue'
 import _D1SelectValue from '../components/Ui/SelectValue/D1SelectValue.vue'
 import _D1SelectableArea from '../components/Ui/SelectableArea/D1SelectableArea.vue'
 import _D1SelectionCard from '../components/Ui/SelectionCard/D1SelectionCard.vue'
+import _D1Share from '../components/Ui/Share/D1Share.vue'
 import _D1Sidebar from '../components/Ui/Sidebar/D1Sidebar.vue'
 import _D1Skeleton from '../components/Ui/Skeleton/D1Skeleton.vue'
 import _D1SkeletonItem from '../components/Ui/SkeletonItem/D1SkeletonItem.vue'
@@ -222,6 +228,7 @@ import _D1TableFlexItem from '../components/Ui/TableFlexItem/D1TableFlexItem.vue
 import _D1TableFlexRecord from '../components/Ui/TableFlexRecord/D1TableFlexRecord.vue'
 import _D1TableHeaderItem from '../components/Ui/TableHeaderItem/D1TableHeaderItem.vue'
 import _D1TableItem from '../components/Ui/TableItem/D1TableItem.vue'
+import _D1TableOfContents from '../components/Ui/TableOfContents/D1TableOfContents.vue'
 import _D1TableRecord from '../components/Ui/TableRecord/D1TableRecord.vue'
 import _D1Tabs from '../components/Ui/Tabs/D1Tabs.vue'
 import _D1TabsNavigation from '../components/Ui/TabsNavigation/D1TabsNavigation.vue'
@@ -230,6 +237,7 @@ import _D1TextDescription from '../components/Ui/TextDescription/D1TextDescripti
 import _D1TextLabel from '../components/Ui/TextLabel/D1TextLabel.vue'
 import _D1Textarea from '../components/Ui/Textarea/D1Textarea.vue'
 import _D1TextareaAutosize from '../components/Ui/TextareaAutosize/D1TextareaAutosize.vue'
+import _D1Ticker from '../components/Ui/Ticker/D1Ticker.vue'
 import _D1TimePicker from '../components/Ui/TimePicker/D1TimePicker.vue'
 import _D1Timeline from '../components/Ui/Timeline/D1Timeline.vue'
 import _D1Tooltip from '../components/Ui/Tooltip/D1Tooltip.vue'
@@ -248,6 +256,9 @@ declare module '@vue/runtime-core' {
     D1Anchor: typeof _D1Anchor
     D1Area: typeof _D1Area
     D1Arrow: typeof _D1Arrow
+    D1ArticleCard: typeof _D1ArticleCard
+    D1ArticleContent: typeof _D1ArticleContent
+    D1ArticleMeta: typeof _D1ArticleMeta
     D1Avatar: typeof _D1Avatar
     D1Badge: typeof _D1Badge
     D1Bars: typeof _D1Bars
@@ -340,6 +351,7 @@ declare module '@vue/runtime-core' {
     D1FieldCounter: typeof _D1FieldCounter
     D1FieldLabel: typeof _D1FieldLabel
     D1FieldMessage: typeof _D1FieldMessage
+    D1Figure: typeof _D1Figure
     D1Footer: typeof _D1Footer
     D1Form: typeof _D1Form
     D1FormattedDate: typeof _D1FormattedDate
@@ -426,6 +438,7 @@ declare module '@vue/runtime-core' {
     D1Progress: typeof _D1Progress
     D1ProgressBar: typeof _D1ProgressBar
     D1Quantity: typeof _D1Quantity
+    D1Quote: typeof _D1Quote
     D1Radio: typeof _D1Radio
     D1Rating: typeof _D1Rating
     D1Result: typeof _D1Result
@@ -439,6 +452,7 @@ declare module '@vue/runtime-core' {
     D1SelectValue: typeof _D1SelectValue
     D1SelectableArea: typeof _D1SelectableArea
     D1SelectionCard: typeof _D1SelectionCard
+    D1Share: typeof _D1Share
     D1Sidebar: typeof _D1Sidebar
     D1Skeleton: typeof _D1Skeleton
     D1SkeletonItem: typeof _D1SkeletonItem
@@ -461,6 +475,7 @@ declare module '@vue/runtime-core' {
     D1TableFlexRecord: typeof _D1TableFlexRecord
     D1TableHeaderItem: typeof _D1TableHeaderItem
     D1TableItem: typeof _D1TableItem
+    D1TableOfContents: typeof _D1TableOfContents
     D1TableRecord: typeof _D1TableRecord
     D1Tabs: typeof _D1Tabs
     D1TabsNavigation: typeof _D1TabsNavigation
@@ -469,6 +484,7 @@ declare module '@vue/runtime-core' {
     D1TextLabel: typeof _D1TextLabel
     D1Textarea: typeof _D1Textarea
     D1TextareaAutosize: typeof _D1TextareaAutosize
+    D1Ticker: typeof _D1Ticker
     D1TimePicker: typeof _D1TimePicker
     D1Timeline: typeof _D1Timeline
     D1Tooltip: typeof _D1Tooltip

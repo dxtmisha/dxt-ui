@@ -1,0 +1,27 @@
+{
+  "main": "{d.quote}",
+  "gap": "{sys.spacing.sm}",
+  "padding-inline-start": "{sys.spacing.md}",
+  "border-inline-start-style": "solid",
+  "border-inline-start-width": "{ref.spacing.4px}",
+  "border-color": "{sys.palette.primary}",
+  "color": "{sys.palette.onSurface}",
+  "#text": {
+    "link|font": "{font.titleLarge}"
+  },
+  "#footer": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#image": {
+    "width": "{ref.spacing.16px} * 2",
+    "height": "{ref.spacing.16px} * 2",
+    "border-radius": "{sys.rounded.full}"
+  },
+  "#author": {
+    "link|font": "{font.labelLarge}"
+  },
+  "#role": {
+    "link|font": "{font.bodySmall}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  }
+}

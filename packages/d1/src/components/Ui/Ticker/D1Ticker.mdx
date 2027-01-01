@@ -1,0 +1,39 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as Ticker from './D1Ticker.stories'
+import {TickerWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={Ticker}/>
+<StorybookMain
+    name={TickerWikiStorybook.getName()}
+    description={TickerWikiStorybook.getDescription()}
+    story={Ticker.Ticker}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'Ticker'} type={'ticker'}/>
+
+<StorybookDescriptions componentName={'Ticker'} type={'slots'}/>
+<Canvas of={Ticker.TickerSlots}/>
+
+<StorybookDescriptions componentName={'Ticker'} type={'event.updatePaused'}/>
+<Canvas of={Ticker.TickerEventPaused}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

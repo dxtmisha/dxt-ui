@@ -1,0 +1,40 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinFigure {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  @include ui.wrapAnywhere;
+
+  &__media {
+    min-width: 0;
+
+    > * {
+      display: block;
+      max-width: 100%;
+    }
+  }
+
+  // The picture defines the height of the figure even if the image component is positioned absolutely
+  & &__image {
+    display: block;
+    position: relative;
+    width: 100%;
+
+    img {
+      display: block;
+      height: auto;
+    }
+  }
+
+  &__caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  &__source a {
+    color: inherit;
+  }
+}

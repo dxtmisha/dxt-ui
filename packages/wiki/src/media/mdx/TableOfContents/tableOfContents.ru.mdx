@@ -1,0 +1,28 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `TableOfContents` — навигация внутри статьи. Пункты — ссылки-якоря на заголовки, а читаемый заголовок отмечается `aria-current`.
+
+**Основные возможности:**
+
+- **Пункты:** `list` с `id`, `label` и `level`
+- **Текущий заголовок:** следует за прокруткой или задаётся `selected`
+- **Линия чтения:** `offset`, отслеживание отключается `observeHide`
+
+**Типовые сценарии использования:**
+
+- Длинные статьи и руководства
+- Страницы документации
+
+<Source
+    code={`
+<template>
+  <TableOfContents
+    label="Contents"
+    :list="[{ id: 'start', label: 'How it began' }]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> TableOfContents показывает читателю, где он находится в длинной статье.

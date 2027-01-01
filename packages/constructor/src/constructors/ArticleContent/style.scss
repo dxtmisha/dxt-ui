@@ -1,0 +1,42 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinArticleContent {
+  min-width: 0;
+  @include ui.wrapAnywhere;
+
+  > * {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  > * + * {
+    margin-top: ui.v('??gap', 1em);
+  }
+
+  img,
+  video,
+  iframe {
+    max-width: 100%;
+  }
+
+  img,
+  video {
+    height: auto;
+  }
+
+  figure {
+    margin-inline: 0;
+  }
+
+  // A wide table or code block scrolls itself instead of widening the page
+  table {
+    border-collapse: collapse;
+  }
+
+  table,
+  pre {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}

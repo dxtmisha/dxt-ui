@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `Quote` выводит цитату тегом `blockquote`, а автора — в её подписи.
+
+**Основные возможности:**
+
+- **Текст:** `text` или слот по умолчанию
+- **Автор:** `author`, `role`, `image`
+- **Источник:** `cite`
+
+**Типовые сценарии использования:**
+
+- Прямая речь в новости
+- Отзывы и заявления
+
+<Source
+    code={`
+<template>
+  <Quote text="We waited for ten years." author="Anna Lee" role="Resident"/>
+</template>
+  `}
+    language="html"
+/>
+
+> Quote выделяет прямую речь из текста статьи.

@@ -232,6 +232,11 @@ export class TextInclude {
     return this.get('textCopy')
   }
 
+  /** Copy link text / Текст копирования ссылки */
+  get copyLink(): string | undefined {
+    return this.get('textCopyLink')
+  }
+
   /** Crop text / Текст кадрирования */
   get crop(): string | undefined {
     return this.get('textCrop')
@@ -270,6 +275,11 @@ export class TextInclude {
   /** Dropzone default text / Текст области загрузки по умолчанию */
   get dropzone(): string | undefined {
     return this.get('textDropzone')
+  }
+
+  /** Email text / Текст электронной почты */
+  get email(): string | undefined {
+    return this.get('textEmail')
   }
 
   /** Edit text / Текст редактирования */
@@ -601,6 +611,11 @@ export class TextInclude {
     return this.get('textRating')
   }
 
+  /** Reading time text / Текст времени чтения */
+  get readingTime(): string | undefined {
+    return this.get('textReadingTime')
+  }
+
   /** Regenerate response action text / Текст действия повторной генерации ответа */
   get regenerate(): string | undefined {
     return this.get('textRegenerate')
@@ -681,6 +696,11 @@ export class TextInclude {
     return this.get('textSend')
   }
 
+  /** Share text / Текст кнопки «Поделиться» */
+  get share(): string | undefined {
+    return this.get('textShare')
+  }
+
   /** Show text / Текст показа */
   get show(): string | undefined {
     return this.get('textShow')
@@ -689,6 +709,11 @@ export class TextInclude {
   /** Slide text / Текст слайда */
   get slide(): string | undefined {
     return this.get('textSlide')
+  }
+
+  /** Source text / Текст источника */
+  get source(): string | undefined {
+    return this.get('textSource')
   }
 
   /** Start date text / Текст начальной даты */
@@ -706,9 +731,19 @@ export class TextInclude {
     return this.get('textSymbol')
   }
 
+  /** Table of contents text / Текст оглавления */
+  get tableOfContents(): string | undefined {
+    return this.get('textTableOfContents')
+  }
+
   /** Thumbnails text / Текст миниатюр */
   get thumbnails(): string | undefined {
     return this.get('textThumbnails')
+  }
+
+  /** Ticker text / Текст бегущей строки */
+  get ticker(): string | undefined {
+    return this.get('textTicker')
   }
 
   /** Today text / Текст "сегодня" */
@@ -793,6 +828,11 @@ export class TextInclude {
   /** Volume control text / Текст управления громкостью */
   get videoVolume(): string | undefined {
     return this.get('textVideoVolume')
+  }
+
+  /** View counter text / Текст счётчика просмотров */
+  get viewsCount(): string | undefined {
+    return this.get('textViewsCount')
   }
 
   /** Week text / Текст "неделя" */

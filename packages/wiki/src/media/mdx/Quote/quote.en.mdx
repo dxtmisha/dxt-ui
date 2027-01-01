@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Quote` component renders a quotation as `blockquote` with the author in its caption.
+
+**Key features:**
+
+- **Text:** `text` or the default slot
+- **Author:** `author`, `role`, `image`
+- **Source:** `cite`
+
+**Common use cases:**
+
+- Direct speech in a news article
+- Reviews and statements
+
+<Source
+    code={`
+<template>
+  <Quote text="We waited for ten years." author="Anna Lee" role="Resident"/>
+</template>
+  `}
+    language="html"
+/>
+
+> Quote sets direct speech apart from the article.

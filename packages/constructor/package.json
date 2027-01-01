@@ -1039,6 +1039,38 @@
     "./SocialList": {
       "types": "./dist/constructors/SocialList/index.d.ts",
       "default": "./dist/socialList.js"
+    },
+    "./ArticleMeta": {
+      "types": "./dist/constructors/ArticleMeta/index.d.ts",
+      "default": "./dist/articleMeta.js"
+    },
+    "./ArticleCard": {
+      "types": "./dist/constructors/ArticleCard/index.d.ts",
+      "default": "./dist/articleCard.js"
+    },
+    "./ArticleContent": {
+      "types": "./dist/constructors/ArticleContent/index.d.ts",
+      "default": "./dist/articleContent.js"
+    },
+    "./Share": {
+      "types": "./dist/constructors/Share/index.d.ts",
+      "default": "./dist/share.js"
+    },
+    "./Figure": {
+      "types": "./dist/constructors/Figure/index.d.ts",
+      "default": "./dist/figure.js"
+    },
+    "./Quote": {
+      "types": "./dist/constructors/Quote/index.d.ts",
+      "default": "./dist/quote.js"
+    },
+    "./TableOfContents": {
+      "types": "./dist/constructors/TableOfContents/index.d.ts",
+      "default": "./dist/tableOfContents.js"
+    },
+    "./Ticker": {
+      "types": "./dist/constructors/Ticker/index.d.ts",
+      "default": "./dist/ticker.js"
     }
   },
   "buildOptions": {

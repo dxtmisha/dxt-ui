@@ -1,0 +1,26 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as Share;
+
+@include ui.initDesignBasic('d1.share') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include Share.mixinShare;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    gap: var(--d1-sys-spacing-xs);
+    
+    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    
+    &__list {
+      gap: var(--d1-sys-spacing-xs);
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

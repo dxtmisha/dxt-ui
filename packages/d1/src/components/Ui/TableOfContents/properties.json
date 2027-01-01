@@ -1,0 +1,33 @@
+{
+  "main": "{d.tableOfContents}",
+  "indent": "{sys.spacing.md}",
+  "gap": "{sys.spacing.xs}",
+  "color": "{sys.palette.onSurface}",
+  "#title": {
+    "margin-bottom": "{sys.spacing.xs}",
+    "link|font": "{font.titleSmall}"
+  },
+  "#list": {},
+  "#item": {},
+  "#link": {
+    "padding-top": "{sys.spacing.xs}",
+    "padding-bottom": "{sys.spacing.xs}",
+    "padding-inline-end": "{sys.spacing.xs}",
+    "margin-inline-start": "{ref.spacing.2px}",
+    "border-inline-start-style": "solid",
+    "border-inline-start-width": "{ref.spacing.2px}",
+    "border-inline-start-color": "transparent",
+    "link|font": "{font.bodyMedium}",
+    "focus-visible": {
+      "outline": "{outline.md}",
+      "outline-offset": "{ref.spacing.2px}"
+    },
+    "hover": {
+      "text-decoration": "underline"
+    }
+  },
+  "& [aria-current]": {
+    "palette-color": "{sys.palette.primary}",
+    "border-inline-start-color": "currentColor"
+  }
+}

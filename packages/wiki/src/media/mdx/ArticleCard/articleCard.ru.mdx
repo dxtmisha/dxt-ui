@@ -1,0 +1,32 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `ArticleCard` — один элемент ленты новостей. Он собирает медиа, рубрику, заголовок, анонс, метаданные статьи, действия и подвал; каждая часть выводится, только когда для неё есть содержимое.
+
+**Основные возможности:**
+
+- **Заголовок-ссылка:** `href` делает заголовок ссылкой, `stretched` растягивает её на всю карточку
+- **Раскладки:** варианты `horizontal` и `featured`
+- **Метаданные:** `author`, `date`, `readingTime`, `views`
+- **Микроразметка:** `schema` добавляет разметку `Article`
+
+**Типовые сценарии использования:**
+
+- Ленты новостей и страницы рубрик
+- Похожие материалы
+
+<Source
+    code={`
+<template>
+  <ArticleCard
+    rubric="World"
+    label="City opens a new bridge"
+    href="/news/bridge"
+    description="The crossing shortens the way to the centre."
+    date="2026-12-31"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ArticleCard единообразно показывает новость в любой ленте.

@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Figure` component renders a `figure` element: an image or other media with a caption and the name of the source.
+
+**Key features:**
+
+- **Image:** `image`, its text alternative is the `caption`
+- **Source:** `source` and `sourceHref`
+- **Any media:** the default slot
+
+**Common use cases:**
+
+- Photos inside an article
+- Charts and videos with captions
+
+<Source
+    code={`
+<template>
+  <Figure image="/bridge.jpg" caption="The new bridge" source="Reuters" source-href="https://example.com"/>
+</template>
+  `}
+    language="html"
+/>
+
+> Figure keeps media and its caption together.

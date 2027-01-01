@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `ArticleMeta` — строка метаданных статьи. Выводятся только части, для которых заданы значения.
+
+**Основные возможности:**
+
+- **Автор:** `author`, `authorHref` и фото `image`
+- **Дата:** `date` форматируется компонентом `FormattedDate`
+- **Числа:** `readingTime` и `views`
+
+**Типовые сценарии использования:**
+
+- Шапка страницы статьи
+- Метаданные карточки новости
+
+<Source
+    code={`
+<template>
+  <ArticleMeta author="Anna Lee" date="2026-12-31" :reading-time="5" :views="1200"/>
+</template>
+  `}
+    language="html"
+/>
+
+> ArticleMeta собирает сведения о статье в одну строку.

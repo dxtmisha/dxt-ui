@@ -1,0 +1,58 @@
+{
+  "main": "{d.articleContent}",
+  "gap": "{sys.spacing.md}",
+  "color": "{sys.palette.onSurface}",
+  "link|font": "{font.bodyLarge}",
+  "& h2": {
+    "link|font": "{font.headlineSmall}",
+    "margin-top": "{sys.spacing.lg} * 1.5"
+  },
+  "& h3": {
+    "link|font": "{font.titleLarge}",
+    "margin-top": "{sys.spacing.lg}"
+  },
+  "& h4": {
+    "link|font": "{font.titleMedium}"
+  },
+  "& a": {
+    "palette-color": "{sys.palette.primary}",
+    "text-underline-offset": "{ref.spacing.2px}"
+  },
+  "& ul, & ol": {
+    "padding-inline-start": "{sys.spacing.lg}"
+  },
+  "& li + li": {
+    "margin-top": "{sys.spacing.xs}"
+  },
+  "& img, & video, & iframe": {
+    "border-radius": "{sys.rounded.lg}"
+  },
+  "& figcaption": {
+    "link|font": "{font.bodySmall}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "& blockquote": {
+    "margin-inline": "0",
+    "padding-inline-start": "{sys.spacing.md}",
+    "border-inline-start-style": "solid",
+    "border-inline-start-width": "{ref.spacing.4px}",
+    "border-color": "{sys.palette.outline}"
+  },
+  "& th, & td": {
+    "padding": "{sys.spacing.xs}",
+    "border-style": "solid",
+    "border-width": "{sys.spacing.outline}",
+    "border-color": "{sys.palette.outline}",
+    "text-align": "start"
+  },
+  "& pre": {
+    "padding": "{sys.spacing.sm}",
+    "border-radius": "{sys.rounded.lg}",
+    "border-style": "solid",
+    "border-width": "{sys.spacing.outline}",
+    "border-color": "{sys.palette.outline}"
+  },
+  "& code": {
+    "font-family": "{sys.font.family.code}"
+  }
+}

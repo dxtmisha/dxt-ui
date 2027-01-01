@@ -1051,6 +1051,38 @@
     "./D1SocialList": {
       "types": "./dist/library/D1SocialList.d.ts",
       "default": "./dist/library/D1SocialList.js"
+    },
+    "./D1ArticleCard": {
+      "types": "./dist/library/D1ArticleCard.d.ts",
+      "default": "./dist/library/D1ArticleCard.js"
+    },
+    "./D1ArticleContent": {
+      "types": "./dist/library/D1ArticleContent.d.ts",
+      "default": "./dist/library/D1ArticleContent.js"
+    },
+    "./D1ArticleMeta": {
+      "types": "./dist/library/D1ArticleMeta.d.ts",
+      "default": "./dist/library/D1ArticleMeta.js"
+    },
+    "./D1Share": {
+      "types": "./dist/library/D1Share.d.ts",
+      "default": "./dist/library/D1Share.js"
+    },
+    "./D1Figure": {
+      "types": "./dist/library/D1Figure.d.ts",
+      "default": "./dist/library/D1Figure.js"
+    },
+    "./D1Quote": {
+      "types": "./dist/library/D1Quote.d.ts",
+      "default": "./dist/library/D1Quote.js"
+    },
+    "./D1TableOfContents": {
+      "types": "./dist/library/D1TableOfContents.d.ts",
+      "default": "./dist/library/D1TableOfContents.js"
+    },
+    "./D1Ticker": {
+      "types": "./dist/library/D1Ticker.d.ts",
+      "default": "./dist/library/D1Ticker.js"
     }
   },
   "buildOptions": {

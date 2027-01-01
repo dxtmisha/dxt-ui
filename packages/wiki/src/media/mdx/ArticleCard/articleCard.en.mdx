@@ -1,0 +1,32 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ArticleCard` component is one item of a news feed. It assembles media, the category, the title, the announcement, article metadata, actions and a footer; every part is rendered only when it has content.
+
+**Key features:**
+
+- **Linked title:** `href` turns the title into a link, `stretched` extends it to the whole card
+- **Layouts:** `horizontal` and `featured` variants
+- **Metadata:** `author`, `date`, `readingTime`, `views`
+- **Microdata:** `schema` adds `Article` markup
+
+**Common use cases:**
+
+- News feeds and category pages
+- Related articles
+
+<Source
+    code={`
+<template>
+  <ArticleCard
+    rubric="World"
+    label="City opens a new bridge"
+    href="/news/bridge"
+    description="The crossing shortens the way to the centre."
+    date="2026-12-31"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ArticleCard shows a news item consistently in any feed.

@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ArticleMeta` component is the metadata line of an article. Only the parts with values are rendered.
+
+**Key features:**
+
+- **Author:** `author`, `authorHref` and the photo `image`
+- **Date:** `date` is formatted by `FormattedDate`
+- **Numbers:** `readingTime` and `views`
+
+**Common use cases:**
+
+- Header of an article page
+- Metadata of a news card
+
+<Source
+    code={`
+<template>
+  <ArticleMeta author="Anna Lee" date="2026-12-31" :reading-time="5" :views="1200"/>
+</template>
+  `}
+    language="html"
+/>
+
+> ArticleMeta keeps the information about an article in one line.

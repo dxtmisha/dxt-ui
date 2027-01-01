@@ -28,17 +28,32 @@ const FORBIDDEN_HTML_TAGS: string[] = [
   'noembed'
 ]
 
-/** Linear pattern matching HTML opening tags while respecting `/` separators and quoted attributes / Линейный шаблон открывающих HTML-тегов с учётом разделителей `/` и атрибутов в кавычках */
-const HTML_OPEN_TAG_EXPRESSION = /<([a-z][a-z0-9-]*)((?:[\s/](?:[^>"']|"[^"]*"|'[^']*')*)?)(\/?)>/gi
+/** Sticky pattern of a complete HTML comment / Закреплённый шаблон завершённого HTML-комментария */
+const HTML_COMMENT_EXPRESSION = /<!--(?:-?>|[\s\S]*?--!?>)/y
 
-/** Pattern matching inline DOM event handler attributes (including `/` separators) / Шаблон для удаления inline-обработчиков событий (включая разделители `/`) */
-const INLINE_EVENT_ATTRIBUTE_EXPRESSION = /[\s/]+on[a-z0-9_-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/gi
+/** Sticky pattern of a tag start with its name / Закреплённый шаблон начала тега с его именем */
+const HTML_TAG_NAME_EXPRESSION = /<(\/?)([a-z][^\s/>]*)/iy
 
-/** Pattern matching `srcdoc` attribute unconditionally / Шаблон для безусловного удаления атрибута `srcdoc` */
-const SRCDOC_ATTRIBUTE_EXPRESSION = /[\s/]+srcdoc\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/gi
+/** Sticky pattern of one attribute, read the way a browser does; an unclosed quote takes the rest / Закреплённый шаблон одного атрибута по правилам браузера; незакрытая кавычка забирает остаток */
+const HTML_ATTRIBUTE_TOKEN_EXPRESSION = /[\s/]*[^\s/>][^\s/>=]*(?:\s*=\s*(?:"[^"]*(?:"|$)|'[^']*(?:'|$)|[^\s>]*))?/y
 
-/** Pattern matching URL-bearing HTML attributes for entity-aware scheme validation / Шаблон URL-атрибутов для проверки схемы с декодированием HTML-сущностей */
-const URI_ATTRIBUTE_EXPRESSION = /([\s/]+)(href|src|xlink:href|action|formaction|data|poster|background)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi
+/** Sticky pattern of the end of a tag / Закреплённый шаблон конца тега */
+const HTML_TAG_END_EXPRESSION = /[\s/]*>/y
+
+/** Pattern splitting an attribute list into delimiter, name and value / Шаблон разбора списка атрибутов на разделитель, имя и значение */
+const HTML_ATTRIBUTE_EXPRESSION = /([\s/]*)([^\s/>][^\s/>=]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]*)))?|[\s/]+/g
+
+/** Names of the attributes holding an address / Имена атрибутов, содержащих адрес */
+const URI_ATTRIBUTE_NAMES: string[] = [
+  'href',
+  'src',
+  'xlink:href',
+  'action',
+  'formaction',
+  'data',
+  'poster',
+  'background'
+]
 
 /** Pattern matching dangerous executable URI schemes after entity decoding and whitespace removal / Шаблон опасных исполняемых URI-схем после декодирования сущностей и удаления пробелов */
 const UNSAFE_URI_SCHEME_EXPRESSION = /^(?:javascript|vbscript|data\s*:\s*(?:text\/html|image\/svg\+xml))/i
@@ -173,25 +188,42 @@ export class BulletHtml {
    * @returns sanitized attribute substring / очищенная подстрока атрибутов
    */
   protected getCleanAttributes(rawAttributes: string): string {
-    return rawAttributes
-      .replace(INLINE_EVENT_ATTRIBUTE_EXPRESSION, '')
-      .replace(SRCDOC_ATTRIBUTE_EXPRESSION, '')
-      .replace(
-        URI_ATTRIBUTE_EXPRESSION,
-        (
-          fullMatch,
-          _delimiter: string,
-          _attributeName: string,
-          doubleQuoted?: string,
-          singleQuoted?: string,
-          unquoted?: string
-        ) => {
-          const rawValue = doubleQuoted ?? singleQuoted ?? unquoted ?? ''
-          const normalized = stripUriControlCharacters(decodeHtmlEntities(rawValue))
-
-          return UNSAFE_URI_SCHEME_EXPRESSION.test(normalized) ? '' : fullMatch
+    return rawAttributes.replace(
+      HTML_ATTRIBUTE_EXPRESSION,
+      (
+        fullMatch,
+        delimiter: string,
+        name: string | undefined,
+        doubleQuoted?: string,
+        singleQuoted?: string,
+        unquoted?: string
+      ) => {
+        // Separators not followed by an attribute are consumed as a whole to keep the time linear
+        if (name === undefined) {
+          return fullMatch
         }
-      )
+
+        const attributeName = name.toLowerCase()
+
+        if (
+          attributeName.startsWith('on')
+          || attributeName === 'srcdoc'
+        ) {
+          return ''
+        }
+
+        if (URI_ATTRIBUTE_NAMES.includes(attributeName)) {
+          const value = doubleQuoted ?? singleQuoted ?? unquoted ?? ''
+
+          if (UNSAFE_URI_SCHEME_EXPRESSION.test(stripUriControlCharacters(decodeHtmlEntities(value)))) {
+            return ''
+          }
+        }
+
+        // The delimiter keeps the neighbours apart after a removal
+        return delimiter ? fullMatch : ` ${fullMatch}`
+      }
+    )
   }
 
   /**
@@ -272,9 +304,11 @@ export class BulletHtml {
   }
 
   /**
-   * Transforms all opening HTML tags in a markup string.
+   * Transforms all opening HTML tags in a markup string. The markup is read token by token,
+   * the way a browser does, so that quotes and comments cannot hide a tag.
    *
-   * Преобразует все открывающие HTML-теги в строке разметки.
+   * Преобразует все открывающие HTML-теги в строке разметки. Разметка читается по токенам,
+   * как это делает браузер, чтобы кавычки и комментарии не могли спрятать тег.
    * @param html markup string / строка разметки
    * @param classes BEM classes to inject into `<li>` / BEM-классы для внедрения в `<li>`
    * @param shouldSanitize whether to strip dangerous attributes / выполнять ли очистку опасных атрибутов
@@ -285,10 +319,122 @@ export class BulletHtml {
     classes: string,
     shouldSanitize: boolean
   ): string {
-    return html.replace(
-      HTML_OPEN_TAG_EXPRESSION,
-      (_match, tagName: string, rawAttributes: string, selfClosing: string) =>
-        this.transformOpenTag(tagName, rawAttributes, selfClosing, classes, shouldSanitize)
+    let result = ''
+    let position = 0
+
+    while (position < html.length) {
+      const start = html.indexOf('<', position)
+
+      if (start === -1) {
+        break
+      }
+
+      const end = this.getTokenEnd(html, start)
+      result += html.slice(position, start)
+
+      // An unfinished construction could absorb the markup that follows it on the server
+      if (end === undefined) {
+        return shouldSanitize ? result : result + html.slice(start)
+      }
+
+      result += this.transformToken(html.slice(start, end), classes, shouldSanitize)
+      position = end
+    }
+
+    return result + html.slice(position)
+  }
+
+  /**
+   * Returns the position after the construction starting with `<`.
+   *
+   * Возвращает позицию после конструкции, начинающейся с `<`.
+   * @param html markup string / строка разметки
+   * @param start position of `<` / позиция `<`
+   * @returns end position, or undefined for an unfinished construction / позиция конца или undefined для незавершённой конструкции
+   */
+  protected getTokenEnd(
+    html: string,
+    start: number
+  ): number | undefined {
+    if (html.startsWith('<!--', start)) {
+      return this.matchAt(HTML_COMMENT_EXPRESSION, html, start)
+    }
+
+    const nameEnd = this.matchAt(HTML_TAG_NAME_EXPRESSION, html, start)
+
+    if (nameEnd === undefined) {
+      const next = html[start + 1]
+
+      if (next === '!' || next === '?' || next === '/') {
+        const close = html.indexOf('>', start + 1)
+
+        return close === -1 ? undefined : close + 1
+      }
+
+      return start + 1
+    }
+
+    let position = nameEnd
+    let next = this.matchAt(HTML_ATTRIBUTE_TOKEN_EXPRESSION, html, position)
+
+    while (next !== undefined) {
+      position = next
+      next = this.matchAt(HTML_ATTRIBUTE_TOKEN_EXPRESSION, html, position)
+    }
+
+    return this.matchAt(HTML_TAG_END_EXPRESSION, html, position)
+  }
+
+  /**
+   * Applies a sticky pattern at the given position.
+   *
+   * Применяет закреплённый шаблон с указанной позиции.
+   * @param expression sticky pattern / закреплённый шаблон
+   * @param html markup string / строка разметки
+   * @param position start position / начальная позиция
+   * @returns end of the match or undefined / конец совпадения или undefined
+   */
+  protected matchAt(
+    expression: RegExp,
+    html: string,
+    position: number
+  ): number | undefined {
+    expression.lastIndex = position
+
+    return expression.test(html) ? expression.lastIndex : undefined
+  }
+
+  /**
+   * Transforms one construction; only opening tags are changed.
+   *
+   * Преобразует одну конструкцию; изменяются только открывающие теги.
+   * @param token construction starting with `<` / конструкция, начинающаяся с `<`
+   * @param classes BEM classes to inject into `<li>` / BEM-классы для внедрения в `<li>`
+   * @param shouldSanitize whether to strip dangerous attributes / выполнять ли очистку опасных атрибутов
+   * @returns transformed construction / преобразованная конструкция
+   */
+  protected transformToken(
+    token: string,
+    classes: string,
+    shouldSanitize: boolean
+  ): string {
+    HTML_TAG_NAME_EXPRESSION.lastIndex = 0
+    const match = HTML_TAG_NAME_EXPRESSION.exec(token)
+
+    if (!match || match[1]) {
+      return token
+    }
+
+    const tagName = match[2] ?? ''
+    const rest = token.slice(match[0].length, -1)
+    const selfClosing = /(?:^|[\s"'])\/$/.test(rest) ? '/' : ''
+
+    return this.transformOpenTag(
+      tagName,
+      selfClosing ? rest.slice(0, -1) : rest,
+      selfClosing,
+      classes,
+      shouldSanitize
     )
   }
 }

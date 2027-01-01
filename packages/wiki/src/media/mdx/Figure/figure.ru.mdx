@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `Figure` выводит элемент `figure`: изображение или другое медиа с подписью и названием источника.
+
+**Основные возможности:**
+
+- **Изображение:** `image`, его текстовая альтернатива — `caption`
+- **Источник:** `source` и `sourceHref`
+- **Любое медиа:** слот по умолчанию
+
+**Типовые сценарии использования:**
+
+- Фотографии внутри статьи
+- Графики и видео с подписями
+
+<Source
+    code={`
+<template>
+  <Figure image="/bridge.jpg" caption="The new bridge" source="Reuters" source-href="https://example.com"/>
+</template>
+  `}
+    language="html"
+/>
+
+> Figure держит медиа и подпись вместе.

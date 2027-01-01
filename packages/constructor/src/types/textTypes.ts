@@ -32,6 +32,7 @@ export type TextIndex = 'actions'
   | 'confirm'
   | 'copiedClipboard'
   | 'copy'
+  | 'copyLink'
   | 'crop'
   | 'day'
   | 'decrement'
@@ -41,6 +42,7 @@ export type TextIndex = 'actions'
   | 'download'
   | 'dropzone'
   | 'edit'
+  | 'email'
   | 'endDate'
   | 'enterAddress'
   | 'enterDate'
@@ -106,6 +108,7 @@ export type TextIndex = 'actions'
   | 'quantity'
   | 'quote'
   | 'rating'
+  | 'readingTime'
   | 'regenerate'
   | 'removeQuote'
   | 'reply'
@@ -122,12 +125,16 @@ export type TextIndex = 'actions'
   | 'selectTime'
   | 'selectYear'
   | 'send'
+  | 'share'
   | 'show'
   | 'slide'
+  | 'source'
   | 'startDate'
   | 'stop'
   | 'symbol'
+  | 'tableOfContents'
   | 'thumbnails'
+  | 'ticker'
   | 'today'
   | 'unavailable'
   | 'unread'
@@ -145,6 +152,7 @@ export type TextIndex = 'actions'
   | 'videoSeek'
   | 'videoUnmute'
   | 'videoVolume'
+  | 'viewsCount'
   | 'week'
   | 'widgetHint'
   | 'widgetPosition'
@@ -341,6 +349,18 @@ export type TextCopiedClipboardPropsInclude = {
 export type TextCopyPropsInclude = {
   /** Copy text/ Текст копирования */
   textCopy?: TextValue
+}
+
+/** Interface for including copy link text / Интерфейс для включения текста копирования ссылки */
+export type TextCopyLinkPropsInclude = {
+  /** Copy link text / Текст копирования ссылки */
+  textCopyLink?: TextValue
+}
+
+/** Interface for including email text/ Интерфейс для включения текста электронной почты */
+export type TextEmailPropsInclude = {
+  /** Email text / Текст электронной почты */
+  textEmail?: TextValue
 }
 
 /** Interface for including crop text/ Интерфейс для включения текста кадрирования */
@@ -790,6 +810,12 @@ export type TextRatingPropsInclude = {
   textRating?: TextValue
 }
 
+/** Interface for including reading time text / Интерфейс для включения текста времени чтения */
+export type TextReadingTimePropsInclude = {
+  /** Reading time text / Текст времени чтения */
+  textReadingTime?: TextValue
+}
+
 /** Interface for including regenerate text / Интерфейс для включения текста повторной генерации */
 export type TextRegeneratePropsInclude = {
   /** Regenerate response action text / Текст действия повторной генерации ответа */
@@ -886,6 +912,12 @@ export type TextSendPropsInclude = {
   textSend?: TextValue
 }
 
+/** Interface for including share text / Интерфейс для включения текста кнопки «Поделиться» */
+export type TextSharePropsInclude = {
+  /** Share text / Текст кнопки «Поделиться» */
+  textShare?: TextValue
+}
+
 /** Interface for including show text/ Интерфейс для включения текста показа */
 export type TextShowPropsInclude = {
   /** Show text/ Текст показа */
@@ -896,6 +928,12 @@ export type TextShowPropsInclude = {
 export type TextSlidePropsInclude = {
   /** Slide text/ Текст слайда */
   textSlide?: TextValue
+}
+
+/** Interface for including source text / Интерфейс для включения текста источника */
+export type TextSourcePropsInclude = {
+  /** Source text / Текст источника */
+  textSource?: TextValue
 }
 
 /** Interface for including start date text / Интерфейс для включения текста начальной даты */
@@ -916,10 +954,22 @@ export type TextSymbolPropsInclude = {
   textSymbol?: TextValue
 }
 
+/** Interface for including table of contents text / Интерфейс для включения текста оглавления */
+export type TextTableOfContentsPropsInclude = {
+  /** Table of contents text / Текст оглавления */
+  textTableOfContents?: TextValue
+}
+
 /** Interface for including thumbnails text/ Интерфейс для включения текста миниатюр */
 export type TextThumbnailsPropsInclude = {
   /** Thumbnails text/ Текст миниатюр */
   textThumbnails?: TextValue
+}
+
+/** Interface for including ticker text / Интерфейс для включения текста бегущей строки */
+export type TextTickerPropsInclude = {
+  /** Ticker text / Текст бегущей строки */
+  textTicker?: TextValue
 }
 
 /** Interface for including today text/ Интерфейс для включения текста "сегодня" */
@@ -1024,6 +1074,12 @@ export type TextVideoVolumePropsInclude = {
   textVideoVolume?: TextValue
 }
 
+/** Interface for including view counter text / Интерфейс для включения текста счётчика просмотров */
+export type TextViewsCountPropsInclude = {
+  /** View counter text / Текст счётчика просмотров */
+  textViewsCount?: TextValue
+}
+
 /** Interface for including week text/ Интерфейс для включения текста "неделя" */
 export type TextWeekPropsInclude = {
   /** Week text/ Текст "неделя" */
@@ -1111,9 +1167,11 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextConfirmPropsInclude
   & TextCopiedClipboardPropsInclude
   & TextCopyPropsInclude
+  & TextCopyLinkPropsInclude
   & TextCropPropsInclude
   & TextDayPropsInclude
   & TextDecrementPropsInclude
+  & TextEmailPropsInclude
   & TextDeletePropsInclude
   & TextDeleteConfirmPropsInclude
   & TextDislikePropsInclude
@@ -1185,6 +1243,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextQuantityPropsInclude
   & TextQuotePropsInclude
   & TextRatingPropsInclude
+  & TextReadingTimePropsInclude
   & TextRegeneratePropsInclude
   & TextRemoveQuotePropsInclude
   & TextReplyPropsInclude
@@ -1201,12 +1260,16 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextSelectTimePropsInclude
   & TextSelectYearPropsInclude
   & TextSendPropsInclude
+  & TextSharePropsInclude
   & TextShowPropsInclude
   & TextSlidePropsInclude
+  & TextSourcePropsInclude
   & TextStartDatePropsInclude
   & TextStopPropsInclude
   & TextSymbolPropsInclude
+  & TextTableOfContentsPropsInclude
   & TextThumbnailsPropsInclude
+  & TextTickerPropsInclude
   & TextTodayPropsInclude
   & TextUnavailablePropsInclude
   & TextUnreadPropsInclude
@@ -1224,6 +1287,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextVideoSeekPropsInclude
   & TextVideoUnmutePropsInclude
   & TextVideoVolumePropsInclude
+  & TextViewsCountPropsInclude
   & TextWeekPropsInclude
   & TextWidgetHintPropsInclude
   & TextWidgetPositionPropsInclude

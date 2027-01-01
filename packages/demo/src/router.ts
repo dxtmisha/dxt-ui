@@ -125,6 +125,14 @@ import DemoCardMediaPage from './pages/components/DemoCardMediaPage.vue'
 import DemoFormattedDatePage from './pages/components/DemoFormattedDatePage.vue'
 import DemoPricePage from './pages/components/DemoPricePage.vue'
 import DemoProductCardPage from './pages/components/DemoProductCardPage.vue'
+import DemoArticleCardPage from './pages/components/DemoArticleCardPage.vue'
+import DemoArticleContentPage from './pages/components/DemoArticleContentPage.vue'
+import DemoArticleMetaPage from './pages/components/DemoArticleMetaPage.vue'
+import DemoFigurePage from './pages/components/DemoFigurePage.vue'
+import DemoQuotePage from './pages/components/DemoQuotePage.vue'
+import DemoSharePage from './pages/components/DemoSharePage.vue'
+import DemoTableOfContentsPage from './pages/components/DemoTableOfContentsPage.vue'
+import DemoTickerPage from './pages/components/DemoTickerPage.vue'
 import DemoRatingPage from './pages/components/DemoRatingPage.vue'
 import DemoFormattedUnitPage from './pages/components/DemoFormattedUnitPage.vue'
 import DemoFormattedGeoPage from './pages/components/DemoFormattedGeoPage.vue'
@@ -834,6 +842,46 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-product-card',
     name: 'component-product-card',
     component: DemoProductCardPage
+  },
+  {
+    path: '/component-article-card',
+    name: 'component-article-card',
+    component: DemoArticleCardPage
+  },
+  {
+    path: '/component-article-content',
+    name: 'component-article-content',
+    component: DemoArticleContentPage
+  },
+  {
+    path: '/component-article-meta',
+    name: 'component-article-meta',
+    component: DemoArticleMetaPage
+  },
+  {
+    path: '/component-figure',
+    name: 'component-figure',
+    component: DemoFigurePage
+  },
+  {
+    path: '/component-quote',
+    name: 'component-quote',
+    component: DemoQuotePage
+  },
+  {
+    path: '/component-share',
+    name: 'component-share',
+    component: DemoSharePage
+  },
+  {
+    path: '/component-table-of-contents',
+    name: 'component-table-of-contents',
+    component: DemoTableOfContentsPage
+  },
+  {
+    path: '/component-ticker',
+    name: 'component-ticker',
+    component: DemoTickerPage
   },
   {
     path: '/component-rating',

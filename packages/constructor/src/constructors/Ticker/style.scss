@@ -1,0 +1,78 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinTicker {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+
+  &__label,
+  &__button {
+    flex-shrink: 0;
+  }
+
+  &__viewport {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  &__track {
+    display: flex;
+    width: max-content;
+    animation: ticker-run var(--sys-duration, 30s) linear infinite;
+  }
+
+  // Each copy fills the whole viewport, so a short list leaves no gap
+  &__list {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: space-around;
+    min-width: 100cqw;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__viewport {
+    container-type: inline-size;
+  }
+
+  &__item {
+    white-space: nowrap;
+  }
+
+  &__link {
+    color: inherit;
+  }
+
+  &--paused &__track,
+  &__viewport:hover &__track,
+  &__viewport:focus-within &__track {
+    animation-play-state: paused;
+  }
+
+  // Without motion the line is scrolled by hand and needs no copy
+  @include ui.mediaPrefersReducedMotion {
+    &__viewport {
+      overflow-x: auto;
+    }
+
+    &__track {
+      animation: none;
+    }
+
+    &__list[aria-hidden] {
+      display: none;
+    }
+
+    &__button {
+      display: none;
+    }
+  }
+}
+
+@keyframes ticker-run {
+  to {
+    transform: translateX(calc(-50% * var(--d-dir, 1)));
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "main": "{d.figure}",
+  "gap": "{sys.spacing.xs}",
+  "color": "{sys.palette.onSurface}",
+  "#media": {
+    "border-radius": "{sys.rounded.lg}",
+    "overflow": "hidden"
+  },
+  "#image": {
+    "width": "100%"
+  },
+  "#caption": {
+    "gap": "{sys.spacing.xs}",
+    "link|font": "{font.bodySmall}"
+  },
+  "#text": {},
+  "#source": {
+    "color-opacity": "{sys.opacity.surface.medium}"
+  }
+}

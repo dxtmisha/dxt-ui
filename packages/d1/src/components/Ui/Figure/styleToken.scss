@@ -1,0 +1,46 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as Figure;
+
+@include ui.initDesignBasic('d1.figure') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include Figure.mixinFigure;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    gap: var(--d1-sys-spacing-xs);
+    
+    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    
+    &__media {
+      overflow: hidden;
+      
+      border-radius: var(--d1-sys-rounded-lg);
+    }
+    
+    &__image {
+      @include ui.width(#{100%});
+    }
+    
+    &__caption {
+      gap: var(--d1-sys-spacing-xs);
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-lg);
+    }
+    
+    &__source {
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

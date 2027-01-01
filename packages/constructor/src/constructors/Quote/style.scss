@@ -1,0 +1,27 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinQuote {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  @include ui.wrapAnywhere;
+
+  &__text {
+    margin: 0;
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+  }
+
+  // The picture stays in the flow even if the image component is positioned absolutely
+  & &__image {
+    display: inline-block;
+    position: relative;
+    flex-shrink: 0;
+  }
+}

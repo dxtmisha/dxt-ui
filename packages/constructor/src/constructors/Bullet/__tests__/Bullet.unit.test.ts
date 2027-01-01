@@ -6,6 +6,7 @@ import { type ConstrEmit, DesignComponents, DesignName } from '@dxtmisha/functio
 import { BulletItemInclude, type BulletItemPropsBasic, type BulletItemPropsInclude } from '../../BulletItem'
 import type { SkeletonPropsInclude } from '../../Skeleton'
 import { Bullet } from '../Bullet'
+import { BulletHtml } from '../BulletHtml'
 import type { BulletProps } from '../props'
 import type { BulletComponents, BulletEmits, BulletSlots } from '../types'
 
@@ -173,5 +174,20 @@ describe('Bullet (isolated class)', () => {
       expect(instance.i('list')).toBeInstanceOf(CustomBulletItemInclude)
       expect(ctorSpy).toHaveBeenCalledTimes(1)
     })
+  })
+})
+
+describe('BulletHtml sanitizer regressions', () => {
+  const sanitize = (html: string) =>
+    new BulletHtml({ html, sanitizeHtml: true }, () => undefined).get()
+
+  it.each([
+    ['<img src="x"onerror="a()">', '<img src="x">'],
+    ['<a href="x"onclick="a()">l</a>', '<a href="x">l</a>'],
+    ['<img a=b" onerror=a() >', '<img a=b" >'],
+    ['<!-- <a title="--> <img src=x onerror=a()> ">', '<!-- <a title="--> <img src=x> ">'],
+    ['<p>t</p><img src=x onerror=a() ', '<p>t</p>']
+  ])('cleans %s', (html, expected) => {
+    expect(sanitize(html)).toBe(expected)
   })
 })

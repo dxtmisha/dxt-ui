@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Share` component shares the address of a page. Every network is a regular link, so it works without scripts of social networks and does not track the reader.
+
+**Key features:**
+
+- **Address:** `url` and `title`, the current page by default
+- **Networks:** `networks` in the order of display
+- **Extra buttons:** `nativeHide`, `copyHide`
+
+**Common use cases:**
+
+- Under and beside an article
+- Any page worth sharing
+
+<Source
+    code={`
+<template>
+  <Share url="https://example.com/news/bridge" title="City opens a new bridge"/>
+</template>
+  `}
+    language="html"
+/>
+
+> Share gives the reader one row of buttons to pass an article on.

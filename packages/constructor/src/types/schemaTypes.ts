@@ -1,11 +1,13 @@
 /** Schema.org types used in microdata / Типы schema.org, используемые в микроразметке */
 export type SchemaType = 'AggregateRating'
   | 'Answer'
+  | 'Article'
   | 'Brand'
   | 'BreadcrumbList'
   | 'FAQPage'
   | 'ListItem'
   | 'Offer'
+  | 'Person'
   | 'Product'
   | 'PropertyValue'
   | 'Question'

@@ -1,0 +1,33 @@
+{
+  "main": "{d.ticker}",
+  "gap": "{sys.spacing.sm}",
+  "padding-inline-start": "{sys.spacing.sm}",
+  "padding-inline-end": "{sys.spacing.x}",
+  "border-radius": "{sys.rounded.lg}",
+  "border-style": "solid",
+  "border-width": "{sys.spacing.outline}",
+  "border-color": "{sys.palette.outline}",
+  "color": "{sys.palette.onSurface}",
+  "#label": {
+    "link|font": "{font.labelLarge}",
+    "palette-color": "{sys.palette.error}"
+  },
+  "#viewport": {
+    "padding-top": "{sys.spacing.xs}",
+    "padding-bottom": "{sys.spacing.xs}"
+  },
+  "#track": {},
+  "#list": {},
+  "#item": {
+    "padding-inline-start": "{sys.spacing.md}",
+    "padding-inline-end": "{sys.spacing.md}"
+  },
+  "#link": {
+    "link|font": "{font.bodyMedium}",
+    "focus-visible": {
+      "outline": "{outline.md}",
+      "outline-offset": "{ref.spacing.2px}"
+    }
+  },
+  "#button": {}
+}

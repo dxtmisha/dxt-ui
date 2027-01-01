@@ -1,0 +1,129 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ArticleCard;
+
+@include ui.initDesignBasic('d1.articleCard') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ArticleCard.mixinArticleCard;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-articleCard-mediaWidth: 40%;
+    
+    gap: var(--d1-sys-spacing-sm);
+    
+    padding: var(--d1-sys-spacing-sm);
+    
+    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    
+    @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+    
+    border-radius: var(--d1-sys-rounded-xl);
+    border-width: var(--d1-sys-spacing-outline);
+    border-style: solid;
+    @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+    @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    
+    &__body {
+      gap: var(--d1-sys-spacing-xs);
+    }
+    
+    &__rubric {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__title {
+      margin: 0;
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-md)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-md)});
+      letter-spacing: var(--d1-sys-letterSpacing-sm);
+    }
+    
+    &__description {
+      margin: 0;
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-md);
+      
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
+    }
+    
+    &__actions {
+      display: flex;
+      
+      flex-wrap: wrap;
+      gap: var(--d1-sys-spacing-xs);
+      
+      padding-top: var(--d1-sys-spacing-xs);
+    }
+    
+    &__footer {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-lg);
+      
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
+    }
+    
+    &--horizontal {
+      gap: var(--d1-sys-spacing-md);
+      
+      & > .d1-articleCard__media.d1-articleCard__media {
+        margin-bottom: calc(var(--d1-sys-spacing-sm) * -1);
+        margin-inline-end: 0;
+        
+        border-start-end-radius: 0;
+        border-end-start-radius: inherit;
+      }
+    }
+    
+    &--featured {
+      & .d1-articleCard__title {
+        font-family: var(--d1-sys-font-family-basic), sans-serif;
+        @include ui.fontSize(#{var(--d1-sys-font-size-headlineMedium)});
+        font-weight: var(--d1-sys-font-weight-regular);
+        @include ui.lineHeight(#{var(--d1-sys-lineHeight-headlineMedium)});
+        letter-spacing: var(--d1-sys-letterSpacing-none);
+      }
+      
+      & .d1-articleCard__description {
+        font-family: var(--d1-sys-font-family-basic), sans-serif;
+        @include ui.fontSize(#{var(--d1-sys-font-size-md)});
+        font-weight: var(--d1-sys-font-weight-regular);
+        @include ui.lineHeight(#{var(--d1-sys-lineHeight-md)});
+        letter-spacing: var(--d1-sys-letterSpacing-xl);
+      }
+    }
+    
+    & > .d1-articleCard__media {
+      margin-top: calc(var(--d1-sys-spacing-sm) * -1);
+      margin-inline-start: calc(var(--d1-sys-spacing-sm) * -1);
+      margin-inline-end: calc(var(--d1-sys-spacing-sm) * -1);
+      
+      border-radius: inherit;
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

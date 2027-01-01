@@ -1,0 +1,45 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as Share from './D1Share.stories'
+import {ShareWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={Share}/>
+<StorybookMain
+    name={ShareWikiStorybook.getName()}
+    description={ShareWikiStorybook.getDescription()}
+    story={Share.Share}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'Share'} type={'share'}/>
+
+<StorybookDescriptions componentName={'Share'} type={'slots'}/>
+<Canvas of={Share.ShareSlots}/>
+
+<StorybookDescriptions componentName={'Share'} type={'event.copy'}/>
+<Canvas of={Share.ShareEventCopy}/>
+
+<StorybookDescriptions componentName={'Share'} type={'event.share'}/>
+<Canvas of={Share.ShareEventShare}/>
+
+<StorybookDescriptions componentName={'Share'} type={'vertical'}/>
+<Canvas of={Share.ShareVertical}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

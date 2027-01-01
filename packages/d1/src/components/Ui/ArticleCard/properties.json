@@ -1,0 +1,65 @@
+{
+  "main": "{d.articleCard}",
+  "gap": "{sys.spacing.sm}",
+  "padding": "{sys.spacing.sm}",
+  "border-radius": "{sys.rounded.xl}",
+  "border-style": "solid",
+  "border-width": "{sys.spacing.outline}",
+  "border-color": "{sys.palette.outline}",
+  "border-opacity": "{sys.opacity.border}",
+  "color": "{sys.palette.onSurface}",
+  "background-color": "{sys.palette.surface}",
+  "mediaWidth": "40%",
+  "& > .??__media": {
+    "margin-top": "{sys.spacing.sm} * -1",
+    "margin-inline-start": "{sys.spacing.sm} * -1",
+    "margin-inline-end": "{sys.spacing.sm} * -1",
+    "border-radius": "inherit",
+    "border-end-start-radius": "0",
+    "border-end-end-radius": "0"
+  },
+  "#body": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#rubric": {
+    "link|font": "{font.labelMedium}",
+    "palette-color": "{sys.palette.primary}"
+  },
+  "#title": {
+    "margin": "0",
+    "link|font": "{font.titleMedium}"
+  },
+  "#description": {
+    "margin": "0",
+    "link|font": "{font.bodyMedium}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#actions": {
+    "display": "flex",
+    "flex-wrap": "wrap",
+    "gap": "{sys.spacing.xs}",
+    "padding-top": "{sys.spacing.xs}"
+  },
+  "#footer": {
+    "link|font": "{font.bodySmall}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "~horizontal": {
+    "gap": "{sys.spacing.md}",
+    "& > .??__media.??__media": {
+      "margin-bottom": "{sys.spacing.sm} * -1",
+      "margin-inline-end": "0",
+      "border-end-start-radius": "inherit",
+      "border-start-end-radius": "0"
+    }
+  },
+  "~featured": {
+    "#title": {
+      "link|font": "{font.headlineMedium}"
+    },
+    "#description": {
+      "link|font": "{font.bodyLarge}"
+    }
+  },
+  "~stretched": {}
+}

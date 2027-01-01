@@ -1,0 +1,28 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `TableOfContents` component is the navigation inside an article. The items are anchor links to the headings, and the heading being read is marked with `aria-current`.
+
+**Key features:**
+
+- **Items:** `list` with `id`, `label` and `level`
+- **Current heading:** follows the scroll or is set by `selected`
+- **Reading line:** `offset`, tracking is turned off by `observeHide`
+
+**Common use cases:**
+
+- Long articles and guides
+- Documentation pages
+
+<Source
+    code={`
+<template>
+  <TableOfContents
+    label="Contents"
+    :list="[{ id: 'start', label: 'How it began' }]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> TableOfContents shows the reader where they are in a long article.

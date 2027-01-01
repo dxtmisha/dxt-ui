@@ -7669,6 +7669,28 @@
           }
         }
       },
+      "articleCard": {
+        "name": "d1-articleCard",
+        "type": "component",
+        "value": {
+          "mediaWidth": {
+            "name": "--d1-articleCard-mediaWidth",
+            "type": "var",
+            "value": "40%"
+          }
+        }
+      },
+      "articleContent": {
+        "name": "d1-articleContent",
+        "type": "component",
+        "value": {
+          "gap": {
+            "name": "--d1-articleContent-gap",
+            "type": "var",
+            "value": "{sys.spacing.md}"
+          }
+        }
+      },
       "avatar": {
         "name": "d1-avatar",
         "type": "component",
@@ -17248,6 +17270,17 @@
             "name": "--d1-tableItem-borderOpacity",
             "type": "var",
             "value": "{sys.opacity.border}"
+          }
+        }
+      },
+      "tableOfContents": {
+        "name": "d1-tableOfContents",
+        "type": "component",
+        "value": {
+          "indent": {
+            "name": "--d1-tableOfContents-indent",
+            "type": "var",
+            "value": "{sys.spacing.md}"
           }
         }
       },
