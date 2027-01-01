@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp LibraryFlags
 
+> **API nội bộ.** `LibraryFlags` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `LibraryFlags` chịu trách nhiệm tạo các tệp để kết nối cờ quốc gia với hệ thống thiết kế. Nó tạo ra một điểm nhập TypeScript để đăng ký cờ dưới dạng biểu tượng và một tệp JSON chứa danh sách tất cả các mã định danh cờ có sẵn.
 
 ## Các tính năng chính
@@ -21,8 +23,6 @@ Lớp `LibraryFlags` chịu trách nhiệm tạo các tệp để kết nối c�
 - `items: LibraryItems` — một đối tượng để làm việc với danh sách các thành phần và quản lý việc ghi tệp.
 
 ```typescript
-import { LibraryFlags, LibraryItems } from '@dxtmisha/scripts'
-
 // 1. Khởi tạo LibraryItems
 const items = new LibraryItems()
 
@@ -50,8 +50,8 @@ import { Icons } from '@dxtmisha/functional'
 import flags from '@dxtmisha/media/flags'
 
 export const makeFlags = (): void => {
-  Icons.add('flag-vn', flags.vn)
-  Icons.add('flag-us', flags.us)
+  Icons.add('flag-vn', flags.VnSvg)
+  Icons.add('flag-us', flags.UsSvg)
 }
 ```
 

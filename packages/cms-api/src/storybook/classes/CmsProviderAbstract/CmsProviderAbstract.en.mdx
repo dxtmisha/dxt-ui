@@ -60,6 +60,10 @@ export class CustomProvider extends CmsProviderAbstract {
 - `protected loadSdk<TModule>(importer: () => Promise<TModule>, packageName: string): Promise<TModule>` — Lazily imports an optional SDK or Node.js built-in module and wraps missing-package errors with code `'config'`.
 - `protected normalizePrefix(prefix?: unknown): string` — Strips surrounding/duplicate POSIX and Windows slashes, whitespace, dot segments (`'.'`, `'..'`), and NUL-byte segments from the optional prefix.
 
+### Static Checks
+
+- `static isProvider<TProvider>(value: unknown): value is TProvider` — Checks whether a value implements the provider contract exposing `toInitOptions()`.
+
 ## Types
 
 ### CmsProviderBaseOptions

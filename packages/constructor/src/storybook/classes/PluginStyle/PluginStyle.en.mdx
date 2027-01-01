@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/PluginStyle - Style properties to design mixins'/>
+
+# PluginStyle Class
+
+The `PluginStyle` class **transforms standard CSS properties and variables** into the SCSS mixins and tokens of the design system.
+
+## Initialization
+
+`new PluginStyle(code, data, namespace?)` — `namespace` defaults to `'ui'`.
+
+## Methods
+
+- `make(): this` — applies all transformations to the code.
+
+## Example
+
+```typescript
+import { PluginCode, PluginStyle } from '@dxtmisha/constructor'
+
+const code = new PluginCode(id, source)
+
+new PluginStyle(code, data).make()
+```

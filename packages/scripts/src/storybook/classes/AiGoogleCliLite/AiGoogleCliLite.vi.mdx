@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp AiGoogleCliLite
 
+> **API nội bộ.** `AiGoogleCliLite` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Một triển khai chuyên biệt của lớp `AiAbstract` tương tác với Google Gemini AI thông qua giao diện dòng lệnh (CLI) của hệ thống. Cách tiếp cận này hữu ích trong các môi trường mà việc tích hợp trực tiếp SDK không được ưu tiên hoặc khi các công cụ CLI hiện có được tận dụng.
 
 > Triển khai này yêu cầu tiện ích CLI `gemini` phải được cài đặt và có thể truy cập được trong đường dẫn hệ thống.
@@ -24,8 +26,6 @@ Khởi tạo `AiGoogleCliLite` bằng mã API và mô hình dự định của b
 - `model: string` — mã định danh mô hình cho Gemini CLI.
 
 ```typescript
-import { AiGoogleCliLite } from '@dxtmisha/scripts'
-
 const ai = new AiGoogleCliLite('YOUR_API_KEY', 'gemini-1.5-flash')
 
 // Tạo phản hồi

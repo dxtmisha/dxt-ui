@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesToSimilar
 
+> **API nội bộ.** `PropertiesToSimilar` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesToSimilar` tìm kiếm ở các cấp cha của cây cấu hình thiết kế để định vị các thuộc tính tương tự (có tên khớp nhau) và kế thừa kiểu cũng như các quy tắc đổi tên của chúng. Lớp này kế thừa từ `PropertiesToAbstract`.
 
 ## Các tính năng chính
@@ -16,8 +18,6 @@ Lớp `PropertiesToSimilar` tìm kiếm ở các cấp cha của cây cấu hìn
 ## Khởi tạo
 
 ```typescript
-import { PropertiesToSimilar, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToSimilar(items)
 transformer.to()
 ```

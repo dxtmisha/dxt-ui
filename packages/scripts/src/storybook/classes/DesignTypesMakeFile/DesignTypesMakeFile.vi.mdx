@@ -1,0 +1,45 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/scripts/Classes/DesignTypesMakeFile - Tệp trong quá trình sinh khai báo kiểu'/>
+
+# Lớp DesignTypesMakeFile
+
+Lớp `DesignTypesMakeFile` đảm nhận **phần thao tác tệp khi sinh kiểu**: quét thư mục tạm và thư mục phân phối, lưu bản cache kèm header MD5 và ghi kết quả.
+
+## Khởi tạo
+
+`new DesignTypesMakeFile(ai, dir?, dirDist?)`
+
+**Tham số:**
+
+- `ai: DesignTypesAi` — đối tượng hỗ trợ AI của quá trình sinh.
+- `dir: string` — thư mục kiểu tạm, mặc định lấy từ `PropertiesConfig`.
+- `dirDist: string` — thư mục phân phối, mặc định lấy từ `PropertiesConfig`.
+
+## Phương thức
+
+### Đọc
+
+- `getListByFilter(): DesignTypesList` — các tệp `.d.ts`.
+- `getListByFilterJs(): DesignTypesList` — các tệp `.js`.
+- `getListCache(): DesignTypesList` — các tệp `.d.ts` trong thư mục cache.
+- `getListAi(files: DesignTypesList): DesignTypesList` — các tệp với nội dung đã làm sạch từ cache.
+- `readFile(path: string, directory?: string): string | undefined` — đọc một tệp.
+
+### Ghi
+
+- `toOneFile(list: DesignTypesList): string` — gộp các tệp thành một chuỗi, mỗi tệp có chú thích đường dẫn.
+- `save(content: string): void` — lưu nội dung đã sinh.
+- `saveFile(item: DesignTypesItem, isProcessed?: boolean): void` — lưu cache một tệp kèm header MD5.
+- `saveList(files: DesignTypesList): DesignTypesList` — lưu cache và trả về các tệp mới, đã đổi hoặc chưa được AI xử lý.
+
+## Ví dụ
+
+```typescript
+import { DesignTypesMakeFile } from '@dxtmisha/scripts'
+
+const file = new DesignTypesMakeFile(ai)
+const changed = file.saveList(file.getListByFilter())
+
+file.save(file.toOneFile(file.getListAi(changed)))
+```

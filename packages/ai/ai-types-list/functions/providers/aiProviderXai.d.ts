@@ -1,3 +1,3 @@
-// md5:f8aecc391595d3c4f70b32058d2c97e9 true
-/** Lazily imports `@ai-sdk/xai` and initializes the xAI (Grok) provider factory. @keywords xai, grok, ai-sdk, provider, factory */
+// md5:d0f5b4459b5ecf8c314cf6fb76fe42f3 true
+/** Lazily loads `@ai-sdk/xai` and builds an xAI (Grok) provider factory from the given config options. @keywords xai grok provider factory lazy ai-sdk */
 export declare function aiProviderXai(options?: AiConfigOptions): Promise<AiProviderFactory>;

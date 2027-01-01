@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp DesignStructureClasses
 
+> **API nội bộ.** `DesignStructureClasses` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `DesignStructureClasses` chịu trách nhiệm chuyển đổi siêu dữ liệu cấu trúc của thành phần thành một danh sách phẳng các định nghĩa lớp CSS. Nó xác định các token cụ thể được đánh dấu là lớp con (subclasses) và xây dựng các tên lớp một cách đệ quy theo các quy ước đặt tên BEM (Block Element Modifier), đảm bảo tính nhất quán trên toàn bộ kiến trúc kiểu dáng của hệ thống thiết kế.
 
 ## Các tính năng chính
@@ -22,8 +24,6 @@ Lớp `DesignStructureClasses` chịu trách nhiệm chuyển đổi siêu dữ 
 - `component: string` — Mã định danh của thành phần cần xử lý (ví dụ: `'button'`).
 
 ```typescript
-import { DesignStructureClasses } from '@dxtmisha/scripts'
-
 const resolver = new DesignStructureClasses('button')
 const classes = resolver.get()
 ```

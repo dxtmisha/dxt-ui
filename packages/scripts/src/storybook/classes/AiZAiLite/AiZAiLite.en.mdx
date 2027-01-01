@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # AiZAiLite Class
 
+> **Internal API.** `AiZAiLite` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `AiZAiLite` class is a lightweight implementation of `AiOpenAiLite` configured for Zhipu AI (Z.ai). It overrides the client initialization to redirect all requests to Z.ai's OpenAI-compatible endpoint.
 
 ## Key Features
@@ -20,8 +22,6 @@ The `AiZAiLite` class is a lightweight implementation of `AiOpenAiLite` configur
 - `model: string` — The initial model identifier (e.g., 'glm-4').
 
 ```typescript
-import { AiZAiLite } from '@dxtmisha/scripts'
-
 const ai = new AiZAiLite(process.env.ZAI_API_KEY, 'glm-4')
 ```
 

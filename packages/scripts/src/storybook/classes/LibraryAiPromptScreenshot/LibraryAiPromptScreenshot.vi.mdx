@@ -1,0 +1,33 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/scripts/Classes/LibraryAiPromptScreenshot - Mục ảnh chụp trong AI prompt'/>
+
+# Lớp LibraryAiPromptScreenshot
+
+Lớp `LibraryAiPromptScreenshot` tạo **phần tham chiếu trực quan** của AI prompt: liệt kê ảnh chụp kèm mô tả từ `screenshot.json` và sao chép tệp HTML, CSS của trang trưng bày vào thư mục kiểu ở gốc.
+
+## Khởi tạo
+
+`new LibraryAiPromptScreenshot(dir?, projectName?)`
+
+**Tham số:**
+
+- `dir: string[]` — các đoạn đường dẫn tới thư mục gói.
+- `projectName: string` — tên gói dùng cho thư mục đích, mặc định `'none'`.
+
+## Phương thức
+
+- `isScreenshot(): boolean` — thư mục ảnh chụp có tồn tại hay không.
+- `make(): string | undefined` — trả về mục markdown và sao chép tệp trưng bày.
+
+## Ví dụ
+
+```typescript
+import { LibraryAiPromptScreenshot } from '@dxtmisha/scripts'
+
+const screenshot = new LibraryAiPromptScreenshot(['packages', 'd1'], '@dxtmisha/d1')
+
+if (screenshot.isScreenshot()) {
+  const section = screenshot.make()
+}
+```

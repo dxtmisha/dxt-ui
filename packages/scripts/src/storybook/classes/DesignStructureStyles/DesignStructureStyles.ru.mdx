@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс DesignStructureStyles
 
+> **Внутренний API.** `DesignStructureStyles` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `DesignStructureStyles` отвечает за преобразование структурных дизайн-токенов компонента в стандартизированный массив строк свойств CSS. Используя движок `StylesProperties`, он гарантирует, что каждый компонент наследует свою базовую визуальную идентичность напрямую из центральной конфигурации темы дизайн-системы.
 
 ## Ключевые особенности
@@ -21,8 +23,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `component: string` — идентификатор компонента (например, `'button'`).
 
 ```typescript
-import { DesignStructureStyles } from '@dxtmisha/scripts'
-
 const compiler = new DesignStructureStyles('button')
 const stylesArray = compiler.get()
 ```

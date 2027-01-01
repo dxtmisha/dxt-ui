@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/d1-vite-vue-app-setup-themes-and-fonts.md",
-  "md5": "7f6de6b91edce62b00b24beb60df513a",
+  "md5": "2f5a8b9d7fd13a7ed92910d97e71096b",
   "name": "App Setup, Global Styles, Scope Classes & Fonts (`@dxtmisha/d1`)",
   "description": "Setting up an @dxtmisha/d1 app with uiD1VitePlugin, d1MakeIcons, dxtFunctionalPlugin, @dxtmisha/d1/style.css, scope classes (.d1-main, .d1-layout, .d1-dark, .d1-palette--*) and Roboto/Material fonts. Use when setting up a D1 app, Vite config, dark mode, theme scopes, or page layout containers."
 }

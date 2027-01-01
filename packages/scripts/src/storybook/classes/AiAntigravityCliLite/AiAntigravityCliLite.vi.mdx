@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp AiAntigravityCliLite
 
+> **API nội bộ.** `AiAntigravityCliLite` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Triển khai tinh gọn chuyên biệt của `AiAbstract` để tương tác với Google Antigravity AI thông qua tiện ích dòng lệnh (`agy`).
 
 > Triển khai này yêu cầu tiện ích `agy` CLI được cài đặt và có thể truy cập trong biến môi trường PATH của hệ thống.
@@ -25,8 +27,6 @@ Khởi tạo `AiAntigravityCliLite` bằng cách truyền khóa API, mã mô hì
 - `config?: Record<string, any>` — Bản ghi cấu hình tùy chọn.
 
 ```typescript
-import { AiAntigravityCliLite } from '@dxtmisha/scripts'
-
 const ai = new AiAntigravityCliLite('KHOA_API_CUA_BAN', 'gemini-3.7-flash')
 
 // Tạo phản hồi

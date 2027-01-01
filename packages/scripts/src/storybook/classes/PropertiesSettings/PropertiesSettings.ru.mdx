@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс PropertiesSettings
 
+> **Внутренний API.** `PropertiesSettings` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PropertiesSettings` отвечает за автоматический поиск и загрузку конфигурационных файлов компонентов (настроек) во всех активных дизайнах. Он сканирует специальные директории `settings` и объединяет найденные токены в единый реестр, который затем используется для генерации стилей и типизации.
 
 ## Ключевые особенности
@@ -21,8 +23,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `path: PropertiesPath` — объект для работы с путями дизайн-системы.
 
 ```typescript
-import { PropertiesPath, PropertiesSettings } from '@dxtmisha/scripts'
-
 const pathHandler = new PropertiesPath()
 const settings = new PropertiesSettings(pathHandler)
 ```
@@ -54,8 +54,6 @@ const allSettings = settings.get();
 
 ### Сбор всех настроек системы
 ```typescript
-import { PropertiesSettings, PropertiesPath } from '@dxtmisha/scripts'
-
 const settingsManager = new PropertiesSettings(new PropertiesPath())
 const config = settingsManager.get()
 

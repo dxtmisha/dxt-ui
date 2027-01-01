@@ -1,0 +1,43 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/Plugin - Plugin Vite của hệ thống thiết kế'/>
+
+# Lớp Plugin
+
+Lớp `Plugin` là **nền tảng của plugin Vite** tự động import component, chèn token style và tạo source map cho hệ thống thiết kế. Lớp cũng được export từ `@dxtmisha/constructor/plugin`.
+
+## Khởi tạo
+
+`new Plugin(design, packageName, componentsReg, styleVarsReg, componentsList, name?, options?)`
+
+**Tham số:**
+
+- `design: string` — tên thiết kế.
+- `packageName: string` — tên gói.
+- `componentsReg: RegExp` — tìm component trong mã.
+- `styleVarsReg: RegExp` — tìm biến style.
+- `componentsList: PluginComponentImports` — các component có thể import.
+- `name?: string` — tên plugin, mặc định `'vite-plugin-design-ui'`.
+- `options?: PluginOptions` — `style`, `styleNamespace`, `styleMain`, `styleClean`, `styleCleanKeep`, `styleCleanRemove`, `component`, `map`.
+
+## Phương thức
+
+- `init(): VitePlugin` — trả về plugin Vite.
+
+## Ví dụ
+
+```typescript
+import { Plugin } from '@dxtmisha/constructor/plugin'
+
+const plugin = new Plugin(
+  'd1',
+  '@dxtmisha/d1',
+  componentsReg,
+  styleVarsReg,
+  componentsList,
+  'vite-plugin-d1',
+  { styleClean: true }
+)
+
+export default { plugins: [plugin.init()] }
+```

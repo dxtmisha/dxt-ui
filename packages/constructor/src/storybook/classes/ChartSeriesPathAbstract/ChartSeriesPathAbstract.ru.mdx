@@ -1,0 +1,21 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/ChartSeriesPathAbstract - Базовый класс путей линий и диапазонов'/>
+
+# Класс ChartSeriesPathAbstract
+
+Класс `ChartSeriesPathAbstract` наследует `ChartSeriesGeometryAbstract`. Он один раз на изменение данных **группирует точки линий и диапазонов** в непрерывные участки и строит SVG-кривые.
+
+## Методы
+
+- `abstract readonly points: ComputedRef<ChartCoordinateList>` — точки серии.
+- `hasPoints(): boolean` — есть ли хотя бы одна непустая точка.
+- `protected abstract getContiguousRuns(): Entry[][]` — элементы серии с учётом базовых линий накопления.
+- `protected abstract getUpperPoint(entry, isDirectionX): ChartPoint2D` — координата линии или верхней границы.
+- `protected splitRuns(entries, isGap): Entry[][]` — делит по разрывам или пропускает их при `connectNulls`.
+- `protected buildPathFromPoints(coordinates, isDirectionX, includeMoveTo): string` — путь согласно `curve`.
+- `protected buildAreaPath(upperPath, lowerPoints, isDirectionX): string` — замыкает область по нижней границе.
+
+## Пример
+
+Смотрите `ChartSeriesLine` и `ChartSeriesRange`: их классы геометрии построены на этой базе.

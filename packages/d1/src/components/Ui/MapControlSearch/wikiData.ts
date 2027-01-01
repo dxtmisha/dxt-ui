@@ -13,8 +13,8 @@ const propsNames: StorybookProps = [
   { name: 'countryCode', type: 'string' },
   { name: 'delay', type: 'number' },
   { name: 'disabled', type: 'boolean' },
-  { name: 'iconSearch', type: 'IconValue<IconPropsBasic>' },
-  { name: 'inputPlaceAttrs', type: 'ConstrBind<InputPlacePropsBasic>' },
+  { name: 'iconSearch', type: 'IconValue<IconProps>' },
+  { name: 'inputPlaceAttrs', type: 'ConstrBind<InputPlaceProps>' },
   { name: 'language', type: 'string' },
   { name: 'limit', type: 'number' },
   { name: 'markerId', type: 'string' },
@@ -27,7 +27,9 @@ const propsNames: StorybookProps = [
   { name: 'onUpdate:coordinates', type: 'ModelUpdateHandler<MapCoordinates > | undefined' },
   { name: 'onUpdate:modelCoordinates', type: 'ModelUpdateHandler<MapCoordinates > | undefined' },
   { name: 'onUpdate:modelPlace', type: 'ModelUpdateHandler<MapPlaceData > | undefined' },
+  { name: 'onUpdate:modelValue', type: 'ModelUpdateHandler<InputPlaceValue>' },
   { name: 'onUpdate:place', type: 'ModelUpdateHandler<MapPlaceData > | undefined' },
+  { name: 'onUpdate:value', type: 'ModelUpdateHandler<InputPlaceValue>' },
   { name: 'place', type: 'MapPlaceData' },
   { name: 'placeholder', type: 'string' },
   { name: 'placesService', type: 'PlacesServiceContract<PlaceAbstract<unknown>>' },
@@ -60,9 +62,9 @@ const eventsNames: StorybookSlots = [
   { name: 'update:coordinates', description: `Update coordinates event/ Событие обновления координат`, properties: [{ name: 'value', type: 'MapCoordinates | undefined' }] },
   { name: 'update:modelCoordinates', description: `Update model coordinates event/ Событие обновления координат модели`, properties: [{ name: 'value', type: 'MapCoordinates | undefined' }] },
   { name: 'update:modelPlace', description: `Update model place event/ Событие обновления места модели`, properties: [{ name: 'value', type: 'MapPlaceData | undefined' }] },
-  { name: 'update:modelValue', description: `Emitted when v-model search value changes / Событие обновления v-model значения поиска`, properties: [{ name: 'value', type: 'InputPlaceValue' }] },
+  { name: 'update:modelValue', description: `Update model value event/ Событие обновления значения модели`, properties: [{ name: 'value', type: 'InputPlaceValue' }] },
   { name: 'update:place', description: `Update place event/ Событие обновления места`, properties: [{ name: 'value', type: 'MapPlaceData | undefined' }] },
-  { name: 'update:value', description: `Emitted when search input value changes / Событие изменения значения поиска`, properties: [{ name: 'value', type: 'InputPlaceValue' }] }
+  { name: 'update:value', description: `Update value event/ Событие обновления значения`, properties: [{ name: 'value', type: 'InputPlaceValue' }] }
   // :eventsList [!] System label / Системная метка
 ]
 

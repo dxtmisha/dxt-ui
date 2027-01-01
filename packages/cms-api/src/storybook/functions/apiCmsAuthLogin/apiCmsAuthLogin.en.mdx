@@ -13,7 +13,6 @@ Authenticates an Admin UI user by email or username and password via `CmsAuth.lo
   - `ipAddress?: string | null` — Optional client IP address for rate limiting and session audit.
   - `userAgent?: string | null` — Optional client User-Agent header for active session tracking.
   - `metadata?: Record<string, unknown>` — Optional custom metadata stored on the session record.
-- `authConfig?: CmsAuthConfig` — Optional `CmsAuth` configuration overrides merged with global `CmsAuth.init()` defaults.
 - `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to `useCmsDb().cmsDbInstance`).
 
 **Returns:** `Promise<CmsApiResponse<CmsAuthSessionData>>` — Discriminated union resolving to:

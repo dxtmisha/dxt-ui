@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # FigmaApi Class
 
+> **Internal API.** `FigmaApi` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `FigmaApi` class is a comprehensive wrapper designed to interact directly with the **Figma REST API**. It simplifies the process of making HTTP requests to fetch files, specific layer nodes, export images, styles, and individual shared team library assets.
 
 ## Key Features
@@ -24,8 +26,6 @@ The `FigmaApi` class is a comprehensive wrapper designed to interact directly wi
 - `nodeId?: string` — (Optional) The target canvas node layer ID.
 
 ```typescript
-import { FigmaApi } from '@dxtmisha/scripts'
-
 const api = new FigmaApi(
   'figd_xxxxxxxxxxxxxxxxxxxxx',
   'abcde12345XYZ'

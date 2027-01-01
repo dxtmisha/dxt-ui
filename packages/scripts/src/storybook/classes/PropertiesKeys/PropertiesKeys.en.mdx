@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesKeys Class
 
+> **Internal API.** `PropertiesKeys` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesKeys` class is a specialized static utility designed to parse and transform the semantic meaning of design token keys. It acts as the "grammatical engine" for property names, distinguishing between functional data keys and architectural metadata keys. By providing mechanisms for normalization, type-aware prefixing, and special symbol detection, it ensures that token keys remain consistent and predictable regardless of their source format (JSON, SCSS, or internal state).
 
 ## Key Features
@@ -19,8 +21,6 @@ The `PropertiesKeys` class is a specialized static utility designed to parse and
 As a static utility class, `PropertiesKeys` does not require instantiation and is ready to use upon import.
 
 ```typescript
-import { PropertiesKeys } from '@dxtmisha/scripts'
-
 // Check if a key is a metadata field
 const isReserved = PropertiesKeys.isSpecialKey('type')
 

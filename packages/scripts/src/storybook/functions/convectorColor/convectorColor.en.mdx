@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # convectorColor Function
 
+> **Internal API.** `convectorColor` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `convectorColor` function is part of the convector system for processing property tokens. Its primary role is to extract specific color metadata from 'studio.tokens' extensions and apply it to the property object. Currently, the function specializes in handling opacity (alpha) modifications.
 
 ## Key Features
@@ -25,7 +27,7 @@ The function accepts a single argument:
 If a token contains color modification information, `convectorColor` will extract it:
 
 ```typescript
-import { convectorColor, PropertyKey } from '@dxtmisha/scripts'
+import { PropertyKey } from '@dxtmisha/scripts'
 
 const item = {
   value: '#ff0000',

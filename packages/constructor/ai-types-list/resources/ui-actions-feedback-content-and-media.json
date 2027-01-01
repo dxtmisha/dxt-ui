@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/ui-actions-feedback-content-and-media.md",
-  "md5": "e52997e6674be7724949579cc49b4430",
+  "md5": "5190bf1d027c67e189a7c56e154ad9f9",
   "name": "Actions, Feedback, Content & Media Primitives",
-  "description": "Usage of action, feedback, content, and media components (Button, Chip, Alert, Progress, Avatar, Cell, Icon, Image, ImageCrop, ClockDial) in UI libraries on @dxtmisha/constructor. Use when wiring buttons, chip selectors, alerts, progress indicators, avatars, images, or image croppers."
+  "description": "Usage of action, feedback, content, and media components (Button, Link, Chip, Alert, Result, Progress, Avatar, Price, ProductCard, Image, Gallery, Video, Formatted*) in UI libraries on @dxtmisha/constructor. Use when wiring buttons, chip selectors, alerts, progress, product cards, images, video, or formatted values."
 }

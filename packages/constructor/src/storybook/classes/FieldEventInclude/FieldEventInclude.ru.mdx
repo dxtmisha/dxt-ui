@@ -95,6 +95,10 @@ eventItem.onAndChange(changeEvent)
 - `onMounted(): void` — Останавливает предыдущий наблюдатель и регистрирует наблюдение за `value().itemByFull` через `registerWatch()` для реактивной отправки обновлений модели.
 - `stopWatch(): this` — Наследуется от `DesignLifecycleAbstract`; останавливает и очищает активный наблюдатель `itemByFull` (автоматически вызывается из `DesignLogicAbstract` при размонтировании).
 
+### Элемент constructorItems
+
+- `static getConstrItem(props, ...)` — Возвращает запись `constructorItems`, создающую `FieldEventInclude`.
+
 ## Типы
 
 ### FieldBasicEmits

@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-calendar-mechanics.md",
+  "md5": "c18ae86841a995b22119d29b4bbbce3f",
+  "name": "Calendar, Date and Time Mechanics (`@dxtmisha/constructor`)",
+  "description": "Calendar and time mechanics — value formats, ranges, disabled dates, keyboard, picker draft and confirm, input windows, event board, SSR. Use when building on these constructors or debugging dates. For the catalog use `ui-calendar-date-and-time.md`."
+}

@@ -14,13 +14,13 @@ import { Geo } from '@dxtmisha/functional-basic'
 
 // Глобальные настройки
 Geo.set('en-US', true)      // Установить локаль и сохранить в браузере
-Geo.setTimezone('+05:00')   // Переопределить временную зону
+Geo.setTimezone(300)       // Переопределить временную зону
 Geo.getCountry()            // 'US'
 
 // Работа со справочниками
 const list = Geo.getList()  // Полный список стран и языков
 const current = Geo.getItem() // Объект с данными текущей локали
-const hasRU = Geo.hasCountry('RU') // Проверка поддержки страны
+const hasRU = Geo.getList().some(item => item.country === 'RU') // Проверка поддержки страны
 ```
 
 ## Форматирование (GeoIntl)
@@ -44,7 +44,7 @@ intl.relativeLimit(pastDate, 7)     // Относительно (до 7 дней
 intl.plural(5, 'яблоко|яблока|яблок') // Склонение
 intl.sizeFile(1024 * 1024)           // '1 МБ'
 intl.sort(['яблоко', 'Ёж', 'арбуз'])  // Умная сортировка списка
-intl.displayNames('DE', 'region')    // 'Германия' (локализовано)
+intl.display('DE', 'region')        // 'Германия' (локализовано)
 ```
 
 ## Флаги стран (GeoFlag)
@@ -74,21 +74,21 @@ const { item, phone } = GeoPhone.getByPhone('79001234567')
 // item — данные страны (RU), phone — очищенный номер
 
 // Форматирование
-GeoPhone.toMask(phone, item.mask) // '+7 (900) 123-45-67'
-GeoPhone.clear(' +7 (900) 123-45-67 ') // '79001234567' (очистка)
+GeoPhone.getByPhoneFull('79001234567').format // '+7 (900) 123-45-67'
+GeoPhone.cleanPhone(' +7 (900) 123-45-67 ') // '79001234567' (очистка)
 ```
 
 ## Списки (Formatters)
 Массовое форматирование массивов объектов. Автоматически создает новые свойства с суффиксом `Format`.
 
 ```javascript
-import { Formatters } from '@dxtmisha/functional-basic'
+import { Formatters, FormattersType } from '@dxtmisha/functional-basic'
 
 const options = {
-  price: { type: 'currency', options: 'USD' },
-  birthday: { type: 'date' },
-  'user.name': { type: 'name' }, // Объединяет firstName/lastName
-  count: { type: 'plural', options: 'штука|штуки|штук' },
+  price: { type: FormattersType.currency, options: { options: 'USD' } },
+  birthday: { type: FormattersType.date },
+  name: { type: FormattersType.name, options: { firstPropName: 'firstName', lastPropName: 'lastName' } }, // Объединяет firstName/lastName
+  count: { type: FormattersType.plural, options: { words: 'штука|штуки|штук' } },
   status: { 
     transformation: (v) => v === 1 ? 'Ок' : 'Ошибка' 
   }

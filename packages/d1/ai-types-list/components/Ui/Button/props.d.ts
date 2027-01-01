@@ -1,6 +1,5 @@
-// md5:c639f8781489f419bd0d8edb7f76e00d true
+// md5:b04437c9d82ed4de473e47892ac876d2 true
 import { type ButtonPropsBasic } from '@dxtmisha/constructor/Button';
-/** Available option values for button token properties. @keywords button props values options */
 export declare const propsValues: {
     adaptive: string[];
     container: string[];
@@ -9,7 +8,7 @@ export declare const propsValues: {
     size: string[];
     palette: string[];
 };
-/** Tokenized visual and state properties for button styling and behavior. @keywords button token props state visual adaptive container palette */
+/** Button modifier and state token properties. @keywords button token props states */
 type PropsToken = {
     focus?: boolean;
     disabled?: boolean;
@@ -20,7 +19,7 @@ type PropsToken = {
     inverse?: boolean;
     inverseContrast?: boolean;
     grid?: boolean;
-    textAlign?: 'left' | 'center' | 'right';
+    textAlign?: 'left' | 'center' | 'right' | 'between';
     labelDir?: 'ltr' | 'rtl';
     primary?: boolean;
     secondary?: boolean;
@@ -32,7 +31,7 @@ type PropsToken = {
     hasLabelMinWidth?: boolean;
     palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black';
 };
-/** Combined button properties including inherited button props and tokenized visual/state options. @keywords button props token visual state palette size adaptive */
+/** Button component properties combining base button props with token modifiers. @keywords button props properties */
 export type ButtonProps = ButtonPropsBasic<IconProps, ProgressProps> & PropsToken;
-/** Default values for button properties. @keywords button defaults */
+/** Default button property values. @keywords button defaults properties */
 export declare const defaults: Record<never, never>;

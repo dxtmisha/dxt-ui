@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс DesignStructureRead
 
+> **Внутренний API.** `DesignStructureRead` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `DesignStructureRead` является основным парсером для разрешения зависимостей и состояний между свойствами компонентов. Он преобразует сырые токены дизайн-системы в структурированный список свойств, определяя, какие элементы должны быть представлены как публичные пропсы, а какие представляют собой внутренние интерактивные состояния или зависимости связанных CSS-классов.
 
 ## Ключевые особенности
@@ -22,8 +24,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `component: string` — идентификатор компонента для анализа (например, `'input'`).
 
 ```typescript
-import { DesignStructureRead } from '@dxtmisha/scripts'
-
 const reader = new DesignStructureRead('button')
 const structureList = reader.get()
 const states = reader.getStates()

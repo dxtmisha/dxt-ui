@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс PropertiesToLink
 
+> **Внутренний API.** `PropertiesToLink` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PropertiesToLink` разрешает внутренние ссылки в фигурных скобках (например, `{design.component.property}`) в дереве токенов дизайна и заменяет их фактическими значениями. Он наследует класс `PropertiesToAbstract`.
 
 ## Ключевые особенности
@@ -16,8 +18,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ## Инициализация
 
 ```typescript
-import { PropertiesToLink, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToLink(items)
 transformer.to()
 ```

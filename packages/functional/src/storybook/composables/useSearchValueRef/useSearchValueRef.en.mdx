@@ -9,6 +9,7 @@ A low-level composable for managing search query state, handling debounce delay,
 **Parameters:**
 - `item: SearchList<T, K>` — a configured instance of `SearchList` used for managing options and values.
 - `value?: Ref<string>` — external search reference. If not provided, an internal one is created.
+- `getOptions?: () => SearchOptions | undefined` — Returns search options applied before each new search.
 
 **Returns:**
 - `search: Ref<string>` — current search value (updates immediately).

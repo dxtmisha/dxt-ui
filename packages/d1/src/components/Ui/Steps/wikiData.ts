@@ -24,6 +24,8 @@ const propsNames: StorybookProps = [
   { name: 'readonly', type: 'boolean' },
   { name: 'size', type: 'string', option: ['sm', 'md', 'lg'] },
   { name: 'status', type: 'string', option: ['wait', 'process', 'finish', 'error'] },
+  { name: 'textCompleted', type: 'TextValue' },
+  { name: 'textError', type: 'TextValue' },
   { name: 'textNavigation', type: 'TextValue' },
   { name: 'value', type: 'number' }
   // :propsList [!] System label / Системная метка

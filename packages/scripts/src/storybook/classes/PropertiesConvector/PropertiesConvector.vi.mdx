@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesConvector
 
+> **API nội bộ.** `PropertiesConvector` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesConvector` là một tiện ích tĩnh chuyên biệt được thiết kế để xử lý các phép biến đổi ngữ nghĩa phức tạp của các token thiết kế. Nó đóng vai trò như một bộ điều phối cho động cơ xử lý token, xác định các loại thuộc tính cụ thể (như màu sắc, bóng đổ hoặc kiểu chữ) và áp dụng logic chuyển đổi chuyên biệt để đảm bảo dữ liệu thô được chuẩn hóa thành các cấu trúc hệ thống thiết kế có thể sử dụng được.
 
 ## Các tính năng chính
@@ -18,8 +20,6 @@ Lớp `PropertiesConvector` là một tiện ích tĩnh chuyên biệt được 
 Là một lớp tiện ích tĩnh, `PropertiesConvector` không yêu cầu khởi tạo instance. Chức năng chính của nó được truy cập trực tiếp.
 
 ```typescript
-import { PropertiesConvector } from '@dxtmisha/scripts'
-
 // Biến đổi một tập hợp các thuộc tính thô
 PropertiesConvector.to(rawProperties)
 ```

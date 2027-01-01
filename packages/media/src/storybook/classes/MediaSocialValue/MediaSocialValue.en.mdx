@@ -44,9 +44,9 @@ Extracts the clean username directly using an already resolved social network co
 **Returns:** `string` — the extracted clean username or value.
 
 ```typescript
-import { MediaSocialValue, MediaSocials, InputSocialType } from '@dxtmisha/media'
+import { MediaSocialValue, MediaSocial, InputSocialType } from '@dxtmisha/media'
 
-const item = MediaSocials.get(InputSocialType.github)
+const item = MediaSocial.get(InputSocialType.github)
 const username = MediaSocialValue.getByItem(item, 'https://github.com/dxtmisha')
 // Result: 'dxtmisha'
 ```
@@ -107,4 +107,3 @@ MediaSocialValue.get(InputSocialType.github, 'javascript:alert(1)')
 MediaSocialValue.get(InputSocialType.github, 'https://github.com/')
 // -> ''
 ```
-

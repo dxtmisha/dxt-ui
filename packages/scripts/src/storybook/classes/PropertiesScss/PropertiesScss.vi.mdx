@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesScss
 
+> **API nội bộ.** `PropertiesScss` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesScss` chịu trách nhiệm chuyển đổi các token và thuộc tính của hệ thống thiết kế thành cấu trúc SCSS có tổ chức. Mã nguồn kết quả được sử dụng để tích hợp các biến thiết kế vào bảng kiểu của thư viện, đảm bảo sự đồng bộ giữa các định nghĩa JSON và các biến Sass.
 
 ## Các tính năng chính
@@ -22,8 +24,6 @@ Lớp `PropertiesScss` chịu trách nhiệm chuyển đổi các token và thu�
 - `items: PropertiesItems` — đối tượng quản lý cho tất cảnh các thành phần thuộc tính.
 
 ```typescript
-import { PropertiesItems, PropertiesScss } from '@dxtmisha/scripts'
-
 const manager = new PropertiesItems(tokenData)
 const generator = new PropertiesScss(manager)
 ```
@@ -64,8 +64,6 @@ const propertyMap = generator.getProperties();
 
 ### Chu kỳ tạo mã đầy đủ
 ```typescript
-import { PropertiesItems, PropertiesScss } from '@dxtmisha/scripts'
-
 const items = new PropertiesItems(data)
 const scss = new PropertiesScss(items)
 

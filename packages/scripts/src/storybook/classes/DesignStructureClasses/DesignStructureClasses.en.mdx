@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # DesignStructureClasses Class
 
+> **Internal API.** `DesignStructureClasses` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `DesignStructureClasses` class is responsible for transforming a component's structural metadata into a flattened list of CSS class definitions. It identifies specific tokens marked as subclasses and recursively builds class names following BEM (Block Element Modifier) naming conventions, ensuring consistency across the design system's style architecture.
 
 ## Key Features
@@ -22,8 +24,6 @@ To initialize the class resolver, provide the base component name. The class wil
 - `component: string` — The identifier of the component to process (e.g., `'button'`).
 
 ```typescript
-import { DesignStructureClasses } from '@dxtmisha/scripts'
-
 const resolver = new DesignStructureClasses('button')
 const classes = resolver.get()
 ```

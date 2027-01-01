@@ -32,8 +32,7 @@ const { loading, send } = useApiDelete({
   path: '/api/delete',
   action: (data) => console.log('Hành động hoàn tất:', data),
   transformation: (raw) => ({ ...raw, processed: true }),
-  toData: true,
-  options: { cache: false }
+  toData: true
 })
 
 const handleDelete = async () => {

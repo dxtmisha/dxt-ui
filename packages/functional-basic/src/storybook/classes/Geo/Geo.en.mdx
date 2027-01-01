@@ -72,6 +72,15 @@ console.log(Geo.getTimezoneFormat()) // e.g., '+00:00'
 
 - `toStandard(item: GeoItem): string` — A static method for generating a standard `'language-country'` string from a `GeoItem` object.
 
+### Climate and Seasons
+
+- `isSouthernHemisphere(): boolean` — Checks whether the current country is in the Southern Hemisphere.
+- `getClimate(): GeoClimate` — Returns the climatic belt of the current country.
+- `getHemisphere(): GeoHemisphere` — Returns the hemisphere (`'north'` or `'south'`).
+- `getRegion(): GeoRegion` — Returns the geographic world region.
+- `getSeason(date?: Date): GeoSeason` — Returns the meteorological season, inverted in the Southern Hemisphere.
+- `getTimeOfDay(date?: Date): GeoTimeOfDay` — Returns the time of day (`'morning'`, `'day'`, `'evening'`, `'night'`).
+
 ## Examples
 
 ### Manual Locale Setup on App Launch

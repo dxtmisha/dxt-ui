@@ -94,7 +94,7 @@ Configuration object for cookie parameters:
 import { CookieStorage } from '@dxtmisha/functional-basic'
 
 // Get with default value
-const theme = CookieStorage.get<string>('theme', 'dark')
+const theme = CookieStorage.get<string, string>('theme', 'dark')
 
 // Store value
 CookieStorage.set('user', 'john', {

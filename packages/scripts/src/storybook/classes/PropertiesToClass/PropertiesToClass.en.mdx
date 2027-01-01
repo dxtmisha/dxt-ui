@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesToClass Class
 
+> **Internal API.** `PropertiesToClass` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesToClass` class handles the transformation of design token items representing CSS classes into standard SCSS class selectors. It extends `PropertiesToAbstract`.
 
 ## Key Features
@@ -15,8 +17,6 @@ The `PropertiesToClass` class handles the transformation of design token items r
 ## Initialization
 
 ```typescript
-import { PropertiesToClass, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToClass(items)
 transformer.to()
 ```

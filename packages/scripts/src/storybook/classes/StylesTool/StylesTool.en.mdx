@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # StylesTool Class
 
+> **Internal API.** `StylesTool` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `StylesTool` class is a high-level static utility container providing essential functions for the design system's style generation pipeline. It encapsulates logic for directory management, indentation control, SCSS directive construction, and Sass-compatibility transformations.
 
 By centralizing these low-level string manipulations and path lookups, it ensures consistency across all `StylesTo*` converters and generator classes.
@@ -108,8 +110,6 @@ A safety utility that transforms custom `@function` calls within property values
 ## Example Usage
 
 ```typescript
-import { StylesTool } from '@dxtmisha/scripts'
-
 // 1. Getting an indentation level
 const indent = StylesTool.addSpace(2) // "    "
 

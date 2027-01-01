@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс PropertiesToProperty
 
+> **Внутренний API.** `PropertiesToProperty` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PropertiesToProperty` форматирует токены дизайна, представляющие стандартные CSS-свойства (такие как background, padding, margin), в нормализованные селекторы свойств в формате kebab-case. Он наследует класс `PropertiesToVar`.
 
 ## Ключевые особенности
@@ -15,8 +17,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ## Инициализация
 
 ```typescript
-import { PropertiesToProperty, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToProperty(items)
 transformer.to()
 ```

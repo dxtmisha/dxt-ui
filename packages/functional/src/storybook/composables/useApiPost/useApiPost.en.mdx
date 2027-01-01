@@ -33,8 +33,7 @@ const { loading, send } = useApiPost({
   action: (data) => console.log('Action complete:', data),
   transformation: (raw) => ({ ...raw, processed: true }),
   validateRequestContract: (req) => ({ success: true, ...req }),
-  toData: true,
-  options: { cache: false }
+  toData: true
 })
 
 const handleSubmit = async () => {

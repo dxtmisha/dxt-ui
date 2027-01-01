@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesStandard
 
+> **API nội bộ.** `PropertiesStandard` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesStandard` là cơ chế trung tâm để chuẩn hóa dữ liệu trong hệ thống thiết kế. Nhiệm vụ chính của nó là chuyển đổi dữ liệu đầu vào token "thô" (có thể được biểu diễn dưới dạng chuỗi, số hoặc đối tượng đơn giản hóa) thành một cấu trúc `PropertyItem` được định kiểu nghiêm ngặt mà các công cụ khác của hệ thống có thể làm việc cùng.
 
 ## Các tính năng chính
@@ -19,8 +21,6 @@ Lớp `PropertiesStandard` là cơ chế trung tâm để chuẩn hóa dữ li�
 Lớp này cung cấp các phương thức tĩnh, vì vậy không cần phải khởi tạo thông qua `new`.
 
 ```typescript
-import { PropertiesStandard } from '@dxtmisha/scripts'
-
 // Gọi một phương thức tĩnh
 const standardized = PropertiesStandard.to(rawInput)
 ```
@@ -73,8 +73,6 @@ Khi xử lý từng phần tử, các bước sau được thực hiện:
 
 ### Chuẩn hóa một cấu trúc phức tạp
 ```typescript
-import { PropertiesStandard } from '@dxtmisha/scripts'
-
 const data = {
   header: {
     height: 60,

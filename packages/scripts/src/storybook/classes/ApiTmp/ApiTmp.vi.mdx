@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp ApiTmp
 
+> **API nội bộ.** `ApiTmp` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `ApiTmp` là một tiện ích phụ trợ được thiết kế để quản lý các tệp lời nhắc tạm thời trên hệ thống tệp tin trong thư mục `./ai-tmp`. Lớp này chủ yếu được sử dụng bởi các dịch vụ AI dựa trên CLI để ghi các nội dung nhập văn bản lớn vào các tệp văn bản nhằm tránh vi phạm giới hạn độ dài đối số của terminal.
 
 ## Tính năng chính
@@ -17,8 +19,6 @@ Lớp `ApiTmp` là một tiện ích phụ trợ được thiết kế để qu�
 Lớp `ApiTmp` có thể được khởi tạo trực tiếp.
 
 ```typescript
-import { ApiTmp } from '@dxtmisha/scripts'
-
 const tmp = new ApiTmp()
 ```
 

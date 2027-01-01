@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `getConstructorProperties`
 
+> **API nội bộ.** `getConstructorProperties` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Hàm trả về các thuộc tính của các hàm dựng được chỉ định bằng cách đọc các tệp `properties.json` của chúng.
 
 **Tham số:**
@@ -19,8 +21,6 @@ Hàm lặp qua các tên được cung cấp và xây dựng đường dẫn đ�
 ## Ví dụ
 
 ```typescript
-import { getConstructorProperties } from '@dxtmisha/scripts'
-
 const properties = getConstructorProperties(['Button', 'Input'])
 // { Button: { ... }, Input: { ... } }
 ```

@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/SchemaStaticInclude - Schema.org microdata builders'/>
+
+# SchemaStaticInclude Class
+
+The `SchemaStaticInclude` class builds **static schema.org microdata**: attributes and hidden tags. It is stateless and SSR-safe.
+
+## Methods
+
+### Attributes
+
+- `scope(type: SchemaType): SchemaList` — starts an item of the type.
+- `property(name: string): SchemaList` — marks an element as a property.
+- `item(name: string, type: SchemaType): SchemaList` — property with a nested item.
+- `meta(name, value?) / link(name, href?): SchemaList` — attributes of `meta` and `link` tags.
+
+### Rendering
+
+- `renderMeta(name, value?) / renderLink(name, href?): VNode[]` — render the tag only when there is a value.
+- `url(term: string): string` — full schema.org address of a term.
+
+## Example
+
+```typescript
+import { SchemaStaticInclude } from '@dxtmisha/constructor'
+
+SchemaStaticInclude.scope('Brand') // { itemscope: '', itemtype: 'https://schema.org/Brand' }
+SchemaStaticInclude.property('name') // { itemprop: 'name' }
+```

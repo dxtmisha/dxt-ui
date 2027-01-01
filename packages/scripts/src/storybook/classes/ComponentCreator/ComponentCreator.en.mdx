@@ -18,7 +18,7 @@ The `ComponentCreator` class is an automation utility designed to discover empty
 Initialize an instance of `ComponentCreator`. It automatically targets the standard components directory `src/components/`:
 
 ```typescript
-import { ComponentCreator } from '@dxtmisha/scripts'
+import { ComponentCreator } from '@dxtmisha/scripts/ui'
 
 const creator = new ComponentCreator()
 creator.make()
@@ -34,7 +34,7 @@ creator.make()
 ## Example Usage
 
 ```typescript
-import { ComponentCreator } from '@dxtmisha/scripts'
+import { ComponentCreator } from '@dxtmisha/scripts/ui'
 
 // Scan and bootstrap all empty component directories
 new ComponentCreator().make()

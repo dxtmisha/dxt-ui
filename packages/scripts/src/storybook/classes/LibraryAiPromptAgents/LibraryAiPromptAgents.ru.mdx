@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/scripts/Classes/LibraryAiPromptAgents - Синхронизация ai-prompt в AGENTS.md'/>
+
+# Класс LibraryAiPromptAgents
+
+Класс `LibraryAiPromptAgents` поддерживает актуальность **раздела ai-prompt в `AGENTS.md`**. Раздел обёрнут в комментарии-маркеры с MD5-хэшем, поэтому остальной файл сохраняется, а неизменённое содержимое не перезаписывается.
+
+## Инициализация
+
+`new LibraryAiPromptAgents(targetFile?)`
+
+**Параметры:**
+
+- `targetFile: string` — обновляемый файл, по умолчанию `AGENTS.md`.
+
+## Методы
+
+- `make(): void` — создаёт файл, обновляет отмеченный раздел или дописывает его — только если содержимое изменилось.
+
+## Пример
+
+```typescript
+import { LibraryAiPromptAgents } from '@dxtmisha/scripts'
+
+new LibraryAiPromptAgents().make()
+```

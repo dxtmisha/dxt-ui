@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesSeparator Class
 
+> **Internal API.** `PropertiesSeparator` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesSeparator` class is designed to automatically transform a flat structure of tokens with composite names (using separators) into a hierarchical structure of nested objects. This allows for logical property organization, such as turning `button.primary.background` into `{ button: { primary: { background: ... } } }`.
 
 ## Key Features
@@ -18,8 +20,6 @@ The `PropertiesSeparator` class is designed to automatically transform a flat st
 The class provides static methods, so it does not need to be initialized via `new`.
 
 ```typescript
-import { PropertiesSeparator } from '@dxtmisha/scripts'
-
 // Using static methods
 const results = PropertiesSeparator.to(rawProperties)
 ```
@@ -81,8 +81,6 @@ The transformation process in `PropertiesSeparator` involves several steps:
 
 ### Grouping Palette Colors
 ```typescript
-import { PropertiesSeparator } from '@dxtmisha/scripts'
-
 const flatPalette = {
   'blue.50': { value: '#eef' },
   'blue.100': { value: '#ccf' }

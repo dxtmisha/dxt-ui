@@ -86,3 +86,8 @@ const dependency = /* #__PURE__ */ logic?.getInstance('dependency')
 ### Truy cập rút gọn
 
 - `i<K extends keyof CONSTRUCTORS & string>(name: K): ConstrInstance<CONSTRUCTORS, K>` — Gọi `getInstance()` với cùng khóa và kết quả.
+
+### Trạng thái
+
+- `isMounted: Ref<boolean>` — Cờ phản ứng cho biết thành phần đã được gắn hay chưa.
+

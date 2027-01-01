@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Functions/Strings & Formatting/replaceCurrencySymbol - Unified currency symbols'/>
+
+# `replaceCurrencySymbol`
+
+Replaces currency symbols in a formatted string so that the browser `Intl` output matches the server one. The replacement rules come from `currencySymbolList` of `@dxtmisha/media`; some of them apply only to particular locales.
+
+**Parameters:**
+
+- `value?: string` — formatted string or currency symbol.
+- `location?: string` — locale such as `en-US`.
+
+**Returns:**
+
+- `string` — the string with replaced symbols; an empty string for empty input.
+
+## Example
+
+```typescript
+import { replaceCurrencySymbol } from '@dxtmisha/functional-basic'
+
+const price = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(10)
+
+replaceCurrencySymbol(price, 'en-US')
+replaceCurrencySymbol(undefined) // ''
+```

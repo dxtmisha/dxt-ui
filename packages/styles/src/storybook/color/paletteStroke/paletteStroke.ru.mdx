@@ -4,20 +4,17 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `paletteStroke`
 
-Миксин устанавливает цвет обводки SVG (`stroke`), генерируя цепочку поиска по указанным переменным палитры.
+Миксин записывает цвет палитры в `--sys-palette-color` и применяет его к `stroke`.
 
 **Параметры:**
-- `$palette: List | String` — список имен переменных палитры для поиска.
-- `$color: Color | String` — резервный цвет, если переменные палитры не определены.
-- `$opacity: Number | null` [null] — необязательный уровень прозрачности [0..1].
-- `$important: Boolean` [false] — если `true`, добавляет `!important`.
+- `$color: Color | String` — значение цвета или имя CSS-переменной палитры (например, `--d1-sys-palette-primary`).
 
 ## Пример
 
 ```scss
 @use '@dxtmisha/styles';
 
-.icon-stroke-themed {
-  @include styles.paletteStroke(('theme-primary', 'sys-primary'), #0000ff);
+.themed {
+  @include styles.paletteStroke('--d1-sys-palette-primary');
 }
 ```

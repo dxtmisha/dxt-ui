@@ -1,72 +1,71 @@
-// md5:e1080ebeb341240cd51116af6aa2b60f true
-import type { ConstrStyles } from '@dxtmisha/functional';
-
-/** Column element attributes for colgroup. @keywords table column col colgroup attributes */
+// md5:140ce560892b90c94c6bb7990b9423b7 true
+import type { ConstrStyles, SearchItem } from '@dxtmisha/functional';
+/** Table row item: cell props combined with arbitrary column keys. */
+export type TableRowItem = TableItemPropsBasic & SearchItem;
+/** Column element attributes for colgroup. */
 export type TableColumnCol = {
-    /** Column key identifier. */
+    /** Column key. */
     'key': string;
-    /** Column inline styles. */
+    /** Inline column styles. */
     'style'?: ConstrStyles;
     /** Column index data attribute. */
     'data-col': string;
 };
-
-/** Table header data map. @keywords table header record data */
+/** Table header data mapping column keys to values. @keywords table header data */
 export type TableHeader<TableHeaderItem extends TableHeaderItemPropsBasic = TableHeaderItemPropsBasic> = Record<string, TableRecordValue<TableHeaderItem>>;
-
-/** Multiple table header rows. @keywords table headers rows */
 export type TableHeaders<TableHeaderItem extends TableHeaderItemPropsBasic = TableHeaderItemPropsBasic> = TableHeader<TableHeaderItem>[];
-
 /** List of row records. @keywords table list rows records */
 export type TableList<TableItem extends TableItemPropsBasic = TableItemPropsBasic> = (Partial<Record<string, TableRecordValue<TableItem>>> | Record<string, any> | any)[];
-
-/** How a sticky table row is held: browser CSS sticky, scroll-driven CSS animation, or script. @keywords sticky rows mode native timeline script */
 export type TableStickyRowsMode = 'native' | 'timeline' | 'script';
-
-/** Sticky table row held by TableStickyRows. @keywords sticky row item element start distance */
+/** Sticky row tracked by TableStickyRows. @keywords table sticky row */
 export type TableStickyRowItem = {
-    /** Row element. */
+    /** Row DOM element. */
     element: HTMLElement;
-    /** Scroll distance after which the row starts to stick. */
+    /** Scroll offset at which the row starts to stick. */
     start: number;
-    /** How far the row can move down. */
+    /** Maximum downward shift distance. */
     distance: number;
 };
-
-/** Position role of a virtual scroll spacer inside the table items container. @keywords virtual spacer position top middle bottom */
 export type TableVirtualSpacerPosition = 'top' | 'middle' | 'bottom';
-
-/** Virtual spacer block representing collapsed offscreen rows with exact pixel height. @keywords virtual spacer block offscreen height */
+/** Virtual spacer block representing collapsed offscreen rows with exact pixel height. @keywords table virtual spacer block */
 export type TableVirtualSpacerBlock = {
-    /** Discriminator type. */
     type: 'spacer';
-    /** Stable VNode key. */
     key: string;
-    /** Spacer position segment. */
     position: TableVirtualSpacerPosition;
-    /** Calculated spacer height in pixels. */
+    /** Spacer height in pixels. */
     height: number;
 };
-
-/** Virtual row block representing an active or sticky row rendered in DOM. @keywords virtual row block index item */
+/** Virtual row block rendering an active or sticky row in the DOM. @keywords table virtual row block */
 export type TableVirtualRowBlock = {
-    /** Discriminator type. */
     type: 'row';
-    /** Source index inside the paginated list. */
+    /** Source index within the paginated list. */
     index: number;
     /** Row data record. */
     item: unknown;
 };
-
-/** Render block produced by TableVirtual for windowed row rendering. @keywords virtual block union spacer row */
+/** Row range joined by rowspan cells mounted as a whole by virtualization. @keywords table virtual group rowspan */
+export type TableVirtualGroup = {
+    /** First row index. */
+    start: number;
+    /** Last row index. */
+    end: number;
+};
 export type TableVirtualBlock = TableVirtualSpacerBlock | TableVirtualRowBlock;
-
-/** Snapshot of a visible row's viewport position for scroll anchoring across variable-height updates. @keywords virtual anchor scroll viewport position */
+/** Snapshot of a visible row viewport position for scroll anchoring across variable-height updates. @keywords table virtual anchor scroll */
 export type TableVirtualAnchor = {
-    /** Top viewport boundary below sticky header and sticky rows when captured. */
+    /** Top viewport boundary below sticky header and rows at capture. */
     occludedTop?: number;
     /** Zero-based row index. */
     rowIndex: number;
-    /** Client viewport top coordinate in pixels before DOM update. */
+    /** Viewport top coordinate in pixels before DOM update. */
     top: number;
+};
+/** Row totals for assistive technologies while only a window of rows renders. @keywords table aria rows accessibility */
+export type TableAriaRows = {
+    /** Total rows of all sections. */
+    count: number;
+    /** Header row count. */
+    header: number;
+    /** Data row count. */
+    items: number;
 };

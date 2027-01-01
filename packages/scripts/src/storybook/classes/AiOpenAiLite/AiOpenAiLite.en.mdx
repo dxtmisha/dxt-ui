@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # AiOpenAiLite Class
 
+> **Internal API.** `AiOpenAiLite` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `AiOpenAiLite` class is a lightweight implementation of `AiAbstract` that wraps the OpenAI SDK. It provides comprehensive support for prompt context accumulation, multimodal base64 image conversion, and robust chat completion.
 
 ## Key Features
@@ -21,8 +23,6 @@ The `AiOpenAiLite` class is a lightweight implementation of `AiAbstract` that wr
 - `model: string` — The initial model identifier (e.g., 'gpt-4o').
 
 ```typescript
-import { AiOpenAiLite } from '@dxtmisha/scripts'
-
 const ai = new AiOpenAiLite(process.env.OPENAI_API_KEY, 'gpt-4o')
 ```
 

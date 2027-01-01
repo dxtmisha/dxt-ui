@@ -107,7 +107,7 @@ meta.htmlTitle() // "Главная - Мой Сайт"
 ## Пример
 
 ```javascript
-import { Meta } from '@dxtmisha/functional-basic'
+import { Meta, MetaRobots } from '@dxtmisha/functional-basic'
 
 const meta = new Meta()
 meta.setSuffix('Мой Сайт')
@@ -118,7 +118,7 @@ meta
   .setKeywords(['vue', 'javascript', 'typescript'])
   .setImage('https://example.com/images/vue.jpg')
   .setCanonical('https://example.com/articles/vue-3')
-  .setRobots('index, follow')
+  .setRobots(MetaRobots.indexFollow)
   .setAuthor('Иван Иванов')
   .setSiteName('Мой Сайт')
   .setLocale('ru_RU')

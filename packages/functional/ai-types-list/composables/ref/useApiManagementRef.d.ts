@@ -1,79 +1,72 @@
-// md5:f278b7a42dc0dbca93a3421e8401b255 true
+// md5:8701fdfcdeff6a9e1ea1e5fc79694bf5 true
 import { type ComputedRef, type Ref } from 'vue';
-import { type FormattersOptionsList, type ApiData, type ApiInstance, type ArrayToItem, type SearchColumns, type SearchFormatList, type FormattersListColumns, type ApiFetch, type ApiDataValidation, type ApiErrorItem } from '@dxtmisha/functional-basic';
+import { type FormattersOptionsList, type ApiData, type ApiInstance, type ArrayToItem, type SearchColumns, type SearchFormatList, type FormattersListColumns, type ApiFetch } from '@dxtmisha/functional-basic';
 /**
- * Composable for comprehensive API request orchestration, managing GET requests, data formatting, client-side search, and CRUD mutations through a single reactive interface.
- * @keywords api, management, search, formatting, mutation, composable
- * @note Recommended to use with `executeUse` (`executeUseProvide` or `executeUseGlobal`) for centralized state management across the component tree.
- * @remarks
- * Data formatting guidelines for `formattersOptions`:
- * - Recommended: Display values (prices, counts), dates, currency, units, statuses.
- * - Not recommended: Technical identifiers (ID, UUID, account numbers), types, or internal codes.
+ * Composable for comprehensive API request orchestration: GET loading, list formatting, client-side search, and POST/PUT/DELETE mutations via a single reactive interface.
+ *
+ * @note Use with `executeUse` (`executeUseProvide`/`executeUseGlobal`) for centralized state.
+ * @remarks Formatting: recommended for values (prices, counts), dates, currency, units, statuses; not recommended for technical identifiers (ID, UUID, account numbers, types, internal codes).
  * @example
+ * const productId = ref<number>()
+ * const productPath = computed(() => productId.value ? `/api/v1/products/${productId.value}` : undefined)
  * const products = useApiManagementRef(
- *   {
- *     path: '/api/v1/products',
- *     skeleton: () => Array(5).fill({ id: 0, name: 'Loading...', price: 0 })
- *   },
- *   {
- *     price: (v) => `${v} USD`,
- *     created_at: (v) => new Date(v).toLocaleDateString()
- *   },
- *   {
- *     columns: ['name', 'category']
- *   },
+ *   { path: '/api/v1/products', skeleton: () => Array(5).fill({ id: 0, name: 'Loading...', price: 0, createdAt: '' }) },
+ *   { price: { type: FormattersType.currency, options: { options: 'USD' } }, createdAt: { type: FormattersType.date, options: { type: 'date' } } },
+ *   { columns: ['name', 'category'] },
  *   { path: '/api/v1/products' },
- *   { path: (data) => `/api/v1/products/${data.id}` },
- *   { path: (data) => `/api/v1/products/${data.id}` }
- * );
+ *   { path: productPath },
+ *   { path: productPath }
+ * )
+ * // products.list.value, await products.sendPost(...), productId.value = 7, await products.sendPut(...)
+ * @keywords useApiManagementRef, API management, reactive API, GET, POST, PUT, DELETE, search, formatters, skeleton, composable
  */
 export declare function useApiManagementRef<Return extends ApiManagementValue, FormattersOptions extends FormattersOptionsList, Post extends Record<string, any>, Put extends Record<string, any>, Delete extends Record<string, any>, Type extends ApiManagementValue = Return, Item extends ArrayToItem<Return> = ArrayToItem<Return>, ItemFormatters extends FormattersListColumns<Item, FormattersOptions>[number] = FormattersListColumns<Item, FormattersOptions>[number], Columns extends SearchColumns<ItemFormatters> = []>(propsGet: ApiManagementGet<Return, Type>, formattersOptions?: FormattersOptions, searchOptions?: ApiManagementSearch<Item, Columns>, postRequest?: ApiManagementRequest<Post>, putRequest?: ApiManagementRequest<Put>, deleteRequest?: ApiManagementRequest<Delete>, action?: () => Promise<void> | void, actionSuccess?: () => Promise<void> | void, actionError?: () => Promise<void> | void, apiInstance?: ApiInstance): {
-    /** Whether data passed type verification */
+    /** Whether data passed the `typeData` check. */
     isValid: ComputedRef<boolean>;
-    /** Status of response contract validation */
+    /** Status of response contract validation. */
     isResponseContractValid: ComputedRef<boolean>;
-    /** Result of response validation */
-    responseValidationResult: ComputedRef<ApiDataValidation | undefined>;
-    /** Processed data array with skeleton, formatters, and search applied */
+    /** Result of response validation. */
+    responseValidationResult: ComputedRef<import("@dxtmisha/functional-basic").ApiDataValidation | undefined>;
+    /** Processed data array (supports skeleton, formatters, and search). */
     list: ComputedRef<SearchFormatList<ItemFormatters, Columns>>;
-    /** Raw reactive data from API request */
+    /** Raw reactive data from `useApiRef`. */
     readonly data: ComputedRef<ApiData<Return> | undefined>;
-    /** Current request error */
-    errorItem: ComputedRef<ApiErrorItem | undefined>;
-    /** Current item count in processed list */
+    /** Current request error. */
+    errorItem: ComputedRef<import("@dxtmisha/functional-basic").ApiErrorItem | undefined>;
+    /** Current number of items in `list` (changes with search). */
     readonly length: ComputedRef<number>;
-    /** Total item count in raw data */
+    /** Total number of items in raw `data`. */
     lengthData: ComputedRef<number>;
-    /** Initial loading state before data is received */
+    /** Initial loading flag (true when no data yet). */
     starting: ComputedRef<boolean>;
-    /** Active read process status */
+    /** Active read process flag. */
     reading: Ref<boolean, boolean>;
-    /** Main GET request loading state */
+    /** Loading state for the main GET request. */
     loading: Ref<boolean, boolean>;
-    /** Search processing loading state */
+    /** Loading state during search processing. */
     loadingSearch: Ref<boolean, boolean> | undefined;
-    /** POST mutation loading state */
+    /** Loading state for POST mutation. */
     loadingPost: Ref<boolean, boolean> | undefined;
-    /** PUT mutation loading state */
+    /** Loading state for PUT mutation. */
     loadingPut: Ref<boolean, boolean> | undefined;
-    /** DELETE mutation loading state */
+    /** Loading state for DELETE mutation. */
     loadingDelete: Ref<boolean, boolean> | undefined;
-    /** Whether search query is active */
+    /** Whether search is currently active. */
     isSearch: ComputedRef<boolean> | undefined;
-    /** Reactive search query string proxy */
+    /** Reactive search string (proxy to `searchOptions.value`). */
     search: Ref<string>;
-    /** Manual initialization @keywords init */
+    /** Manual initialization. @keywords init, initialize, manual */
     init: () => void;
-    /** SSR initialization @keywords ssr, init */
+    /** SSR initialization. @keywords initSsr, SSR, initialization */
     initSsr: () => void;
-    /** Force reset GET request and clear state @keywords reset */
+    /** Force reset the GET request and clear state. @keywords reset, clear, restart */
     reset: () => Promise<void>;
-    /** Abort current network request @keywords abort, cancel */
+    /** Abort the current network request. @keywords abort, cancel, stop */
     abort: () => void;
-    /** Execute POST mutation request @keywords post, create */
+    /** Execute POST mutation request. @keywords sendPost, POST, create, mutation */
     sendPost: (request?: ApiFetch["request"]) => Promise<Post | undefined>;
-    /** Execute PUT mutation request @keywords put, update */
+    /** Execute PUT mutation request. @keywords sendPut, PUT, update, mutation */
     sendPut: (request?: ApiFetch["request"]) => Promise<Put | undefined>;
-    /** Execute DELETE mutation request @keywords delete, remove */
+    /** Execute DELETE mutation request. @keywords sendDelete, DELETE, remove, mutation */
     sendDelete: (request?: ApiFetch["request"]) => Promise<Delete | undefined>;
 };

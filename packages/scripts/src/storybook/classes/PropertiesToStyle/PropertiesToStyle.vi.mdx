@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesToStyle
 
+> **API nội bộ.** `PropertiesToStyle` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesToStyle` xử lý các token thiết kế hỗ trợ các giá trị tùy chỉnh bổ sung, bao bọc chúng thành các nút cấu trúc kiểu dành riêng. Lớp này kế thừa từ `PropertiesToAbstract`.
 
 ## Các tính năng chính
@@ -15,8 +17,6 @@ Lớp `PropertiesToStyle` xử lý các token thiết kế hỗ trợ các giá 
 ## Khởi tạo
 
 ```typescript
-import { PropertiesToStyle, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToStyle(items)
 transformer.to()
 ```

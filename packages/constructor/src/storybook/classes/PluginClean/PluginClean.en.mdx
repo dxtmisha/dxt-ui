@@ -1,0 +1,34 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/PluginClean - Removing unused CSS variables'/>
+
+# PluginClean Class
+
+The `PluginClean` class removes **unused CSS custom properties** from the built CSS files. A property counts as used when its name appears anywhere besides its declaration, including JS chunks and HTML assets.
+
+## Initialization
+
+`new PluginClean(bundle, keep?, remove?)`
+
+**Parameters:**
+
+- `bundle: Rolldown.OutputBundle` — build output.
+- `keep?: readonly PluginCleanMatch[]` — names that must stay.
+- `remove?: readonly PluginCleanMatch[]` — names configured for removal.
+
+## Methods
+
+- `make(): this` — processes all CSS assets of the bundle.
+
+## Example
+
+```typescript
+import { PluginClean } from '@dxtmisha/constructor'
+
+const cleanPlugin = {
+  name: 'clean-variables',
+  generateBundle(_options, bundle) {
+    new PluginClean(bundle, [/^--d1-sys-/]).make()
+  }
+}
+```

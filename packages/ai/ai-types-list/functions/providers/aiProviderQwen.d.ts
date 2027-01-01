@@ -1,3 +1,3 @@
-// md5:8be186e772a46794ed7f29c34ccce4ed true
-/** Lazy Qwen (Alibaba Cloud DashScope) provider factory via `@ai-sdk/openai` Chat Completions with isolated `DASHSCOPE_API_KEY`/`QWEN_API_KEY` resolution. @keywords qwen, dashscope, alibaba, provider, openai-compatible, ai-sdk */
+// md5:6ba8010897644a4345e16edebcd374af true
+/** Lazy Qwen (Alibaba Cloud DashScope) provider factory via `@ai-sdk/openai` Chat Completions; uses isolated `DASHSCOPE_API_KEY`/`QWEN_API_KEY` auth (no `OPENAI_API_KEY` fallback) and defaults to `https://dashscope-intl.aliyuncs.com/compatible-mode/v1`. @keywords qwen dashscope alibaba provider language-model factory lazy ai-sdk openai-compatible */
 export declare function aiProviderQwen(options?: AiConfigOptions): Promise<AiProviderFactory>;

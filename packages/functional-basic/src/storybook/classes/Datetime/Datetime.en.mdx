@@ -43,6 +43,7 @@ const fromTs = new Datetime(1710460800000)
 - `getIntl(): GeoIntl` — Returns a `GeoIntl` object for working with formatting.
 - `getDate(): Date` — Returns the original native `Date` object.
 - `getType(): GeoDate` — Returns the set output type (`date`, `datetime`, etc.).
+- `getCode(): string` — Returns the country and language code.
 - `getHoursType(): GeoHours` — Determines the hour format (12 or 24) for the current locale.
 - `getHour24(): boolean` — Returns the current setting for displaying the 24-hour format.
 - `getTimeZoneOffset(): number` — Returns the time zone offset in minutes.
@@ -121,6 +122,10 @@ Create copies of the data.
 - `cloneDayLast(): Datetime` — Copy to the last day of the current month.
 - `cloneDayNext(): Datetime` — Copy with a shift of one day forward.
 - `cloneDayPrevious(): Datetime` — Copy with a shift of one day backward.
+
+### Formatting Parts
+
+- `localeToParts(type?: GeoDate, styleOptions?: Intl.DateTimeFormatOptions['month'] | Intl.DateTimeFormatOptions): Intl.DateTimeFormatPart[]` — Returns localized date and time formatting parts.
 
 ## Formatting and Output
 

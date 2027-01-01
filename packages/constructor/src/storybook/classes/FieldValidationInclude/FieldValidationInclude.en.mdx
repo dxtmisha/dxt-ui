@@ -60,6 +60,10 @@ const validation = new FieldValidationInclude(
 - `checkValidity(): boolean` — Returns `!isError()`.
 - `expose(): Pick<FieldBasicExpose, 'checkValidity' | 'getValidationMessage' | 'isChanged'>` — Returns the standard validation methods for component `defineExpose` and `FieldFormInclude`.
 
+### Constructor Item
+
+- `static getConstrItem(props, ...)` — Returns the `constructorItems` entry that creates `FieldValidationInclude`.
+
 ## Types
 
 ### FieldValidationItem

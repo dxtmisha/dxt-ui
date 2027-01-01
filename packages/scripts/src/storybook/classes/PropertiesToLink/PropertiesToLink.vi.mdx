@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesToLink
 
+> **API nội bộ.** `PropertiesToLink` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesToLink` giải quyết các tham chiếu nội bộ trong dấu ngoặc nhọn (như `{design.component.property}`) trong cây cấu hình thiết kế và thay thế chúng bằng giá trị thực tế. Lớp này kế thừa từ `PropertiesToAbstract`.
 
 ## Các tính năng chính
@@ -16,8 +18,6 @@ Lớp `PropertiesToLink` giải quyết các tham chiếu nội bộ trong dấu
 ## Khởi tạo
 
 ```typescript
-import { PropertiesToLink, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToLink(items)
 transformer.to()
 ```

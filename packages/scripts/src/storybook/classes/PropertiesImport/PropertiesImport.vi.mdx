@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesImport
 
+> **API nội bộ.** `PropertiesImport` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesImport` là một trình quản lý chuyên biệt để phân giải và tích hợp các tham chiếu tệp bên ngoài trong các cụm token thiết kế. Nó cho phép các nhà phát triển mô-đun hóa các định nghĩa thuộc tính trên nhiều tệp hoặc thư mục, cung cấp các cơ chế mạnh mẽ để liên kết sâu (deep-linking) vào các cấu trúc dữ liệu cụ thể và hợp nhất đệ quy các tập hợp token độc lập vào một cấu hình thống nhất duy nhất.
 
 ## Các tính năng chính
@@ -23,8 +25,6 @@ Lớp `PropertiesImport` là một trình quản lý chuyên biệt để phân 
 - `root: string[]` — các phân đoạn đường dẫn cơ sở để phân giải các tham chiếu tệp tương đối.
 
 ```typescript
-import { PropertiesImport } from '@dxtmisha/scripts'
-
 // 1. Chuẩn bị dữ liệu thô và ngữ cảnh đường dẫn
 const initialProperties = { 
   button: { type: 'file', value: 'components/button.json' } 

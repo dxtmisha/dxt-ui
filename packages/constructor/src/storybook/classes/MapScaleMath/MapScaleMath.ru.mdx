@@ -1,0 +1,21 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/MapScaleMath - Расчёты масштабной линейки карты'/>
+
+# Класс MapScaleMath
+
+Класс `MapScaleMath` содержит **геодезические расчёты масштабной линейки** в проекции Web Mercator.
+
+## Методы
+
+- `static getMetersPerPixel(latitude: number, zoom: number): number` — разрешение в метрах на CSS-пиксель.
+- `static getRoundNumber(value: number): number` — округляет вниз до 1, 2 или 5, умноженных на степень 10.
+- `static calculate(latitude, zoom, maxWidthPixels?, unit?): MapScaleBarResult` — округлённое расстояние, ширина линейки и подпись в метрической или имперской системе.
+
+## Пример
+
+```typescript
+import { MapScaleMath } from '@dxtmisha/constructor'
+
+const scale = MapScaleMath.calculate(21.03, 12, 100, 'metric')
+```

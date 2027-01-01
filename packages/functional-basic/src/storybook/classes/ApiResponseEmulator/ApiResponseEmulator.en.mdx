@@ -1,0 +1,58 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Classes/ApiResponseEmulator - API response emulation for tests'/>
+
+# ApiResponseEmulator Class
+
+The `ApiResponseEmulator` class is a **static registry of API response emulators** used exclusively for testing. Each emulator describes an endpoint and several named responses, and the active one can be switched at runtime. The registry is intentionally shared across SSR requests, so do not use it in production.
+
+## Methods
+
+### Registration
+
+- `add(item: ApiResponseEmulatorItem | ApiResponseEmulatorList): void` — adds emulators; an emulator with the same id is replaced.
+- `addResponse(id: string, code: string, response): boolean` — adds or overrides one named response and makes it active.
+- `addResponses(id: string, responses: ApiResponseEmulatorResponses): boolean` — adds or overrides several named responses.
+- `remove(id: string): boolean` — removes an emulator and its active selection.
+- `reset(): void` — clears all emulators and selections.
+
+### Active response
+
+- `setResponse(id: string, code?: string): boolean` — selects the active response; `undefined` clears the override. Returns `false` if the emulator or code does not exist.
+- `setResponses(responses: ApiResponseEmulatorActiveMap): boolean` — selects responses for several emulators at once.
+- `resetActive(): void` — clears the selections but keeps the emulators.
+
+### Reading
+
+- `isActive(): boolean` — whether at least one emulator is registered.
+- `has(id: string): boolean` — whether the emulator exists.
+- `get(id: string): ApiResponseEmulatorItem | undefined` — emulator by id.
+- `getList(): ApiResponseEmulatorList` — all emulators.
+- `getInfo(id: string): ApiResponseEmulatorInfo | undefined` — JSON-serializable summary of one emulator.
+- `getInfoList(): ApiResponseEmulatorInfo[]` — summaries of all emulators.
+- `getResponse(id: string): ApiResponseItem | undefined` — response item with a lazy response function.
+- `getResponseList(): ApiResponseItem[]` — all response items.
+
+### Browser control
+
+- `registerWindow(key?: string): void` — exposes the control methods on `window` in DOM runtimes.
+
+## Example
+
+```typescript
+import { ApiMethodItem, ApiResponseEmulator } from '@dxtmisha/functional-basic'
+
+ApiResponseEmulator.add({
+  id: 'user',
+  emulator: { path: '/api/user', method: ApiMethodItem.get },
+  responses: {
+    default: { name: 'John' },
+    empty: {}
+  }
+})
+
+// switch the scenario
+ApiResponseEmulator.setResponse('user', 'empty')
+
+ApiResponseEmulator.resetActive()
+```

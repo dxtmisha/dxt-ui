@@ -1,0 +1,50 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/ComponentIncludeAbstract - Lớp cơ sở cho component lồng nhau'/>
+
+# Lớp ComponentIncludeAbstract
+
+Lớp `ComponentIncludeAbstract` là nền tảng để **nhúng component con vào component**: tạo thuộc tính gắn, chuyển tiếp API được expose và kết xuất.
+
+## Khởi tạo
+
+`constructor(props, naming, components?, extra?, index?)`
+
+**Tham số:**
+
+- `props` — thuộc tính component.
+- `naming: DesignName` — tạo tên class.
+- `components?: DesignComponents` — registry dùng để kết xuất component con.
+- `extra?` — thuộc tính bổ sung.
+- `index?: string` — chỉ số component.
+
+## Phương thức
+
+### Công khai
+
+- `binds: ComputedRef` — thuộc tính và class đã phân giải.
+- `get expose` — proxy API của component con; mỗi lần truy cập tạo đối tượng mới, hãy dùng một lần trong `setup`.
+- `get is(): boolean` — có cần hiển thị component hay không.
+- `getElement()` — tham chiếu tới phần tử hoặc instance.
+- `render(slotsChildren?, attrs?, isShow?, index?): VNode[]` — kết xuất component con.
+
+### Điểm mở rộng
+
+- `protected abstract readonly name: string` — tên component con.
+- `protected abstract readonly propsAttrsName?: string` — prop chứa thuộc tính tùy chỉnh.
+- `protected readonly exposeItems?` — các phương thức chuyển tiếp qua `expose`.
+- `protected toBinds()` — tạo thuộc tính gắn.
+
+## Ví dụ
+
+```typescript
+import { ComponentIncludeAbstract } from '@dxtmisha/constructor'
+
+class BadgeInclude extends ComponentIncludeAbstract<
+  { badgeAttrs?: Record<string, unknown> },
+  Record<string, unknown>
+> {
+  protected readonly name = 'badge'
+  protected readonly propsAttrsName = 'badgeAttrs'
+}
+```

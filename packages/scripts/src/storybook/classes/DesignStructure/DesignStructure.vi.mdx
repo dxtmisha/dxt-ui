@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp DesignStructure
 
+> **API nội bộ.** `DesignStructure` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `DesignStructure` là bộ phân giải dữ liệu nền tảng cho các thành phần của hệ thống thiết kế. Nó điều phối việc đọc, lưu trữ (caching) và xử lý dữ liệu thành phần có cấu trúc, bao gồm các thuộc tính, phân cấp lớp CSS và các token kiểu dáng. Nó đóng vai trò là một lớp trừu tượng giữa các tệp cấu hình thô và các động cơ chuyển đổi mẫu.
 
 ## Các tính năng chính
@@ -22,8 +24,6 @@ Lớp `DesignStructure` là bộ phân giải dữ liệu nền tảng cho các 
 - `component?: string` — Mã định danh cho thành phần (ví dụ: `'button'`, `'list'`). Mặc định là `'component'`.
 
 ```typescript
-import { DesignStructure } from '@dxtmisha/scripts'
-
 const structure = new DesignStructure('button')
 const properties = structure.get()
 ```

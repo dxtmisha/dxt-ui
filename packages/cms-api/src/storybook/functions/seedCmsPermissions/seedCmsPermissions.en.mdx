@@ -8,6 +8,7 @@ Idempotently seeds the default CMS permissions (`CMS_DEFAULT_PERMISSIONS`) into 
 
 **Parameters:**
 - `database: CmsDbExecutor` — Typed Drizzle database instance or active transaction executor.
+- `customPermissions?: readonly CmsNewPermission[]` — Optional custom records that extend or override the defaults.
 
 **Returns:** `Promise<CmsPermission[]>` — List of persisted permission records.
 

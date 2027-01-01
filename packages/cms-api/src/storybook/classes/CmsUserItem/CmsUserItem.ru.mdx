@@ -162,6 +162,10 @@ await user.save()
 const isValid = await user.verifyPassword('SecretPass123!')
 ```
 
+### Поиск по телефону
+
+- `loadByPhone(phone: string): Promise<this>` — Загружает пользователя по нормализованному международному номеру (цифры E.164 без `+`) в локальный снимок.
+
 ## Унаследованный API
 
 - **Идентификация и статус**: `hasId()`, `getId()`, `getCreatedOrigin()`, `getCreatedOriginItem()`, `getCreatedOriginData()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `activate()`, `block()`, `softDelete()`, `reset()`.

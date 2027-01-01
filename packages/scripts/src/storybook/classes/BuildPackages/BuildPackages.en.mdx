@@ -21,7 +21,7 @@ The `BuildPackages` class is an orchestrator responsible for scanning, filtering
 
 ## Constructor
 
-The constructor accepts a custom packages directory path (defaults to the `UI_DIR_PACKAGES` constant = `'packages'`), an optional build command (`code`), an optional log file name or path (`logFile`), and loads the existing build cache log:
+The constructor accepts a single optional `BuildPackagesOptions` object — the packages directory `path` (defaults to the `UI_DIR_PACKAGES` constant = `'packages'`), a build command `code`, a log file name or path `logFile`, and the `date` flag — and loads the existing build cache log:
 
 ```typescript
 import { BuildPackages } from '@dxtmisha/scripts'
@@ -30,15 +30,22 @@ import { BuildPackages } from '@dxtmisha/scripts'
 const builder = new BuildPackages()
 
 // Or specify a custom packages path, build command, and custom log file
-const customBuilder = new BuildPackages('custom-packages', 'npm run types', 'ui-types')
+const customBuilder = new BuildPackages({
+  path: 'custom-packages',
+  code: 'npm run types',
+  logFile: 'ui-types',
+  date: true
+})
 await customBuilder.make()
 ```
 
 ### Class Properties
 
+- `protected readonly options: BuildPackagesOptions` — `{ path?, code?, logFile?, date? }`.
 - `protected readonly path: string` — Monorepo packages root directory path (defaults to `'packages'`).
 - `protected readonly code?: string` — Custom build command or npm script name (e.g., `'types'` or `'npm run types'`).
 - `protected readonly logFile?: string` — Custom build log file name or path (e.g., `'ui-types'` or `'logs/ui-types.log.json'`).
+- `protected readonly date?: boolean` — Also rebuild a package when its modification date has changed, not only its version.
 - `protected readonly log: Record<string, string>` — In-memory map of cached package versions `{ [packageName]: version }`.
 
 ## Methods

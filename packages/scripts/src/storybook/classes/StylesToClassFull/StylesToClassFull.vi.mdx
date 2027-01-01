@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp StylesToClassFull
 
+> **API nội bộ.** `StylesToClassFull` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `StylesToClassFull` được thiết kế để tạo các quy tắc CSS trong đó selector được cung cấp dưới dạng một chuỗi đầy đủ. Khác với `StylesToClass`, lớp này luôn tạo khối CSS, ngay cả khi nó không chứa các thuộc tính nội bộ.
 
 ## Các tính năng chính
@@ -23,8 +25,6 @@ Khởi tạo trình chuyển đổi `StylesToClassFull` với thuộc tính bắ
 - `first?: boolean` — cho biết đây có phải là phần tử đầu tiên trong cấp độ hiện tại hay không (tùy chọn, mặc định: `true`).
 
 ```typescript
-import { StylesToClassFull } from '@dxtmisha/scripts'
-
 // Sử dụng trong logic chuyển đổi
 const converter = new StylesToClassFull(property, '  ', contentCallable)
 const result = converter.make()

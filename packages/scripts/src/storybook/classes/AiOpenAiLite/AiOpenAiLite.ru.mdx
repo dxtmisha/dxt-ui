@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс AiOpenAiLite
 
+> **Внутренний API.** `AiOpenAiLite` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `AiOpenAiLite` представляет собой легковесную реализацию `AiAbstract`, которая оборачивает OpenAI SDK. Он обеспечивает полную поддержку накопления контекста промптов, мультимодального преобразования изображений в формат base64 и стабильного выполнения запросов генерации (чат-комплишенов).
 
 ## Ключевые особенности
@@ -21,8 +23,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `model: string` — начальный идентификатор модели (например, 'gpt-4o').
 
 ```typescript
-import { AiOpenAiLite } from '@dxtmisha/scripts'
-
 const ai = new AiOpenAiLite(process.env.OPENAI_API_KEY, 'gpt-4o')
 ```
 

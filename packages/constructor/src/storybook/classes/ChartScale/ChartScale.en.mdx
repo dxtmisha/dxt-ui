@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/ChartScale - Chart scale and coordinates'/>
+
+# ChartScale Class
+
+The `ChartScale` class is a **reactive scaling engine**: it computes axis bounds, paddings, the SVG viewBox and ticks, and converts raw points into render coordinates.
+
+## Initialization
+
+`new ChartScale(props, options?)` — `props` is a function returning the scale properties.
+
+## Methods
+
+### Reactive values
+
+- `minX / maxX / minY / maxY: ComputedRef<number>` — axis bounds.
+- `tickListX / tickListY` — generated ticks, updated when the language changes.
+
+### Getters
+
+- `direction / resolution / width / height / viewBox` — axis direction and canvas.
+- `paddingX / paddingTop / paddingY / paddingSizeX / paddingSizeY` — paddings.
+- `tickCountX / tickCountY / tickRounding / minByAxis / maxByAxis / stepX / stepY` — tick and step settings.
+
+### Conversion
+
+- `isStacked(): boolean` — whether stacking is active.
+- `getPercentX(value) / getPercentY(value): number` — value to percentage.
+- `getValueX(percentX) / getValueY(percentY): number` — percentage to viewBox units.
+- `toCoordinateItem(item) / toCoordinates(list)` — raw points to coordinate items.
+
+## Example
+
+```typescript
+import { ChartScale } from '@dxtmisha/constructor'
+
+const scale = new ChartScale(() => ({ minY: 0, maxY: 200 }))
+
+scale.getPercentY(50)
+scale.viewBox
+```

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp DesignWiki
 
+> **API nội bộ.** `DesignWiki` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `DesignWiki` cung cấp cơ sở hạ tầng thiết yếu cho hệ thống tài liệu của dự án. Nó tự động hóa việc tạo và khởi tạo tệp cấu hình wiki trung tâm, đảm bảo rằng công cụ tài liệu (Storybook) có một registry ổn định và được định kiểu để lưu trữ các tham số (arguments) và siêu dữ liệu của thành phần.
 
 ## Các tính năng chính
@@ -18,8 +20,6 @@ Lớp `DesignWiki` cung cấp cơ sở hạ tầng thiết yếu cho hệ thốn
 Lớp không yêu cầu bất kỳ tham số nào để khởi tạo. Nó sử dụng các cấu hình toàn cục từ môi trường.
 
 ```typescript
-import { DesignWiki } from '@dxtmisha/scripts'
-
 const wikiGenerator = new DesignWiki()
 wikiGenerator.make()
 ```

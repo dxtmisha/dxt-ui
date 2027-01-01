@@ -7,11 +7,10 @@ import { Meta } from '@storybook/addon-docs/blocks'
 Функция возвращает отформатированное значение CSS `rgba()` специально для текущего цвета, фона, обводки или свойств заливки дизайн-системы.
 
 **Параметры:**
-- `$prop: String` — имя системного свойства (например,, 'color', 'background', 'border').
-- `$defaultValue: Color | String` [null] — необязательное резервное значение цвета.
+- `$name: String` — имя системного свойства (например,, 'color', 'background', 'border').
 
 **Возвращает:**
-- `String` — отформатированная строка CSS `rgba()`, ссылающаяся на `--sys-[prop]`.
+- `String` — отформатированная строка CSS `rgba()`, ссылающаяся на `--sys-[name]`.
 
 ## Пример
 
@@ -21,6 +20,6 @@ import { Meta } from '@storybook/addon-docs/blocks'
 $color: styles.getColorValueSys('color'); 
 // rgba(var(--sys-color), var(--sys-color-opacity, var(--sys-color-opacity-custom, 1)))
 
-$border: styles.getColorValueSys('border', #cccccc);
-// rgba(var(--sys-border, 204, 204, 204), var(--sys-border-opacity, var(--sys-border-opacity-custom, 1)))
+$border: styles.getColorValueSys('border');
+// rgba(var(--sys-border), var(--sys-border-opacity, var(--sys-border-opacity-custom, 1)))
 ```

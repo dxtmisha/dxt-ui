@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/scripts/Classes/DesignTypesMakeTsTransformer - Cleaning declaration files through the AST'/>
+
+# DesignTypesMakeTsTransformer Class
+
+The `DesignTypesMakeTsTransformer` class cleans `.d.ts` content with **TypeScript AST transformations**: it removes relative imports and re-exports, `private` and `protected` class members and empty lines.
+
+## Methods
+
+- `cleanContent(content: string): string` — returns the cleaned declaration text.
+
+## Example
+
+```typescript
+import { DesignTypesMakeTsTransformer } from '@dxtmisha/scripts'
+
+const transformer = new DesignTypesMakeTsTransformer()
+
+transformer.cleanContent(`
+import { Tool } from './Tool'
+export declare class Item {
+  private cache;
+  getName(): string;
+}
+`)
+// only the public members of Item remain
+```

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesToClass
 
+> **API nội bộ.** `PropertiesToClass` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesToClass` xử lý việc chuyển đổi các phần tử thiết kế (tokens) đại diện cho các lớp CSS thành các bộ chọn lớp (class selectors) SCSS tiêu chuẩn. Lớp này kế thừa từ `PropertiesToAbstract`.
 
 ## Các tính năng chính
@@ -15,8 +17,6 @@ Lớp `PropertiesToClass` xử lý việc chuyển đổi các phần tử thi�
 ## Khởi tạo
 
 ```typescript
-import { PropertiesToClass, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToClass(items)
 transformer.to()
 ```

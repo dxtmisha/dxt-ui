@@ -61,6 +61,7 @@ if (item.isFrame()) {
 ### Export and Actions
 
 - `exportJpg(): Promise<Uint8Array>` — Exports the node as a JPG image.
+- `exportSvg(svgIdAttribute: boolean = true): Promise<string | Uint8Array>` — Exports the node as SVG.
 - `exportJson(): Promise<any>` — Exports full node data in JSON format.
 - `exportJsonCompact(): Promise<UiFigmaFrameStylesData | undefined>` — Exports node data in a compact JSON format.
 - `toSelection(): void` — Selects the node and focuses the viewport on it.

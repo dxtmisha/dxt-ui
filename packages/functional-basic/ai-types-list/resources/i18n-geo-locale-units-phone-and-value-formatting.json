@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/i18n-geo-locale-units-phone-and-value-formatting.md",
-  "md5": "82d3ae114dee605a47c2308d771a72c3",
+  "md5": "229ae057f95cb3bda374df9c9c3531ac",
   "name": "Working with Geo, Formatting, Units, Phones & Flags (`Geo*`)",
   "description": "Locale, country, and timezone state (Geo), value formatting (GeoIntl), unit conversion (GeoUnit), E.164 phone parsing (GeoPhone), and flag lists (GeoFlag). Use when handling locale state, formatting numbers, currency, dates, or relative time, converting units, parsing phones, or building country selectors."
 }

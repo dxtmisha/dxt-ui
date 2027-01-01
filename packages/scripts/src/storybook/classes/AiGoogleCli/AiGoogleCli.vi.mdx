@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp AiGoogleCli
 
+> **API nội bộ.** `AiGoogleCli` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Một triển khai cấp cao để tương tác với Google Gemini AI thông qua giao diện dòng lệnh (CLI) của hệ thống. Lớp `AiGoogleCli` mở rộng từ `AiGoogleCliLite` và đơn giản hóa quy trình bằng cách tự động tải mã API và mã định danh mô hình được yêu cầu từ cấu hình của dự án (`getConfigAi()`).
 
 > Triển khai này yêu cầu tiện ích CLI `gemini` phải được cài đặt và có thể truy cập được trong đường dẫn hệ thống.
@@ -20,8 +22,6 @@ Một triển khai cấp cao để tương tác với Google Gemini AI thông qu
 Lớp `AiGoogleCli` đã sẵn sàng để sử dụng mà không cần bất kỳ đối số hàm khởi tạo nào.
 
 ```typescript
-import { AiGoogleCli } from '@dxtmisha/scripts'
-
 const ai = new AiGoogleCli()
 
 // Tạo phản hồi bằng các cài đặt được xác định trong dự án

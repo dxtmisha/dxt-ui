@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp ComponentItem
 
+> **API nội bộ.** `ComponentItem` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `ComponentItem` chịu trách nhiệm tạo và ghi toàn bộ các tệp khung sườn (boilerplate) cho một thành phần cụ thể. Lớp này nạp các mẫu tích hợp sẵn (`componentDocTemplates`), thực hiện thay thế động các trình giữ chỗ và lưu tệp với quyền truy cập hệ thống chính xác.
 
 ## Các tính năng chính
@@ -22,8 +24,6 @@ Lớp `ComponentItem` chịu trách nhiệm tạo và ghi toàn bộ các tệp 
 Chấp nhận đường dẫn thư mục thành phần:
 
 ```typescript
-import { ComponentItem } from '@dxtmisha/scripts'
-
 const component = new ComponentItem('Button')
 component.make()
 ```

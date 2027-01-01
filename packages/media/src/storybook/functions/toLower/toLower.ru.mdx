@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `toLower`
 
+> **Внутренний API.** `toLower` используется внутри `@dxtmisha/media` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Вспомогательная функция для нормализации строк и URL-адресов, которая переводит протокол и доменное имя в нижний регистр, строго сохраняя исходный регистр символов в путях, параметрах запроса, хэш-фрагментах и именах пользователей.
 
 ## Обзор
@@ -30,8 +32,6 @@ import { Meta } from '@storybook/addon-docs/blocks'
 ## Примеры использования
 
 ```typescript
-import { toLower } from '@dxtmisha/media'
-
 // Стандартные веб-адреса (протокол и домен в нижнем регистре, путь сохранён)
 toLower('HTTPS://GITHUB.COM/DxTMiShA') // 'https://github.com/DxTMiShA'
 toLower('HTTP://VK.COM/MyProfile') // 'http://vk.com/MyProfile'
@@ -81,4 +81,3 @@ toLower('   ') // ''
 toLower(0) // '0'
 toLower(-42) // '-42'
 ```
-

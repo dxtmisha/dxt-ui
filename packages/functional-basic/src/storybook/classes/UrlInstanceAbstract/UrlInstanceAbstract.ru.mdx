@@ -1,0 +1,60 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional-basic/Classes/UrlInstanceAbstract - Базовый класс состояния в URL'/>
+
+# Класс UrlInstanceAbstract
+
+Класс `UrlInstanceAbstract` — **базовый класс состояния, хранимого в URL**, общий для реализаций hash и query. Он хранит разобранные данные, уведомляет наблюдателей об изменившихся ключах и записывает обновления обратно в адрес.
+
+## Методы
+
+### Данные
+
+- `get<T>(name: string, defaultValue?: T | (() => T)): T` — читает значение.
+- `set<T>(name: string, callback: T | (() => T)): this` — изменяет значение.
+- `addWatch<T>(name: string, callback: (value: T) => void): this` — подписывается на изменения ключа.
+- `removeWatch<T>(name: string, callback: (value: T) => void): this` — отменяет подписку.
+
+### Жизненный цикл
+
+- `reload(): this` — при первом вызове инициализирует, далее обновляет данные из URL.
+- `destroy(): this` — очищает таймеры и обработчики.
+
+### Точки расширения
+
+- `protected abstract getLocation(): Record<string, unknown>` — разбирает данные из URL.
+- `protected abstract update(): this` — записывает данные в URL.
+- `protected abstract init(): this` — инициализирует данные и обработчики.
+- `protected abstract removeListener(): void` — удаляет обработчики window.
+
+## Пример
+
+Наследуйте класс, чтобы хранить состояние в другой части адреса.
+
+```typescript
+import { UrlInstanceAbstract } from '@dxtmisha/functional-basic'
+
+class MemoryUrl extends UrlInstanceAbstract {
+  protected source: Record<string, unknown> = {}
+
+  protected getLocation(): Record<string, unknown> {
+    return { ...this.source }
+  }
+
+  protected removeListener(): void {}
+
+  protected update(): this {
+    this.source = { ...this.getData() }
+    return this
+  }
+
+  protected init(): this {
+    return this.initData()
+  }
+}
+
+const url = new MemoryUrl().reload()
+
+url.set('page', 2)
+url.get('page', 1) // 2
+```

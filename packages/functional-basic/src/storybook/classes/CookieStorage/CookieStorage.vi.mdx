@@ -94,7 +94,7 @@ Khi đọc `document.cookie` hoặc header `Cookie` trong SSR, bộ phân tích 
 import { CookieStorage } from '@dxtmisha/functional-basic'
 
 // Lấy với giá trị mặc định
-const theme = CookieStorage.get<string>('theme', 'dark')
+const theme = CookieStorage.get<string, string>('theme', 'dark')
 
 // Lưu giá trị
 CookieStorage.set('user', 'john', {

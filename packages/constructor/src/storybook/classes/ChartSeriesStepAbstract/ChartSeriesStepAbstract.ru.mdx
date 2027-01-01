@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/ChartSeriesStepAbstract - Базовый класс для маркеров с размером'/>
+
+# Класс ChartSeriesStepAbstract
+
+Класс `ChartSeriesStepAbstract` наследует `ChartSeriesGeometryAbstract` для серий, **маркеры которых имеют ширину**, например столбцов: он измеряет расстояние между категориями.
+
+## Методы
+
+- `protected get singleStepRatio(): number` — доля оси, когда нет двух разных координат.
+- `protected resolveStep(coordinates: readonly number[], totalSize: number): number` — минимальное расстояние между разными координатами.
+
+## Пример
+
+```typescript
+import { ChartSeriesStepAbstract } from '@dxtmisha/constructor'
+
+class ColumnGeometry extends ChartSeriesStepAbstract<{ data: number[] }> {
+  getWidth(coordinates: number[]): number {
+    return this.resolveStep(coordinates, 100) * 0.8
+  }
+}
+```

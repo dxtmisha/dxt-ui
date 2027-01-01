@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс PropertiesToComponent
 
+> **Внутренний API.** `PropertiesToComponent` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PropertiesToComponent` преобразует токены дизайна, назначенные как пространства имен компонентов или тем, в стандартизированные имена свойств компонентов. Он наследует класс `PropertiesToAbstract`.
 
 ## Ключевые особенности
@@ -15,8 +17,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ## Инициализация
 
 ```typescript
-import { PropertiesToComponent, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToComponent(items)
 transformer.to()
 ```

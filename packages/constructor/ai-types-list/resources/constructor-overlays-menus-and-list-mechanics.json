@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-overlays-menus-and-list-mechanics.md",
+  "md5": "9d9ac1e2e9a922a5ae606614e05ddedf",
+  "name": "Overlays, Menus and List Mechanics (`@dxtmisha/constructor`)",
+  "description": "Mechanics of Window, Modal, Dialog, Drawer, ActionSheet, Tooltip, Snackbar, MotionTransform, List and Menu — control classes, closing rules, hooks, attribute priority. Use when building on these constructors or debugging their behaviour. For the component catalog use `ui-overlays-menus-and-list-architecture.md`."
+}

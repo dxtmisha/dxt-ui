@@ -1,57 +1,167 @@
-// md5:9b0796ad7e06c39925b1553edc237e33 true
-/** Text value as string, getter function, or undefined. @keywords text value */
+// md5:ba1badcd929f7b51337f654ddece25fe true
+/** Text value definition; string, getter, or undefined. @keywords text value */
 export type TextValue = string | (() => string) | undefined;
-/** Available text index keys. @keywords text index */
-export type TextIndex = 'actions' | 'am' | 'breadcrumb' | 'cancel' | 'change' | 'characterLimit' | 'characterRemaining' | 'characterWords' | 'close' | 'copiedClipboard' | 'crop' | 'decrement' | 'delete' | 'deleteConfirm' | 'dropzone' | 'edit' | 'entriesMatch' | 'error' | 'first' | 'hide' | 'increment' | 'info' | 'invalidPhone' | 'last' | 'loading' | 'loadingFile' | 'max' | 'min' | 'more' | 'morePrev' | 'navigation' | 'next' | 'notFound' | 'notifications' | 'ok' | 'page' | 'pagination' | 'pdf' | 'pm' | 'previous' | 'retry' | 'rowsPerPage' | 'search' | 'show' | 'slide' | 'symbol' | 'uploadSuccess' | string;
-/** Map of all text indexes to text values. @keywords text list */
+/** Available text index keys. @keywords text index keys */
+export type TextIndex = 'actions' | 'addToCart' | 'allDay' | 'am' | 'attachFile' | 'breadcrumb' | 'calendar' | 'cancel' | 'carousel' | 'change' | 'characterLimit' | 'characterRemaining' | 'characterWords' | 'chart' | 'chartLegend' | 'chat' | 'chatInput' | 'chatScrollBottom' | 'chatThinking' | 'chatTyping' | 'clock' | 'close' | 'codeSample' | 'completed' | 'confirm' | 'copiedClipboard' | 'copy' | 'crop' | 'day' | 'decrement' | 'delete' | 'deleteConfirm' | 'dislike' | 'download' | 'dropzone' | 'edit' | 'endDate' | 'enterAddress' | 'enterDate' | 'enterTime' | 'entriesMatch' | 'error' | 'favorite' | 'fileLimit' | 'fileWords' | 'first' | 'gallery' | 'galleryCounter' | 'hide' | 'hour' | 'increment' | 'info' | 'invalidPhone' | 'last' | 'like' | 'loading' | 'loadingFile' | 'map' | 'mapControls' | 'mapEmpty' | 'mapError' | 'mapFitMarkers' | 'mapFullscreen' | 'mapFullscreenExit' | 'mapGeolocation' | 'mapHybrid' | 'mapRoadmap' | 'mapSatellite' | 'mapScale' | 'mapSearch' | 'mapTerrain' | 'mapType' | 'max' | 'min' | 'minute' | 'month' | 'more' | 'moreEvents' | 'morePrev' | 'navigation' | 'next' | 'nextMonth' | 'noData' | 'noEvents' | 'notFound' | 'notifications' | 'ok' | 'page' | 'pagination' | 'pause' | 'pdf' | 'play' | 'pm' | 'previous' | 'previousMonth' | 'priceOld' | 'quantity' | 'quote' | 'rating' | 'regenerate' | 'removeQuote' | 'reply' | 'retry' | 'rowsPerPage' | 'save' | 'search' | 'second' | 'selectDate' | 'selectItem' | 'selectMonth' | 'selectPlace' | 'selectRange' | 'selectTime' | 'selectYear' | 'send' | 'show' | 'slide' | 'startDate' | 'stop' | 'symbol' | 'thumbnails' | 'today' | 'unavailable' | 'uploadSuccess' | 'video' | 'videoEmpty' | 'videoError' | 'videoFullscreen' | 'videoFullscreenExit' | 'videoLoop' | 'videoMute' | 'videoPictureInPicture' | 'videoPlaybackRate' | 'videoSeek' | 'videoUnmute' | 'videoVolume' | 'week' | 'widgetHint' | 'widgetPosition' | 'widgetResize' | 'widgetResizeHint' | 'year' | 'zoomArea' | 'zoomIn' | 'zoomOut' | 'zoomReset' | string;
+/** Map of all text keys to values. @keywords text list */
 export type TextList = Record<TextIndex, TextValue>;
 export type TextActionsPropsInclude = { textActions?: TextValue; };
+export type TextAddToCartPropsInclude = { textAddToCart?: TextValue; };
+export type TextAllDayPropsInclude = { textAllDay?: TextValue; };
 export type TextAmPropsInclude = { textAm?: TextValue; };
+export type TextAttachFilePropsInclude = { textAttachFile?: TextValue; };
 export type TextBreadcrumbPropsInclude = { textBreadcrumb?: TextValue; };
+export type TextCalendarPropsInclude = { textCalendar?: TextValue; };
 export type TextCancelPropsInclude = { textCancel?: TextValue; };
+export type TextCarouselPropsInclude = { textCarousel?: TextValue; };
 export type TextChangePropsInclude = { textChange?: TextValue; };
 export type TextCharacterLimitPropsInclude = { textCharacterLimit?: TextValue; };
 export type TextCharacterRemainingPropsInclude = { textCharacterRemaining?: TextValue; };
-/** Props including plural forms of the character word in GeoIntl.plural format (`one|two|few|many|other|zero`). @keywords character words plural */
-export type TextCharacterWordsPropsInclude = { textCharacterWords?: TextValue; };
+export type TextCharacterWordsPropsInclude = {
+    /** Plural forms of "character" in `GeoIntl.plural` format (`one|two|few|many|other|zero`). @keywords plural character words */
+    textCharacterWords?: TextValue;
+};
+export type TextChartPropsInclude = { textChart?: TextValue; };
+export type TextChartLegendPropsInclude = { textChartLegend?: TextValue; };
+export type TextChatPropsInclude = { textChat?: TextValue; };
+export type TextChatInputPropsInclude = { textChatInput?: TextValue; };
+export type TextChatScrollBottomPropsInclude = { textChatScrollBottom?: TextValue; };
+export type TextChatThinkingPropsInclude = { textChatThinking?: TextValue; };
+export type TextChatTypingPropsInclude = { textChatTyping?: TextValue; };
+export type TextClockPropsInclude = { textClock?: TextValue; };
 export type TextClosePropsInclude = { textClose?: TextValue; };
+export type TextCodeSamplePropsInclude = { textCodeSample?: TextValue; };
+export type TextCompletedPropsInclude = { textCompleted?: TextValue; };
+export type TextConfirmPropsInclude = { textConfirm?: TextValue; };
 export type TextCopiedClipboardPropsInclude = { textCopiedClipboard?: TextValue; };
+export type TextCopyPropsInclude = { textCopy?: TextValue; };
 export type TextCropPropsInclude = { textCrop?: TextValue; };
+export type TextDayPropsInclude = { textDay?: TextValue; };
 export type TextDecrementPropsInclude = { textDecrement?: TextValue; };
 export type TextDeletePropsInclude = { textDelete?: TextValue; };
 export type TextDeleteConfirmPropsInclude = { textDeleteConfirm?: TextValue; };
+export type TextDislikePropsInclude = { textDislike?: TextValue; };
+export type TextDownloadPropsInclude = { textDownload?: TextValue; };
 export type TextDropzonePropsInclude = { textDropzone?: TextValue; };
 export type TextEditPropsInclude = { textEdit?: TextValue; };
+export type TextEndDatePropsInclude = { textEndDate?: TextValue; };
+export type TextEnterAddressPropsInclude = { textEnterAddress?: TextValue; };
+export type TextEnterDatePropsInclude = { textEnterDate?: TextValue; };
+export type TextEnterTimePropsInclude = { textEnterTime?: TextValue; };
 export type TextEntriesMatchPropsInclude = { textEntriesMatch?: TextValue; };
 export type TextErrorPropsInclude = { textError?: TextValue; };
+export type TextFavoritePropsInclude = { textFavorite?: TextValue; };
+export type TextFileLimitPropsInclude = { textFileLimit?: TextValue; };
+export type TextFileWordsPropsInclude = {
+    /** Plural forms of "file" in `GeoIntl.plural` format (`one|two|few|many|other|zero`). @keywords plural file words */
+    textFileWords?: TextValue;
+};
 export type TextFirstPropsInclude = { textFirst?: TextValue; };
+export type TextGalleryPropsInclude = { textGallery?: TextValue; };
+export type TextGalleryCounterPropsInclude = { textGalleryCounter?: TextValue; };
 export type TextHidePropsInclude = { textHide?: TextValue; };
+export type TextHourPropsInclude = { textHour?: TextValue; };
 export type TextIncrementPropsInclude = { textIncrement?: TextValue; };
 export type TextInfoPropsInclude = { textInfo?: TextValue; };
 export type TextInvalidPhonePropsInclude = { textInvalidPhone?: TextValue; };
 export type TextLastPropsInclude = { textLast?: TextValue; };
+export type TextLikePropsInclude = { textLike?: TextValue; };
 export type TextLoadingPropsInclude = { textLoading?: TextValue; };
 export type TextLoadingFilePropsInclude = { textLoadingFile?: TextValue; };
+export type TextMapPropsInclude = { textMap?: TextValue; };
+export type TextMapControlsPropsInclude = { textMapControls?: TextValue; };
+export type TextMapEmptyPropsInclude = { textMapEmpty?: TextValue; };
+export type TextMapErrorPropsInclude = { textMapError?: TextValue; };
+export type TextMapFitMarkersPropsInclude = { textMapFitMarkers?: TextValue; };
+export type TextMapFullscreenPropsInclude = { textMapFullscreen?: TextValue; };
+export type TextMapFullscreenExitPropsInclude = { textMapFullscreenExit?: TextValue; };
+export type TextMapGeolocationPropsInclude = { textMapGeolocation?: TextValue; };
+export type TextMapHybridPropsInclude = { textMapHybrid?: TextValue; };
+export type TextMapRoadmapPropsInclude = { textMapRoadmap?: TextValue; };
+export type TextMapSatellitePropsInclude = { textMapSatellite?: TextValue; };
+export type TextMapScalePropsInclude = { textMapScale?: TextValue; };
+export type TextMapSearchPropsInclude = { textMapSearch?: TextValue; };
+export type TextMapTerrainPropsInclude = { textMapTerrain?: TextValue; };
+export type TextMapTypePropsInclude = { textMapType?: TextValue; };
 export type TextMaxPropsInclude = { textMax?: TextValue; };
 export type TextMinPropsInclude = { textMin?: TextValue; };
+export type TextMinutePropsInclude = { textMinute?: TextValue; };
+export type TextMonthPropsInclude = { textMonth?: TextValue; };
 export type TextMorePropsInclude = { textMore?: TextValue; };
+export type TextMoreEventsPropsInclude = {
+    /** Template with `[count]` placeholder. @keywords more events count placeholder */
+    textMoreEvents?: TextValue;
+};
 export type TextMorePrevPropsInclude = { textMorePrev?: TextValue; };
 export type TextNavigationPropsInclude = { textNavigation?: TextValue; };
 export type TextNextPropsInclude = { textNext?: TextValue; };
+export type TextNextMonthPropsInclude = { textNextMonth?: TextValue; };
+export type TextNoDataPropsInclude = { textNoData?: TextValue; };
+export type TextNoEventsPropsInclude = { textNoEvents?: TextValue; };
 export type TextNotFoundPropsInclude = { textNotFound?: TextValue; };
 export type TextNotificationsPropsInclude = { textNotifications?: TextValue; };
 export type TextOkPropsInclude = { textOk?: TextValue; };
 export type TextPagePropsInclude = { textPage?: TextValue; };
 export type TextPaginationPropsInclude = { textPagination?: TextValue; };
+export type TextPausePropsInclude = { textPause?: TextValue; };
 export type TextPdfPropsInclude = { textPdf?: TextValue; };
+export type TextPlayPropsInclude = { textPlay?: TextValue; };
 export type TextPmPropsInclude = { textPm?: TextValue; };
 export type TextPreviousPropsInclude = { textPrevious?: TextValue; };
+export type TextPreviousMonthPropsInclude = { textPreviousMonth?: TextValue; };
+export type TextPriceOldPropsInclude = { textPriceOld?: TextValue; };
+export type TextQuantityPropsInclude = { textQuantity?: TextValue; };
+export type TextQuotePropsInclude = { textQuote?: TextValue; };
+export type TextRatingPropsInclude = {
+    /** Template with `[value]` and `[max]` placeholders. @keywords rating value max placeholder */
+    textRating?: TextValue;
+};
+export type TextRegeneratePropsInclude = { textRegenerate?: TextValue; };
+export type TextRemoveQuotePropsInclude = { textRemoveQuote?: TextValue; };
+export type TextReplyPropsInclude = { textReply?: TextValue; };
 export type TextRetryPropsInclude = { textRetry?: TextValue; };
 export type TextRowsPerPagePropsInclude = { textRowsPerPage?: TextValue; };
+export type TextSavePropsInclude = { textSave?: TextValue; };
 export type TextSearchPropsInclude = { textSearch?: TextValue; };
+export type TextSecondPropsInclude = { textSecond?: TextValue; };
+export type TextSelectDatePropsInclude = { textSelectDate?: TextValue; };
+export type TextSelectItemPropsInclude = { textSelectItem?: TextValue; };
+export type TextSelectMonthPropsInclude = { textSelectMonth?: TextValue; };
+export type TextSelectPlacePropsInclude = { textSelectPlace?: TextValue; };
+export type TextSelectRangePropsInclude = { textSelectRange?: TextValue; };
+export type TextSelectTimePropsInclude = { textSelectTime?: TextValue; };
+export type TextSelectYearPropsInclude = { textSelectYear?: TextValue; };
+export type TextSendPropsInclude = { textSend?: TextValue; };
 export type TextShowPropsInclude = { textShow?: TextValue; };
 export type TextSlidePropsInclude = { textSlide?: TextValue; };
+export type TextStartDatePropsInclude = { textStartDate?: TextValue; };
+export type TextStopPropsInclude = { textStop?: TextValue; };
 export type TextSymbolPropsInclude = { textSymbol?: TextValue; };
+export type TextThumbnailsPropsInclude = { textThumbnails?: TextValue; };
+export type TextTodayPropsInclude = { textToday?: TextValue; };
+export type TextUnavailablePropsInclude = { textUnavailable?: TextValue; };
 export type TextUploadSuccessPropsInclude = { textUploadSuccess?: TextValue; };
-/** Combined props including all text properties. @keywords text all props include */
-export type TextAllPropsInclude = TextActionsPropsInclude & TextAmPropsInclude & TextBreadcrumbPropsInclude & TextCancelPropsInclude & TextChangePropsInclude & TextCharacterLimitPropsInclude & TextCharacterRemainingPropsInclude & TextCharacterWordsPropsInclude & TextClosePropsInclude & TextCopiedClipboardPropsInclude & TextCropPropsInclude & TextDecrementPropsInclude & TextDeletePropsInclude & TextDeleteConfirmPropsInclude & TextDropzonePropsInclude & TextEditPropsInclude & TextEntriesMatchPropsInclude & TextErrorPropsInclude & TextFirstPropsInclude & TextHidePropsInclude & TextIncrementPropsInclude & TextInfoPropsInclude & TextInvalidPhonePropsInclude & TextLastPropsInclude & TextLoadingPropsInclude & TextLoadingFilePropsInclude & TextMaxPropsInclude & TextMinPropsInclude & TextMorePropsInclude & TextMorePrevPropsInclude & TextNavigationPropsInclude & TextNextPropsInclude & TextNotFoundPropsInclude & TextNotificationsPropsInclude & TextOkPropsInclude & TextPagePropsInclude & TextPaginationPropsInclude & TextPdfPropsInclude & TextPmPropsInclude & TextPreviousPropsInclude & TextRetryPropsInclude & TextRowsPerPagePropsInclude & TextSearchPropsInclude & TextShowPropsInclude & TextSlidePropsInclude & TextSymbolPropsInclude & TextUploadSuccessPropsInclude;
+export type TextVideoPropsInclude = { textVideo?: TextValue; };
+export type TextVideoEmptyPropsInclude = { textVideoEmpty?: TextValue; };
+export type TextVideoErrorPropsInclude = { textVideoError?: TextValue; };
+export type TextVideoFullscreenPropsInclude = { textVideoFullscreen?: TextValue; };
+export type TextVideoFullscreenExitPropsInclude = { textVideoFullscreenExit?: TextValue; };
+export type TextVideoLoopPropsInclude = { textVideoLoop?: TextValue; };
+export type TextVideoMutePropsInclude = { textVideoMute?: TextValue; };
+export type TextVideoPictureInPicturePropsInclude = { textVideoPictureInPicture?: TextValue; };
+export type TextVideoPlaybackRatePropsInclude = { textVideoPlaybackRate?: TextValue; };
+export type TextVideoSeekPropsInclude = { textVideoSeek?: TextValue; };
+export type TextVideoUnmutePropsInclude = { textVideoUnmute?: TextValue; };
+export type TextVideoVolumePropsInclude = { textVideoVolume?: TextValue; };
+export type TextWeekPropsInclude = { textWeek?: TextValue; };
+export type TextWidgetHintPropsInclude = { textWidgetHint?: TextValue; };
+export type TextWidgetPositionPropsInclude = { textWidgetPosition?: TextValue; };
+export type TextWidgetResizePropsInclude = { textWidgetResize?: TextValue; };
+export type TextWidgetResizeHintPropsInclude = { textWidgetResizeHint?: TextValue; };
+export type TextYearPropsInclude = { textYear?: TextValue; };
+export type TextZoomAreaPropsInclude = { textZoomArea?: TextValue; };
+export type TextZoomInPropsInclude = { textZoomIn?: TextValue; };
+export type TextZoomOutPropsInclude = { textZoomOut?: TextValue; };
+export type TextZoomResetPropsInclude = { textZoomReset?: TextValue; };
+/** Combined props for all text component includes. @keywords all text props include */
+export type TextAllPropsInclude = TextActionsPropsInclude & TextAddToCartPropsInclude & TextAllDayPropsInclude & TextAmPropsInclude & TextAttachFilePropsInclude & TextBreadcrumbPropsInclude & TextCalendarPropsInclude & TextCancelPropsInclude & TextCarouselPropsInclude & TextChangePropsInclude & TextCharacterLimitPropsInclude & TextCharacterRemainingPropsInclude & TextCharacterWordsPropsInclude & TextChartLegendPropsInclude & TextChartPropsInclude & TextChatInputPropsInclude & TextChatPropsInclude & TextChatScrollBottomPropsInclude & TextChatThinkingPropsInclude & TextChatTypingPropsInclude & TextClockPropsInclude & TextClosePropsInclude & TextCodeSamplePropsInclude & TextCompletedPropsInclude & TextConfirmPropsInclude & TextCopiedClipboardPropsInclude & TextCopyPropsInclude & TextCropPropsInclude & TextDayPropsInclude & TextDecrementPropsInclude & TextDeletePropsInclude & TextDeleteConfirmPropsInclude & TextDislikePropsInclude & TextDownloadPropsInclude & TextDropzonePropsInclude & TextEditPropsInclude & TextEndDatePropsInclude & TextEnterAddressPropsInclude & TextEnterDatePropsInclude & TextEnterTimePropsInclude & TextEntriesMatchPropsInclude & TextErrorPropsInclude & TextFavoritePropsInclude & TextFileLimitPropsInclude & TextFileWordsPropsInclude & TextFirstPropsInclude & TextGalleryPropsInclude & TextGalleryCounterPropsInclude & TextHidePropsInclude & TextHourPropsInclude & TextIncrementPropsInclude & TextInfoPropsInclude & TextInvalidPhonePropsInclude & TextLastPropsInclude & TextLikePropsInclude & TextLoadingPropsInclude & TextLoadingFilePropsInclude & TextMapControlsPropsInclude & TextMapEmptyPropsInclude & TextMapErrorPropsInclude & TextMapFitMarkersPropsInclude & TextMapFullscreenExitPropsInclude & TextMapFullscreenPropsInclude & TextMapGeolocationPropsInclude & TextMapHybridPropsInclude & TextMapPropsInclude & TextMapRoadmapPropsInclude & TextMapSatellitePropsInclude & TextMapScalePropsInclude & TextMapSearchPropsInclude & TextMapTerrainPropsInclude & TextMapTypePropsInclude & TextMaxPropsInclude & TextMinPropsInclude & TextMinutePropsInclude & TextMonthPropsInclude & TextMorePropsInclude & TextMoreEventsPropsInclude & TextMorePrevPropsInclude & TextNavigationPropsInclude & TextNextPropsInclude & TextNextMonthPropsInclude & TextNoDataPropsInclude & TextNoEventsPropsInclude & TextNotFoundPropsInclude & TextNotificationsPropsInclude & TextOkPropsInclude & TextPagePropsInclude & TextPaginationPropsInclude & TextPausePropsInclude & TextPdfPropsInclude & TextPlayPropsInclude & TextPmPropsInclude & TextPreviousPropsInclude & TextPreviousMonthPropsInclude & TextPriceOldPropsInclude & TextQuantityPropsInclude & TextQuotePropsInclude & TextRatingPropsInclude & TextRegeneratePropsInclude & TextRemoveQuotePropsInclude & TextReplyPropsInclude & TextRetryPropsInclude & TextRowsPerPagePropsInclude & TextSavePropsInclude & TextSearchPropsInclude & TextSecondPropsInclude & TextSelectDatePropsInclude & TextSelectItemPropsInclude & TextSelectMonthPropsInclude & TextSelectPlacePropsInclude & TextSelectRangePropsInclude & TextSelectTimePropsInclude & TextSelectYearPropsInclude & TextSendPropsInclude & TextShowPropsInclude & TextSlidePropsInclude & TextStartDatePropsInclude & TextStopPropsInclude & TextSymbolPropsInclude & TextThumbnailsPropsInclude & TextTodayPropsInclude & TextUnavailablePropsInclude & TextUploadSuccessPropsInclude & TextVideoEmptyPropsInclude & TextVideoErrorPropsInclude & TextVideoFullscreenExitPropsInclude & TextVideoFullscreenPropsInclude & TextVideoLoopPropsInclude & TextVideoMutePropsInclude & TextVideoPictureInPicturePropsInclude & TextVideoPlaybackRatePropsInclude & TextVideoPropsInclude & TextVideoSeekPropsInclude & TextVideoUnmutePropsInclude & TextVideoVolumePropsInclude & TextWeekPropsInclude & TextWidgetHintPropsInclude & TextWidgetPositionPropsInclude & TextWidgetResizePropsInclude & TextWidgetResizeHintPropsInclude & TextYearPropsInclude & TextZoomAreaPropsInclude & TextZoomInPropsInclude & TextZoomOutPropsInclude & TextZoomResetPropsInclude;

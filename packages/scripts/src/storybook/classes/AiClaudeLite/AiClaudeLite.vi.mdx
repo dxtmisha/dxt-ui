@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp AiClaudeLite
 
+> **API nội bộ.** `AiClaudeLite` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `AiClaudeLite` là một triển khai gọn nhẹ của `AiAbstract` bao bọc Anthropic SDK. Nó cung cấp hỗ trợ cho việc tích lũy ngữ cảnh lời nhắc, đầu vào đa phương thức (hình ảnh) và tạo văn bản mạnh mẽ bằng các mô hình Claude.
 
 ## Tính năng chính
@@ -21,8 +23,6 @@ Lớp `AiClaudeLite` là một triển khai gọn nhẹ của `AiAbstract` bao b
 - `model: string` — Định danh mô hình ban đầu (ví dụ: 'claude-3-5-sonnet-20241022').
 
 ```typescript
-import { AiClaudeLite } from '@dxtmisha/scripts'
-
 const ai = new AiClaudeLite(process.env.ANTHROPIC_API_KEY, 'claude-3-5-sonnet-20241022')
 ```
 

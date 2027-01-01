@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-text-mechanics.md",
+  "md5": "16981c1b3bcbc837694b02a8acabe62f",
+  "name": "Text Mechanics (`@dxtmisha/constructor`)",
+  "description": "Label, description, caption and text include classes used inside constructors, plus TextLabel and TextDescription. Use when a constructor has to render text or a text slot. For localization and templates use `ui-text-localization-and-templates.md`."
+}

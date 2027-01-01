@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # LibraryPlugin Class
 
+> **Internal API.** `LibraryPlugin` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `LibraryPlugin` class is responsible for generating the Vite plugin entry point for the design system library. This plugin facilitates the automatic integration of components, style variables, and design configurations into the Vite build process.
 
 ## Key Features
@@ -21,8 +23,6 @@ To initialize the object, call the `LibraryPlugin(items)` constructor.
 - `items: LibraryItems` — an object for working with the list of components and managing file writes.
 
 ```typescript
-import { LibraryPlugin, LibraryItems } from '@dxtmisha/scripts'
-
 // 1. Initialize LibraryItems
 const items = new LibraryItems()
 
@@ -65,5 +65,3 @@ export function uiDxtVitePlugin(
   ).init()
 }
 ```
-
-

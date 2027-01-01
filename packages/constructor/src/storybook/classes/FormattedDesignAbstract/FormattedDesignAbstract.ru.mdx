@@ -1,0 +1,20 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/FormattedDesignAbstract - Базовый дизайн форматированных значений'/>
+
+# Класс FormattedDesignAbstract
+
+Класс `FormattedDesignAbstract` наследует `DesignConstructorAbstract` и **рендерит отформатированную строку в `span`**, сохраняя переданный форматтер и привязки корня. Это основа дизайнов `Formatted*`, например `FormattedUnit` и `FormattedPlural`.
+
+## Инициализация
+
+`protected constructor(name, props, options, ItemConstructor)` — `ItemConstructor` — класс форматтера со строковым свойством `item`.
+
+## Методы
+
+- `protected readonly item: Formatter` — экземпляр форматтера.
+- `protected initRender(): VNode` — рендерит значение и пробрасывает атрибуты.
+
+## Пример
+
+Новый форматируемый компонент передаёт класс своего форматтера в базовый конструктор из собственного класса `Design`.

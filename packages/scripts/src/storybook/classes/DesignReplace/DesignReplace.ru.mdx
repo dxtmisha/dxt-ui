@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс DesignReplace
 
+> **Внутренний API.** `DesignReplace` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `DesignReplace` — это основное ядро для преобразования необработанных шаблонов файлов в готовый к использованию исходный код проекта. Он использует специализированную систему меток для идентификации участков текста, которые должны быть динамически заменены именами компонентов, определениями свойств, типами или логикой стилизации, полученными из `DesignStructure` компонента.
 
 ## Ключевые особенности
@@ -25,8 +27,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `sample: string` — текстовое содержимое шаблона для модификации.
 
 ```typescript
-import { DesignReplace } from '@dxtmisha/scripts'
-
 const engine = new DesignReplace(structure, 'button', templateContent)
 engine.replaceName().replaceType()
 const output = engine.get()

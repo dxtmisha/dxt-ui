@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp StylesToVar
 
+> **API nội bộ.** `StylesToVar` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `StylesToVar` được sử dụng để chuyển đổi các thuộc tính thiết kế thành các biến CSS. Nó có thể xử lý các biến riêng lẻ hoặc xử lý tất cả các biến lồng nhau trong một nhánh.
 
 ## Các tính năng chính
@@ -25,8 +27,6 @@ Khởi tạo trình chuyển đổi `StylesToVar` với nhánh thuộc tính b�
 - `first?: boolean` — cho biết đây có phải là phần tử đầu tiên hay không (tùy chọn).
 
 ```typescript
-import { StylesToVar } from '@dxtmisha/scripts'
-
 const converter = new StylesToVar(property, '  ')
 const result = converter.make()
 ```

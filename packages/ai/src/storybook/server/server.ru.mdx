@@ -39,7 +39,7 @@ export default async function handler(request: Request): Promise<Response> {
     logger: false
   })
 
-  ai.getPrompt().set('Ты полезный продуктовый ассистент.')
+  ai.getPrompt().add('Ты полезный продуктовый ассистент.')
 
   // Передайте текст запроса (или преобразуйте payload.prompt под ваш формат)
   const userText = JSON.stringify(payload.prompt)

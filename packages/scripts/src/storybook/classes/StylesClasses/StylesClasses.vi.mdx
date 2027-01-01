@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp StylesClasses
 
+> **API nội bộ.** `StylesClasses` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `StylesClasses` chịu trách nhiệm tạo các lớp CSS cơ sở từ các thuộc tính thiết kế. Nó lọc danh sách thuộc tính cho các danh mục như `class` và `theme` và tạo ra các cấu trúc lớp riêng lẻ.
 
 ## Các tính năng chính
@@ -21,8 +23,6 @@ Lớp `StylesClasses` chịu trách nhiệm tạo các lớp CSS cơ sở từ c
 - `items: PropertiesItems` — một đối tượng để làm việc với danh sách các thuộc tính thiết kế.
 
 ```typescript
-import { StylesClasses, PropertiesItems } from '@dxtmisha/scripts'
-
 // 1. Khởi tạo PropertiesItems
 const items = new PropertiesItems(designData)
 

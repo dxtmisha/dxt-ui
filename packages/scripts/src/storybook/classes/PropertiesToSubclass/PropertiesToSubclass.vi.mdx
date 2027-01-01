@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesToSubclass
 
+> **API nội bộ.** `PropertiesToSubclass` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesToSubclass` chuyển đổi các token thiết kế biểu thị các lớp con (subclasses) (kiểu `PropertyType.subclass`) thành các bộ chọn lớp phần tử BEM lồng nhau (như `&__subclass`). Lớp này kế thừa từ `PropertiesToAbstract`.
 
 ## Các tính năng chính
@@ -15,8 +17,6 @@ Lớp `PropertiesToSubclass` chuyển đổi các token thiết kế biểu th�
 ## Khởi tạo
 
 ```typescript
-import { PropertiesToSubclass, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToSubclass(items)
 transformer.to()
 ```

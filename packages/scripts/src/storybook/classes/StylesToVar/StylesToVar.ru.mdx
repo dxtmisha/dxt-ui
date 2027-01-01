@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс StylesToVar
 
+> **Внутренний API.** `StylesToVar` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `StylesToVar` используется для преобразования свойств дизайна в переменные CSS. Он может обрабатывать отдельные переменные или обрабатывать все вложенные переменные внутри ветки.
 
 ## Ключевые возможности
@@ -25,8 +27,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `first?: boolean` — указывает, является ли элемент первым (необязательно).
 
 ```typescript
-import { StylesToVar } from '@dxtmisha/scripts'
-
 const converter = new StylesToVar(property, '  ')
 const result = converter.make()
 ```

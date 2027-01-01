@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesKeys
 
+> **API nội bộ.** `PropertiesKeys` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesKeys` là một tiện ích tĩnh chuyên biệt được thiết kế để phân tích và chuyển đổi ý nghĩa ngữ nghĩa của các khóa token thiết kế. Nó đóng vai trò là "công cụ ngữ pháp" cho các tên thuộc tính, phân biệt giữa các khóa dữ liệu chức năng và các khóa siêu dữ liệu kiến trúc. Bằng cách cung cấp các cơ chế chuẩn hóa, thêm tiền tố dựa trên loại và phát hiện ký hiệu đặc biệt, nó đảm bảo rằng các khóa token luôn nhất quán và có thể dự đoán được bất kể định dạng nguồn của chúng (JSON, SCSS hoặc trạng thái nội bộ).
 
 ## Các tính năng chính
@@ -19,8 +21,6 @@ Lớp `PropertiesKeys` là một tiện ích tĩnh chuyên biệt được thi�
 Là một lớp tiện ích tĩnh, `PropertiesKeys` không yêu cầu khởi tạo thực thể và sẵn sàng sử dụng ngay sau khi nhập.
 
 ```typescript
-import { PropertiesKeys } from '@dxtmisha/scripts'
-
 // Kiểm tra xem một khóa có phải là trường siêu dữ liệu không
 const isReserved = PropertiesKeys.isSpecialKey('type')
 

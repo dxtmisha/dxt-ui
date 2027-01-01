@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/d1-sizing-spacing-grid-and-border-radius-tokens.md",
-  "md5": "f7a9695638c6419cb33272d129f49bd3",
+  "md5": "de3f0617e0995e01a9e00fa24f21010c",
   "name": "Sizes, Spacing, Rounding & Utility Classes (`@dxtmisha/d1`)",
-  "description": "@dxtmisha/d1 sizing, spacing, grid and border-radius tokens (--d1-sys-spacing-*, --d1-sys-rounded-*, --d1-layout-*, --d1-grid-*) with padding/margin/grid utility classes. Use when setting sizes, paddings, margins, gaps, grids, or border radius with D1 tokens. For generic mixins use `@dxtmisha/styles:scss-sizing-spacing-scrollbar-and-transform-mixins.md`."
+  "description": "@dxtmisha/d1 sizing, spacing, grid and border-radius tokens (--d1-sys-spacing-*, --d1-sys-rounded-*, --d1-layout-*) with padding/margin utility classes and D1Grid variables. Use when setting sizes, paddings, margins, gaps, grids, or border radius with D1 tokens. For generic mixins use `@dxtmisha/styles:scss-sizing-spacing-scrollbar-and-transform-mixins.md`."
 }

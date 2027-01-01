@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/ui-maps.md",
+  "md5": "ebd188af4411fba53c27d4092c302a69",
+  "name": "Maps",
+  "description": "Maps (`Map`, `MapControls`, `MapControlZoom`, `MapControlGeolocation`, `MapControlMapType`, `MapControlScale`, `MapControlSearch`, `MapMarker`, `MapOverlay`). Use when showing maps, markers, routes, areas or place search."
+}

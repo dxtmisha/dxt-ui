@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # StylesToProperty Class
 
+> **Internal API.** `StylesToProperty` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `StylesToProperty` class is responsible for converting design properties into standard CSS properties or SCSS mixin calls. It handles variable generation, special property formatting, and auxiliary values for things like opacity.
 
 ## Key Features
@@ -25,8 +27,6 @@ Initialize the `StylesToProperty` converter with the required property branch.
 - `first?: boolean` — indicates if this is the first element (optional).
 
 ```typescript
-import { StylesToProperty } from '@dxtmisha/scripts'
-
 const converter = new StylesToProperty(property, '  ')
 const result = converter.make()
 ```

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesSettings
 
+> **API nội bộ.** `PropertiesSettings` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesSettings` chịu trách nhiệm tự động tìm kiếm và tải các tệp cấu hình thành phần (settings) trên tất cả các thiết kế đang hoạt động. Nó quét các thư mục `settings` chuyên biệt và hợp nhất các token tìm thấy vào một kho lưu trữ thống nhất, sau đó được sử dụng để tạo bảng kiểu và định kiểu.
 
 ## Các tính năng chính
@@ -21,8 +23,6 @@ Lớp `PropertiesSettings` chịu trách nhiệm tự động tìm kiếm và t�
 - `path: PropertiesPath` — đối tượng làm việc với các đường dẫn của hệ thống thiết kế.
 
 ```typescript
-import { PropertiesPath, PropertiesSettings } from '@dxtmisha/scripts'
-
 const pathHandler = new PropertiesPath()
 const settings = new PropertiesSettings(pathHandler)
 ```
@@ -54,8 +54,6 @@ const allSettings = settings.get();
 
 ### Thu thập tất cả cài đặt hệ thống
 ```typescript
-import { PropertiesSettings, PropertiesPath } from '@dxtmisha/scripts'
-
 const settingsManager = new PropertiesSettings(new PropertiesPath())
 const config = settingsManager.get()
 

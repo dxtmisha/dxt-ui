@@ -1,0 +1,2 @@
+// md5:9f79260d30723e454ea574bc7eb054aa true
+/** Descriptor for the TikTok video provider. @keywords TikTok video provider registration descriptor */ export declare const videoProviderTikTok: VideoProviderRegistration;

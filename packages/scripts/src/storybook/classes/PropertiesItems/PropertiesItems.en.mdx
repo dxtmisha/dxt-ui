@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesItems Class
 
+> **Internal API.** `PropertiesItems` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesItems` class acts as the central coordinator for navigating and searching through complex design property trees. It provides a high-level abstraction layer that hides the intricacies of tree traversal, index decoding, and design-specific filtering. Whether you need to find a specific token by its dotted path, perform a global search across categories, or execute deep recursive operations, `PropertiesItems` serves as the primary engine for property discovery.
 
 ## Key Features
@@ -22,8 +24,6 @@ To initialize the object, call the `PropertiesItems(properties)` constructor.
 - `properties: PropertyList` — full property list (token tree) to be managed.
 
 ```typescript
-import { PropertiesItems } from '@dxtmisha/scripts'
-
 // 1. Initialize the manager with the token tree
 const manager = new PropertiesItems(allTokenData)
 

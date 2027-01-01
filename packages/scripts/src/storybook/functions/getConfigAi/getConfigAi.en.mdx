@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `getConfigAi`
 
+> **Internal API.** `getConfigAi` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The function returns the AI configuration, including the API key and model.
 
 **Returns:**
@@ -16,8 +18,6 @@ The function retrieves the configuration values from the `PropertiesConfig` clas
 ## Example
 
 ```typescript
-import { getConfigAi } from '@dxtmisha/scripts'
-
 const [apiKey, model] = getConfigAi()
 console.log(`API Key: ${apiKey}, Model: ${model}`)
 ```

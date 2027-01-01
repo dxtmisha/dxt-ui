@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional/Composables/useMountedRef - Mounted state of the component'/>
+
+# `useMountedRef`
+
+Composable that tracks whether the **current Vue component instance** is mounted on the client. The value is `false` during SSR and initial setup, becomes `true` after mount and returns to `false` on unmount.
+
+**Returns:**
+
+- `ShallowRef<boolean>` — `true` while the component is mounted.
+
+## Example
+
+```typescript
+import { useMountedRef } from '@dxtmisha/functional'
+import { watch } from 'vue'
+
+const isMounted = useMountedRef()
+
+watch(isMounted, (value) => {
+  if (value) {
+    // browser-only work is safe here
+  }
+})
+```

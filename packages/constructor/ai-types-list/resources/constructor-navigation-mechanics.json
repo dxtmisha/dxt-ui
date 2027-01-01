@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-navigation-mechanics.md",
+  "md5": "b46b66c1d04c30c065491b306b25591c",
+  "name": "Navigation Mechanics (`@dxtmisha/constructor`)",
+  "description": "Navigation mechanics — selected state, keyboard, accordion groups, sidebar modes, navigation panel menus, carousel autoplay, anchors. Use when building on tabs, sidebar or carousel constructors or debugging them. For usage use `ui-tabs-accordions-navigation-and-pagination.md`."
+}

@@ -141,6 +141,11 @@ sticky.onScroll()
 - `protected stop(): void` — Stops all scroll/resize listeners, clears `scrollTimeout`, removes inline CSS variables and dataset attributes, and clears `activeElement`.
 - `protected stopWatchers(): void` — Stops and clears all registered `WatchStopHandle` entries.
 
+### Scroll Container Helpers
+
+- `static isPage(target?: HTMLElement | Window): boolean` — Checks whether the target scrolls the page itself.
+- `static getScrollport(element?: HTMLElement): HTMLElement | Window` — Returns the box that CSS sticky positioning of the element is bound to, skipping boxes with `overflow-y: clip`.
+
 ## Types
 
 ### StickyScrollBottomPropsInclude

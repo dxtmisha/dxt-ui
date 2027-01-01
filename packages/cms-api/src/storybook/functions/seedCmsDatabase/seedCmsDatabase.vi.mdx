@@ -8,6 +8,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 **Tham số:**
 - `database: CmsDbExecutor` — Thực thể Drizzle database đã định kiểu hoặc transaction executor đang hoạt động.
+- `options?: CmsSeedOptions` — Mở rộng hoặc ghi đè mặc định: `createdOrigins`, `permissions`, `roles`, `adminUser`.
 
 **Trả về:** `Promise<CmsSeedResult>` — Đối tượng chứa các bản ghi đã lưu: `createdOrigins`, `permissions`, `roles` và `adminUser` (không có `passwordHash`).
 

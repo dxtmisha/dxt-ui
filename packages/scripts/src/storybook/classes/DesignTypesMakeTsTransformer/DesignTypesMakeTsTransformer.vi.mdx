@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/scripts/Classes/DesignTypesMakeTsTransformer - Làm sạch tệp khai báo qua AST'/>
+
+# Lớp DesignTypesMakeTsTransformer
+
+Lớp `DesignTypesMakeTsTransformer` làm sạch nội dung `.d.ts` bằng **biến đổi TypeScript AST**: xóa import và re-export tương đối, các thành viên `private` và `protected` cùng dòng trống.
+
+## Phương thức
+
+- `cleanContent(content: string): string` — trả về nội dung khai báo đã làm sạch.
+
+## Ví dụ
+
+```typescript
+import { DesignTypesMakeTsTransformer } from '@dxtmisha/scripts'
+
+const transformer = new DesignTypesMakeTsTransformer()
+
+transformer.cleanContent(`
+import { Tool } from './Tool'
+export declare class Item {
+  private cache;
+  getName(): string;
+}
+`)
+// chỉ còn thành viên public của Item
+```

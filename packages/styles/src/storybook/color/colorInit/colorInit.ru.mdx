@@ -7,7 +7,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 Миксин применяет текущий вычисленный системный цвет к свойству `color`.
 
 **Параметры:**
-- `$important: Boolean` [false] — если `true`, добавляет `!important`.
+- `$important: Boolean | String` [false] — если `true`, добавляет `!important`; строка используется как имя свойства вместо `$propertyName`.
+- `$propertyName: String` ['color'] — устанавливаемое CSS-свойство.
 
 ## Пример
 

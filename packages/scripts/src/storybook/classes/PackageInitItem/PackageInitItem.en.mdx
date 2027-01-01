@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PackageInitItem Class
 
+> **Internal API.** `PackageInitItem` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PackageInitItem` class handles the detailed initialization of an individual component or sub-package. It manages the file lifecycle—from template application to integration with the main library, `package.json`, and Storybook.
 
 ## Key Features
@@ -25,8 +27,6 @@ To initialize the object, call the `PackageInitItem(name, dir, type, templates)`
 - `templates?: string` — Optional comma-separated list of templates to be applied.
 
 ```typescript
-import { PackageInitItem } from '@dxtmisha/scripts'
-
 const item = new PackageInitItem(
   'button',
   ['path', 'to', 'button'],

@@ -86,3 +86,8 @@ const dependency = /* #__PURE__ */ logic?.getInstance('dependency')
 ### Сокращённый доступ
 
 - `i<K extends keyof CONSTRUCTORS & string>(name: K): ConstrInstance<CONSTRUCTORS, K>` — Вызывает `getInstance()` с тем же ключом и результатом.
+
+### Состояние
+
+- `isMounted: Ref<boolean>` — Реактивный признак того, что компонент смонтирован.
+

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesToVariable
 
+> **API nội bộ.** `PropertiesToVariable` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesToVariable` phân tích các thuộc tính trong cây token thiết kế để tự động giải quyết và gán các phân loại `PropertyType` phù hợp dựa trên phân cấp, tên và giá trị. Lớp này kế thừa từ `PropertiesToAbstract`.
 
 ## Các tính năng chính
@@ -16,8 +18,6 @@ Lớp `PropertiesToVariable` phân tích các thuộc tính trong cây token thi
 ## Khởi tạo
 
 ```typescript
-import { PropertiesToVariable, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToVariable(items)
 transformer.to()
 ```

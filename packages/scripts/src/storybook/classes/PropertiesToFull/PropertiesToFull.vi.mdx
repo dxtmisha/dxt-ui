@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesToFull
 
+> **API nội bộ.** `PropertiesToFull` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesToFull` giải quyết các tên token thiết kế và giá trị chuỗi thành các liên kết và biến CSS đầy đủ, duy nhất trên toàn cầu. Lớp này kế thừa từ `PropertiesToAbstract`.
 
 ## Các tính năng chính
@@ -15,8 +17,6 @@ Lớp `PropertiesToFull` giải quyết các tên token thiết kế và giá tr
 ## Khởi tạo
 
 ```typescript
-import { PropertiesToFull, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToFull(items)
 transformer.to()
 ```

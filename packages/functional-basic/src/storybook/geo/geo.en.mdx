@@ -14,13 +14,13 @@ import { Geo } from '@dxtmisha/functional-basic'
 
 // Global Settings
 Geo.set('en-US', true)      // Set locale and persist in browser
-Geo.setTimezone('-05:00')   // Override timezone offset
+Geo.setTimezone(-300)       // Override timezone offset
 Geo.getCountry()            // 'US'
 
 // Reference data
 const list = Geo.getList()  // Full list of countries and languages
 const current = Geo.getItem() // Current locale data object
-const hasFR = Geo.hasCountry('FR') // Check if country is supported
+const hasFR = Geo.getList().some(item => item.country === 'FR') // Check if country is supported
 ```
 
 ## Formatting (GeoIntl)
@@ -44,7 +44,7 @@ intl.relativeLimit(pastDate, 7)     // Relative (up to 7 days) or absolute date
 intl.plural(5, 'apple|apples')      // Pluralization
 intl.sizeFile(1024 * 1024)          // '1 MB'
 intl.sort(['apple', 'Zebra', 'banana']) // Locale-aware smart sorting
-intl.displayNames('DE', 'region')   // 'Germany' (localized)
+intl.display('DE', 'region')       // 'Germany' (localized)
 ```
 
 ## Country Flags (GeoFlag)
@@ -74,21 +74,21 @@ const { item, phone } = GeoPhone.getByPhone('14155552671')
 // item — country data (US), phone — cleaned number
 
 // Formatting
-GeoPhone.toMask(phone, item.mask) // '+1 (415) 555-2671'
-GeoPhone.clear(' +1 (415) 555-2671 ') // '14155552671' (cleaning)
+GeoPhone.getByPhoneFull('14155552671').format // '+1 (415) 555-2671'
+GeoPhone.cleanPhone(' +1 (415) 555-2671 ') // '14155552671' (cleaning)
 ```
 
 ## Lists (Formatters)
 Bulk transformation of object arrays. Automatically creates new properties with a `Format` suffix.
 
 ```javascript
-import { Formatters } from '@dxtmisha/functional-basic'
+import { Formatters, FormattersType } from '@dxtmisha/functional-basic'
 
 const options = {
-  price: { type: 'currency', options: 'USD' },
-  birthday: { type: 'date' },
-  'user.name': { type: 'name' }, // Combines firstName/lastName
-  count: { type: 'plural', options: 'item|items' },
+  price: { type: FormattersType.currency, options: { options: 'USD' } },
+  birthday: { type: FormattersType.date },
+  name: { type: FormattersType.name, options: { firstPropName: 'firstName', lastPropName: 'lastName' } }, // Combines firstName/lastName
+  count: { type: FormattersType.plural, options: { words: 'item|items' } },
   status: { 
     transformation: (v) => v === 1 ? 'Ok' : 'Error' 
   }

@@ -1,14 +1,6 @@
-// md5:c60de768464f65c63839da732126edf5 true
-export declare const propsValues: {
-    palette: string[];
-};
-
-type PropsToken = {
-    palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black';
-};
-
+// md5:1e112bc5c2d1e29cedab21f1e73d044a true
+import { type ChartLegendPropsBasic } from '@dxtmisha/constructor/ChartLegend';
+export declare const propsValues: {};
+type PropsToken = {};
 export type ChartLegendProps = ChartLegendPropsBasic & PropsToken;
-
 export declare const defaults: Record<never, never>;
-
-export {};

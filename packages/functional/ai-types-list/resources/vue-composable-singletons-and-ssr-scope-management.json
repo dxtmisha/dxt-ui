@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/vue-composable-singletons-and-ssr-scope-management.md",
-  "md5": "0d94187b4af25a02f1fc5a077ea9e9e0",
+  "md5": "5af1112dbdc22354422e438bd50aba43",
   "name": "Managed Singletons & Scope Strategies (`executeUse*`)",
   "description": "Scope-managed service singletons with `executeUseProvide`, `executeUseLocal`, `executeUseGlobal`, `executeUseGlobalInit`, and `destroyExecute()`. Use when extracting reusable composables or API services, choosing a scoping mode, or preventing SPA/SSR memory leaks."
 }

@@ -44,7 +44,7 @@ const myEvent = new EventItem(
 )
 
 // 2. Using generics for strict typing
-interface MyData { id: number }
+type MyData = { id: number }
 const customEvent = new EventItem<Window, MouseEvent, MyData>(
   window,
   'mousedown',

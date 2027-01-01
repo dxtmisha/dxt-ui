@@ -1,23 +1,23 @@
-// md5:5adcc48750d8e559138d3e52299f92cb true
+// md5:ac6a73376030a77d7596ebf1b27d2847 true
 import type { ConstrClass } from '@dxtmisha/functional';
 export type ChartSeriesBarComponents = {};
 export type ChartSeriesBarEmits = {};
-export interface ChartSeriesBarExpose {}
-export interface ChartSeriesBarSlots {}
-/** Component class names. @keywords chart series bar classes */
+export interface ChartSeriesBarExpose {
+}
+export interface ChartSeriesBarSlots {
+}
+/** Component class names for chart series bar styling @keywords classes styling root svg gradient track item connector label */
 export type ChartSeriesBarClasses = {
-    /** Root element classes */
+    /** Root element classes @keywords root main classes */
     main: ConstrClass;
-    /** SVG container */
     svg: string;
-    /** Series item */
+    gradient: string;
+    gradientStopStart: string;
+    gradientStopEnd: string;
+    track: string;
     item: string;
-    /** Stacked group */
-    stacked: string;
-    /** Stacked item */
-    stackedItem: string;
-    /** Labels container */
+    connectors: string;
+    connector: string;
     labels: string;
-    /** Label element */
     label: string;
 };

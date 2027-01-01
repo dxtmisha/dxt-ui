@@ -39,7 +39,7 @@ export default async function handler(request: Request): Promise<Response> {
     logger: false
   })
 
-  ai.getPrompt().set('You are a helpful product assistant.')
+  ai.getPrompt().add('You are a helpful product assistant.')
 
   // Forward prompt text (or serialize payload.prompt as needed)
   const userText = JSON.stringify(payload.prompt)

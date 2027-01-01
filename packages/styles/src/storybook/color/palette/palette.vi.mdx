@@ -13,7 +13,7 @@ Khi xây dựng component thuộc hệ thống thiết kế này, thay vì gọi
 
 .my-button {
   // Áp dụng gán màu 'primary' của hệ thống
-  @include styles.paletteBackgroundColor('--d1-sys-palette-primary');
+  @include styles.paletteBackground('--d1-sys-palette-primary');
 }
 ```
 
@@ -24,9 +24,9 @@ Sức mạnh của tiền tố mixin hệ `palette` là để cấp chứng ch�
 Bên dưới là danh mục các hàm Mixin trung tâm có chung cấu trúc nguyên lý vận hành giống hệt nhau. Lệnh sẽ thu nạp tham số duy nhất là **một chuỗi ký tự diễn tả đích danh Biến Hệ thống CSS**.
 
 - `paletteColor()` — Kéo mã màu vào Text dòng chữ (`color`).
-- `paletteBackgroundColor()` — Trát màu vào khối phông Nền (`background-color`).
-- `paletteBorderColor()` — Trát màu vào Đường viền khung (`border-color`).
-- `paletteOutlineColor()` — Trát màu viền khung highlight báo nét (`outline-color`).
+- `paletteBackground()` — Trát màu vào khối phông Nền (`background-color`).
+- `paletteBorder()` — Trát màu vào Đường viền khung (`border-color`).
+- `paletteOutline()` — Trát màu viền khung highlight báo nét (`outline-color`).
 - `paletteFill()` — Đổ màu kín vector lõi SVG (`fill`).
 - `paletteStroke()` — Viền chỉ dệt đường theo vector SVG dẻo (`stroke`).
 
@@ -38,10 +38,10 @@ Bên dưới là danh mục các hàm Mixin trung tâm có chung cấu trúc ngu
   @include styles.paletteColor('--d1-sys-palette-error');
   
   // Khối nền tảng lót đáy thụ hưởng màu mặt phẳng (Surface)
-  @include styles.paletteBackgroundColor('--d1-sys-palette-surface');
+  @include styles.paletteBackground('--d1-sys-palette-surface');
   
   // Viền biên tự nhận màu khung chìm tự nhiên
-  @include styles.paletteBorderColor('--d1-sys-palette-outline');
+  @include styles.paletteBorder('--d1-sys-palette-outline');
 }
 ```
 
@@ -57,7 +57,7 @@ Tiền đề, cuốn sổ config (`properties.scss`) tuyên bố các Cụm từ
 Ví dụ, ngữ nghĩa mã `primary` của ánh sáng trắng mặc định bám rễ vĩnh viễn ở cấp cường độ **`600`**. Do chưa đổi màu mới, cấp cường độ này đương nhiên đổ bóng sang màu Xanh Lam Basic (`--d1-ref-palette-blue-600`).
 
 ### Bước 2: Build Hàm Trình Biên Dịch 
-Đúng khoảnh khắc bạn nhập lệnh gõ `paletteBackgroundColor('--d1-sys-palette-primary')`, trạm gác SCSS preprocessor chẹn đứng chuỗi String này để móc ra chiếu với Danh bạ nội quy.
+Đúng khoảnh khắc bạn nhập lệnh gõ `paletteBackground('--d1-sys-palette-primary')`, trạm gác SCSS preprocessor chẹn đứng chuỗi String này để móc ra chiếu với Danh bạ nội quy.
 
 Thay vì trả ra luôn luôn mã HEX màu Xanh Lam trơ trụi. Nó vặn vẹo dòng biến xuất ra **một cụm mã chuỗi CSS biến Fallback tầng tầng lớp lớp**. Lòng cốt để Móc lốp nối cứng cường độ background của mảng đó luôn phải chĩa chính diện về chốt cường tráng `600`:
 

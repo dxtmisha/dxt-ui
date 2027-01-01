@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/ChartScale - Tỷ lệ và tọa độ biểu đồ'/>
+
+# Lớp ChartScale
+
+Lớp `ChartScale` là **bộ tính tỷ lệ phản ứng**: tính giới hạn trục, khoảng đệm, viewBox SVG, vạch chia và chuyển điểm dữ liệu thô thành tọa độ vẽ.
+
+## Khởi tạo
+
+`new ChartScale(props, options?)` — `props` là hàm trả về thuộc tính tỷ lệ.
+
+## Phương thức
+
+### Giá trị phản ứng
+
+- `minX / maxX / minY / maxY: ComputedRef<number>` — giới hạn trục.
+- `tickListX / tickListY` — vạch chia tự sinh, cập nhật khi đổi ngôn ngữ.
+
+### Getter
+
+- `direction / resolution / width / height / viewBox` — hướng trục và vùng vẽ.
+- `paddingX / paddingTop / paddingY / paddingSizeX / paddingSizeY` — khoảng đệm.
+- `tickCountX / tickCountY / tickRounding / minByAxis / maxByAxis / stepX / stepY` — thiết lập vạch chia và bước.
+
+### Chuyển đổi
+
+- `isStacked(): boolean` — có đang cộng dồn hay không.
+- `getPercentX(value) / getPercentY(value): number` — giá trị sang phần trăm.
+- `getValueX(percentX) / getValueY(percentY): number` — phần trăm sang đơn vị viewBox.
+- `toCoordinateItem(item) / toCoordinates(list)` — điểm thô thành phần tử tọa độ.
+
+## Ví dụ
+
+```typescript
+import { ChartScale } from '@dxtmisha/constructor'
+
+const scale = new ChartScale(() => ({ minY: 0, maxY: 200 }))
+
+scale.getPercentY(50)
+scale.viewBox
+```

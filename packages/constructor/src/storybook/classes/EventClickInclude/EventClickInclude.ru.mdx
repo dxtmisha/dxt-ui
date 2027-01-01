@@ -81,6 +81,13 @@ eventClick.onClick(mouseEvent, {
 eventClick.onKeydown(keyboardEvent)
 ```
 
+### Проброс событий дочерних компонентов
+
+- `onClickTo(options: EventClickValue): void` — Повторно генерирует переход по маршруту дочернего компонента как `clickTo`.
+- `static getForwardBinds(event): { onClick, onClickTo }` — Возвращает обработчики для дочернего компонента, чтобы его клик и переход по маршруту генерировались повторно.
+- `static forward(emits, name: string, event: MouseEvent, options: EventClickValue): void` — Повторно генерирует клик дочернего компонента как `<name>` и `<name>Lite`.
+- `static forwardTo(emits, name: string, options: EventClickValue): void` — Повторно генерирует переход по маршруту дочернего компонента как `<name>To`.
+
 ## Типы
 
 ### EventClickProps

@@ -62,13 +62,10 @@ Tất cả các phương thức kiểm tra trạng thái đều trả về kiể
 - `getMcp(): Record<string, any>[] | undefined` — Đọc và trả về cấu hình tài nguyên máy chủ MCP.
 - `getPath(dirFile: string): string[]` — Trả về mảng phân đoạn đường dẫn đầy đủ cho tệp được chỉ định trong thư mục mô-đun.
 - `getPathString(): string` — Trả về chuỗi đường dẫn mô-đun được liên kết bằng dấu gạch chéo.
-- `getPackageJson(): Record<string, any>` — Đọc và lưu trữ cache nội dung tệp `package.json`.
 - `readFile(dirFile: string): string` — Đọc nội dung tệp được chỉ định, cập nhật các tham chiếu đường dẫn tương thích với cấu trúc tuyệt đối của dự án.
 - `getDescription(): string | undefined` — Định dạng phần mô tả mô-đun nếu tồn tại.
 - `getInfo(): string | undefined` — Định dạng phần tổng quan cốt lõi mô-đun nếu tồn tại.
 - `getTypes(): string | undefined` — Sao chép tệp kiểu dữ liệu mô-đun vào thư mục gốc `ai-types` theo tên dự án và định dạng liên kết đến bản sao.
-- `getTypesFileName(): string` — Trả về tên tệp bản sao kiểu dữ liệu dựa trên tên dự án.
+- `getTypesDirName(): string` — Trả về tên thư mục cho tệp kiểu được sao chép, dựa trên tên dự án.
 - `getTypesPath(): string[]` — Trả về đường dẫn đến tệp bản sao trong thư mục `ai-types` ở thư mục gốc.
 - `copyTypes(targetPath: string[]): void` — Sao chép tệp kiểu dữ liệu mô-đun vào thư mục đích `ai-types`.
-- `getScreenshot(): string | undefined` — Định dạng các liên kết tài nguyên hình ảnh và danh sách ảnh chụp màn hình nếu tồn tại.
-- `getScreenshotList(): string[] | undefined` — Trả về danh sách tên tệp hình ảnh trong thư mục `ai-screenshot`.

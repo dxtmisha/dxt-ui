@@ -1,0 +1,22 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/PluginTool - File type checks of the plugin'/>
+
+# PluginTool Class
+
+The `PluginTool` class is a **static utility** that identifies file types and build modes in the Vite plugin.
+
+## Methods
+
+- `isVue / isScss / isCss / isJs(id: string): boolean` — type of a user file.
+- `isSrc(id: string): boolean` — source file outside `node_modules`.
+- `isDev(mode: string): boolean` — development mode.
+
+## Example
+
+```typescript
+import { PluginTool } from '@dxtmisha/constructor'
+
+PluginTool.isVue('/project/src/App.vue') // true
+PluginTool.isDev('development') // true
+```

@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/workflow-guided-testing-for-non-programmers.md",
-  "md5": "aff10577fc4a4c3809c56987e5ba4317",
+  "md5": "1fbc0a228cc97ac16cbb057ec07955a0",
   "name": "Task: Guided Testing for a Non-Programmer Tester",
   "description": "Autopilot mode for a tester (QA) with no programming experience - plain replies, app started for them, test cases, browser testing, bug reports, retests, safe test data, no product code edits. Use when rules or the user say they are a tester or QA who does not code. For a non-programmer who builds features use `@dxtmisha/functional-basic:workflow-guided-development-for-non-programmers.md`."
 }

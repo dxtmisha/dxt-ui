@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # MediaSocials Class
 
+> **Internal API.** `MediaSocials` is used inside `@dxtmisha/media` and is not exported by the package, so it cannot be imported from it. Use `MediaSocial` instead.
+
 The `MediaSocials` class is a **Primary Class (Static)** responsible for storing, indexing, and serving social network configurations and metadata catalog items. It provides centralized lookup by network code with lazy indexing and integrates with `MediaSocialIcon` to automatically enrich returned items with custom icons.
 
 ## Key Features
@@ -54,7 +56,7 @@ Enum of supported social network codes: `alipay`, `baidu`, `dingtalk`, `discord`
 ## Usage Example
 
 ```typescript
-import { MediaSocials, InputSocialType } from '@dxtmisha/media'
+import { InputSocialType } from '@dxtmisha/media'
 
 // Retrieve a specific social network configuration
 const github = MediaSocials.get(InputSocialType.github)
@@ -72,4 +74,3 @@ console.log(`Supported networks count: ${socialList.length}`)
 const unknownNetwork = MediaSocials.get('unknown' as any)
 console.log(unknownNetwork) // undefined
 ```
-

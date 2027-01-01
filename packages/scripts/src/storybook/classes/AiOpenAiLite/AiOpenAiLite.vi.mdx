@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp AiOpenAiLite
 
+> **API nội bộ.** `AiOpenAiLite` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `AiOpenAiLite` là một triển khai gọn nhẹ của `AiAbstract` bao bọc OpenAI SDK. Nó cung cấp hỗ trợ toàn diện cho việc tích lũy ngữ cảnh lời nhắc, chuyển đổi hình ảnh đa phương thức base64 và hoàn thành cuộc hội thoại (chat completion) mạnh mẽ.
 
 ## Tính năng chính
@@ -21,8 +23,6 @@ Lớp `AiOpenAiLite` là một triển khai gọn nhẹ của `AiAbstract` bao b
 - `model: string` — Định danh mô hình ban đầu (ví dụ: 'gpt-4o').
 
 ```typescript
-import { AiOpenAiLite } from '@dxtmisha/scripts'
-
 const ai = new AiOpenAiLite(process.env.OPENAI_API_KEY, 'gpt-4o')
 ```
 

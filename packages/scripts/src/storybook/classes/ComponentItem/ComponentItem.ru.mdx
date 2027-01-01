@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс ComponentItem
 
+> **Внутренний API.** `ComponentItem` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `ComponentItem` отвечает за создание и запись полного набора шаблонных файлов для конкретного компонента. Он загружает встроенные шаблоны (`componentDocTemplates`), выполняет контекстную замену плейсхолдеров и сохраняет файлы с корректными правами доступа.
 
 ## Ключевые возможности
@@ -22,8 +24,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 Принимает путь к директории компонента:
 
 ```typescript
-import { ComponentItem } from '@dxtmisha/scripts'
-
 const component = new ComponentItem('Button')
 component.make()
 ```

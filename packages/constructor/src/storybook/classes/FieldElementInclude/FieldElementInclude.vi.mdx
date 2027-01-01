@@ -40,6 +40,9 @@ const elementItem = new FieldElementInclude({ name: 'password' }, inputRef)
 - `get(): HTMLInputElement | undefined` — Trả về `HTMLInputElement` gốc được mở gói từ `element.input`, `element.elementHtml` hoặc nút DOM trực tiếp, hoặc `undefined` khi chưa gắn kết (`null` được chuẩn hóa thành `undefined`).
 - `getElement(): Ref<FieldElementInput>` — Trả về Vue `Ref<FieldElementInput>` ban đầu.
 - `clear(): this` — Gọi `element.clear()` khi ref được bao cung cấp hàm `clear` và trả về `this` để gọi nối tiếp.
+- `focus(selector?: string): void` — Chuyển tiêu điểm bàn phím đến phần tử điều khiển của trường.
+- `static focusElement(target: FieldElementInput, selector?: string): void` — Đặt tiêu điểm vào phần tử DOM tìm được hoặc phần tử con đầu tiên khớp.
+- `static resolveElement(target: FieldElementInput): HTMLInputElement | undefined` — Lấy input gốc từ nút DOM hoặc expose của thành phần (`input` hoặc `elementHtml`).
 
 ### Tìm kiếm phần tử
 

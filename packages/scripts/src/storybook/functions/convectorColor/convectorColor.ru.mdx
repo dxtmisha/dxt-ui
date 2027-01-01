@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Функция convectorColor
 
+> **Внутренний API.** `convectorColor` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Функция `convectorColor` является частью системы конвекторов для обработки токенов свойств. Её основная роль — извлечение специфических метаданных цвета из расширений 'studio.tokens' и их применение к объекту свойства. На данный момент функция специализируется на обработке модификаций прозрачности (alpha).
 
 ## Ключевые особенности
@@ -25,7 +27,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 Если токен содержит информацию о модификации цвета, `convectorColor` извлечет её:
 
 ```typescript
-import { convectorColor, PropertyKey } from '@dxtmisha/scripts'
+import { PropertyKey } from '@dxtmisha/scripts'
 
 const item = {
   value: '#ff0000',

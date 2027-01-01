@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp Properties
 
+> **API nội bộ.** `Properties` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `Properties` là công cụ xử lý cốt lõi của cơ sở hạ tầng token trong hệ thống thiết kế. Nó đóng vai trò là bộ điều phối trung tâm để phối hợp việc tải, hợp nhất cấu trúc và biến đổi đệ quy các định nghĩa thuộc tính thô thành trạng thái cuối cùng đã được phân giải. Bằng cách trừu tượng hóa sự phức tạp của hàng chục quy tắc biến đổi chuyên biệt, nó cung cấp một "nguồn sự thật" ổn định cho tất cả các thành phần và công cụ xây dựng.
 
 ## Các tính năng chính
@@ -19,8 +21,6 @@ Lớp `Properties` là công cụ xử lý cốt lõi của cơ sở hạ tầng
 Khởi tạo bộ điều phối để bắt đầu xử lý ngay lập tức các token được định nghĩa trong cấu hình dự án.
 
 ```typescript
-import { Properties } from '@dxtmisha/scripts'
-
 const engine = new Properties()
 const tokens = engine.get() // Trả về PropertiesItems đã được xử lý đầy đủ
 ```

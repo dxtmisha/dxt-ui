@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс StylesToAbstract
 
+> **Внутренний API.** `StylesToAbstract` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `StylesToAbstract` является основой для всех механизмов преобразования стилей. Он предоставляет стандартизированный интерфейс и набор вспомогательных методов для перевода свойств дизайна в CSS-совместимые структуры.
 
 ## Ключевые особенности
@@ -24,8 +26,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `first?: boolean` — указывает, является ли этот элемент первым в текущем списке или на уровне дерева (необязательно, по умолчанию: `true`).
 
 ```typescript
-import { StylesToAbstract } from '@dxtmisha/scripts'
-
 // Пример: Создание конкретной реализации
 class StylesToCustom extends StylesToAbstract {
   protected treatment(): string[] {

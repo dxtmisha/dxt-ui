@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс LibraryTypes
 
+> **Внутренний API.** `LibraryTypes` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `LibraryTypes` отвечает за генерацию файлов глобальных определений типов для компонентов Vue. Это обеспечивает полную поддержку IDE и проверку типов для компонентов дизайн-системы, используемых глобально в приложении Vue.
 
 ## Ключевые особенности
@@ -21,8 +23,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `items: LibraryItems` — объект для работы со списком компонентов и управления записью файлов.
 
 ```typescript
-import { LibraryTypes, LibraryItems } from '@dxtmisha/scripts'
-
 // 1. Инициализация LibraryItems
 const items = new LibraryItems()
 

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesToVariable Class
 
+> **Internal API.** `PropertiesToVariable` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesToVariable` class analyzes properties in the design token tree to dynamically resolve and assign their matching `PropertyType` classifications based on hierarchy, names, and values. It extends `PropertiesToAbstract`.
 
 ## Key Features
@@ -16,8 +18,6 @@ The `PropertiesToVariable` class analyzes properties in the design token tree to
 ## Initialization
 
 ```typescript
-import { PropertiesToVariable, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToVariable(items)
 transformer.to()
 ```

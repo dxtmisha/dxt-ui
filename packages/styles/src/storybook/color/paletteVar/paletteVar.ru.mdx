@@ -4,14 +4,10 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `paletteVar`
 
-Миксин устанавливает указанную переменну CSS, генерируя цепочку поиска по предоставленным переменным палитры.
+Миксин записывает цвет палитры в переменную `--sys-palette-var` для использования в собственных объявлениях.
 
 **Параметры:**
-- `$name: String` — имя переменной CSS для установки (например, '--local-color').
-- `$palette: List | String` — список имен переменных палитры для поиска.
-- `$color: Color | String` — резервный цвет, если переменные палитры не определены.
-- `$opacity: Number | null` [null] — необязательный уровень прозрачности [0..1].
-- `$important: Boolean` [false] — если `true`, добавляет `!important`.
+- `$color: Color | String` — значение цвета или имя CSS-переменной палитры (например, `--d1-sys-palette-primary`).
 
 ## Пример
 
@@ -19,6 +15,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 @use '@dxtmisha/styles';
 
 .custom-component {
-  @include styles.paletteVar('--my-color', ('theme-primary', 'sys-primary'), #0000ff);
+  @include styles.paletteVar('--d1-sys-palette-primary');
+
+  box-shadow: 0 0 4px var(--sys-palette-var);
 }
 ```

@@ -67,6 +67,18 @@ GeoIntl.setMaxItems(64)
 - `getLocation(): string` — Returns the normalized standard locale string (e.g., `'en-US'`).
 - `getFirstDay(): string` — Returns the first day of the week specification for the locale (e.g., `'Mo'`, `'Su'`, `'Sa'`).
 
+### Additional Methods
+
+- `numberToParts(value, options?): Intl.NumberFormatPart[]` — Localized number formatting parts.
+- `currencySymbol(currency: string, currencyDisplay = 'symbol'): string` — Currency symbol, or the currency code if there is none.
+- `currencyFractionDigits(currency: string): number` — Maximum number of fraction digits of the currency (ISO 4217).
+- `percent(value, options?): string` — Formats a number as a percentage.
+- `percentBy100(value, options?): string` — Formats a number as a percentage using the percent unit.
+- `dateToParts(value, type?, styleOptions?, hour24?): Intl.DateTimeFormatPart[]` — Localized date and time formatting parts.
+- `relativeByValue(value, unit, styleOptions?): string` — Relative time for an already calculated value and unit.
+- `weekday(value?, style?): string` — Localized name of a day of the week.
+- `static isItem(code?: string): boolean` — Checks whether an instance exists for the locale code.
+
 ## Names & Regions
 
 ### `display`

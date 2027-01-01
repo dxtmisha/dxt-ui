@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/scripts/Classes/LibraryAiPromptAgents - Đồng bộ ai-prompt vào AGENTS.md'/>
+
+# Lớp LibraryAiPromptAgents
+
+Lớp `LibraryAiPromptAgents` giữ cho **phần ai-prompt trong `AGENTS.md`** luôn cập nhật. Phần này được bọc bởi comment đánh dấu kèm mã băm MD5, nên phần còn lại của tệp được giữ nguyên và nội dung không đổi sẽ không bị ghi lại.
+
+## Khởi tạo
+
+`new LibraryAiPromptAgents(targetFile?)`
+
+**Tham số:**
+
+- `targetFile: string` — tệp cần cập nhật, mặc định `AGENTS.md`.
+
+## Phương thức
+
+- `make(): void` — tạo tệp, cập nhật phần được đánh dấu hoặc thêm vào cuối, chỉ khi nội dung thay đổi.
+
+## Ví dụ
+
+```typescript
+import { LibraryAiPromptAgents } from '@dxtmisha/scripts'
+
+new LibraryAiPromptAgents().make()
+```

@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/nitro-basic/Functions/getRequestHref - URL đầy đủ của request'/>
+
+# `getRequestHref`
+
+Trả về địa chỉ đầy đủ (`href`) của request đến, được chuẩn hóa qua hàm dựng `URL`.
+
+**Tham số:**
+
+- `request: Request` — request đến.
+
+**Trả về:**
+
+- `string` — URL đầy đủ.
+
+## Ví dụ
+
+```typescript
+import { getRequestHref } from '@dxtmisha/nitro-basic'
+
+const request = new Request('https://example.com/catalog?page=2')
+
+getRequestHref(request) // 'https://example.com/catalog?page=2'
+```

@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/ui-calendar-date-and-time.md",
+  "md5": "89a1aedbd6865787d432384d97cb7aba",
+  "name": "Calendar, Date and Time",
+  "description": "Dates and time (`Calendar*`, `CalendarBoard*`, `DatePicker`, `TimePicker`, `InputDate`, `InputTime`, `Clock*`). Use when picking dates or time, building date ranges, schedules or event calendars."
+}

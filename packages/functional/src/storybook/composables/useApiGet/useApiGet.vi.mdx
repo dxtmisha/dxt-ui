@@ -34,7 +34,7 @@ const { loading, send } = useApiGet({
   transformation: (raw) => ({ ...raw, processed: true }),
   validateResponseContract: (res) => ({ success: true, ...res }),
   toData: true,
-  options: { cache: false }
+  options: { cache: 60 } // seconds
 })
 
 const fetchData = async () => {

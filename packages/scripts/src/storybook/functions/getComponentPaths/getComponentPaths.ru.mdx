@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `getComponentPaths`
 
+> **Внутренний API.** `getComponentPaths` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Функция возвращает пути к компоненту, объединяя базовую директорию компонентов с указанным путем.
 
 **Параметры:**
@@ -19,7 +21,5 @@ import { Meta } from '@storybook/addon-docs/blocks'
 ## Пример
 
 ```typescript
-import { getComponentPaths } from '@dxtmisha/scripts'
-
 getComponentPaths('button') // ['src', 'components', 'button']
 ```

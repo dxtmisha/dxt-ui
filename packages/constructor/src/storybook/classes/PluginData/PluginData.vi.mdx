@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/PluginData - Dữ liệu hệ thống thiết kế của plugin'/>
+
+# Lớp PluginData
+
+Lớp `PluginData` lưu **siêu dữ liệu của hệ thống thiết kế** cho plugin Vite: tên, biểu thức tìm kiếm và danh sách component.
+
+## Khởi tạo
+
+`new PluginData(design, packageName, componentsReg, styleVarsReg, componentsList)`
+
+## Phương thức
+
+- `hasComponent(code) / hasVars(code): boolean` — mã có dùng component hoặc biến hay không.
+- `getComponents(code): PluginComponentImports` — component được dùng nhưng chưa import.
+- `getDesign() / getPackageName(): string` — tên.
+- `getStyleModification() / getStyleVarsReg()` — bảng thay thế style và biểu thức tìm biến.
+
+## Ví dụ
+
+```typescript
+import { PluginData } from '@dxtmisha/constructor'
+
+const data = new PluginData('d1', '@dxtmisha/d1', componentsReg, styleVarsReg, componentsList)
+
+data.getDesign() // 'd1'
+```

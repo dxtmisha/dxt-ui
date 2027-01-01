@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/PluginData - Design system data of the plugin'/>
+
+# PluginData Class
+
+The `PluginData` class stores the **metadata of a design system** used by the Vite plugin: names, search expressions and the component list.
+
+## Initialization
+
+`new PluginData(design, packageName, componentsReg, styleVarsReg, componentsList)`
+
+## Methods
+
+- `hasComponent(code) / hasVars(code): boolean` — whether the code uses components or variables.
+- `getComponents(code): PluginComponentImports` — used components that are not imported yet.
+- `getDesign() / getPackageName(): string` — names.
+- `getStyleModification() / getStyleVarsReg()` — style replacement map and variable expression.
+
+## Example
+
+```typescript
+import { PluginData } from '@dxtmisha/constructor'
+
+const data = new PluginData('d1', '@dxtmisha/d1', componentsReg, styleVarsReg, componentsList)
+
+data.getDesign() // 'd1'
+```

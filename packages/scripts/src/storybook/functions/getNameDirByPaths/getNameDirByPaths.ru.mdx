@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `getNameDirByPaths`
 
+> **Внутренний API.** `getNameDirByPaths` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Функция возвращает имя последней директории из переданного массива сегментов пути.
 
 **Параметры:**
@@ -19,7 +21,5 @@ import { Meta } from '@storybook/addon-docs/blocks'
 ## Пример
 
 ```typescript
-import { getNameDirByPaths } from '@dxtmisha/scripts'
-
 getNameDirByPaths(['src', 'components', 'button']) // 'button'
 ```

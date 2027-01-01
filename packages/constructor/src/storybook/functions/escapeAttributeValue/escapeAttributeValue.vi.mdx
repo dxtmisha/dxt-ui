@@ -1,0 +1,23 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Functions/escapeAttributeValue - Escape giá trị selector thuộc tính'/>
+
+# `escapeAttributeValue`
+
+Escape các ký tự có thể làm hỏng giá trị của **selector thuộc tính CSS đặt trong dấu nháy kép**.
+
+**Tham số:**
+
+- `value: unknown` — giá trị cần escape.
+
+**Trả về:**
+
+- `string` — chuỗi an toàn.
+
+## Ví dụ
+
+```typescript
+import { escapeAttributeValue } from '@dxtmisha/constructor'
+
+document.querySelector(`[data-value="${escapeAttributeValue(value)}"]`)
+```

@@ -1,0 +1,15 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/FormattedIntlAbstract - Базовая логика локального форматирования'/>
+
+# Класс FormattedIntlAbstract
+
+Класс `FormattedIntlAbstract` наследует `DesignLogicAbstract` и выбирает **общий форматтер локали** для компонентов с необязательным prop `language`. Это основа `FormattedGeo`, `FormattedPlural` и подобных классов.
+
+## Методы
+
+- `protected getIntl(): GeoIntl` — форматтер для `props.language` или для реактивной глобальной локали.
+
+## Пример
+
+Наследуйте класс и вызывайте `getIntl()` внутри `computed`, чтобы значение обновлялось при смене локали.

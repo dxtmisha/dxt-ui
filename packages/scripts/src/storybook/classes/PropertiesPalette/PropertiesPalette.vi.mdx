@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesPalette
 
+> **API nội bộ.** `PropertiesPalette` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesPalette` là một trình quản lý chuyên biệt để xử lý các token thiết kế liên quan đến màu sắc. Nó tập trung vào hai lĩnh vực chính: quản lý các bước độ bão hòa màu (sắc độ - shades) và theo dõi việc sử dụng thực tế của các màu trong bảng màu (palette) bên trong các biến chức năng. Bằng cách phân tích cách các màu sắc được tham chiếu trong toàn bộ hệ thống thiết kế, nó giúp đảm bảo rằng các định nghĩa chủ đề vẫn nhất quán và các biến CSS được tạo ra trỏ chính xác đến các mục bảng màu tương ứng của chúng.
 
 ## Các tính năng chính
@@ -21,8 +23,6 @@ Lớp `PropertiesPalette` là một trình quản lý chuyên biệt để xử 
 - `items: PropertiesItems` — một thực thể của lớp điều phối chịu trách nhiệm duyệt và tìm kiếm cây thuộc tính.
 
 ```typescript
-import { PropertiesPalette, PropertiesItems } from '@dxtmisha/scripts'
-
 // 1. Chuẩn bị bộ điều phối tiên quyết
 const manager = new PropertiesItems(allTokenData)
 
@@ -95,8 +95,6 @@ const source = palette.getFocusUsed(
 
 ### Trích xuất sắc độ và Cách sử dụng
 ```typescript
-import { PropertiesPalette, PropertiesItems } from '@dxtmisha/scripts'
-
 const manager = new PropertiesItems(allTokenData)
 const palette = new PropertiesPalette(manager)
 

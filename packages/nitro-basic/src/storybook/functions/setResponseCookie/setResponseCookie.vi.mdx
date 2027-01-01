@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/nitro-basic/Functions/setResponseCookie - Ghi cookie vào header phản hồi'/>
+
+# `setResponseCookie`
+
+Ghi cookie vào header `Set-Cookie` của phản hồi. Nếu đã có cookie cùng khóa thì cookie đó được thay thế thay vì bị trùng (khi môi trường hỗ trợ `Headers.getSetCookie`).
+
+**Tham số:**
+
+- `headers: Headers` — header của phản hồi.
+- `key: string` — tên cookie dùng để tìm giá trị sẵn có.
+- `cookie: string` — chuỗi `Set-Cookie` đầy đủ.
+
+## Ví dụ
+
+```typescript
+import { setResponseCookie } from '@dxtmisha/nitro-basic'
+
+const headers = new Headers()
+
+setResponseCookie(headers, 'theme', 'theme=dark; Path=/')
+setResponseCookie(headers, 'theme', 'theme=light; Path=/') // thay cookie đầu tiên
+```

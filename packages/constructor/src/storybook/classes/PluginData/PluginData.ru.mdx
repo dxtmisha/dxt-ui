@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/PluginData - Данные дизайн-системы для плагина'/>
+
+# Класс PluginData
+
+Класс `PluginData` хранит **метаданные дизайн-системы** для Vite-плагина: названия, регулярные выражения и список компонентов.
+
+## Инициализация
+
+`new PluginData(design, packageName, componentsReg, styleVarsReg, componentsList)`
+
+## Методы
+
+- `hasComponent(code) / hasVars(code): boolean` — используются ли в коде компоненты или переменные.
+- `getComponents(code): PluginComponentImports` — используемые, но ещё не импортированные компоненты.
+- `getDesign() / getPackageName(): string` — названия.
+- `getStyleModification() / getStyleVarsReg()` — карта замен стилей и выражение переменных.
+
+## Пример
+
+```typescript
+import { PluginData } from '@dxtmisha/constructor'
+
+const data = new PluginData('d1', '@dxtmisha/d1', componentsReg, styleVarsReg, componentsList)
+
+data.getDesign() // 'd1'
+```

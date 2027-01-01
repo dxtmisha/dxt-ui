@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional-basic/Functions/Mảng và Tập hợp/getSelectedByList - Giá trị thuộc danh sách cho phép'/>
+
+# `getSelectedByList`
+
+Lấy một giá trị ứng viên (phần tử đầu tiên nếu truyền vào mảng) và chỉ trả về khi nó có trong danh sách cho phép. Hữu ích để kiểm tra tham số query và dữ liệu bên ngoài.
+
+**Tham số:**
+
+- `value: unknown` — giá trị hoặc mảng giá trị.
+- `list: readonly T[]` — các giá trị cho phép.
+
+**Trả về:**
+
+- `T | undefined` — giá trị ứng viên nếu hợp lệ, ngược lại `undefined`.
+
+## Ví dụ
+
+```typescript
+import { getSelectedByList } from '@dxtmisha/functional-basic'
+
+const sortList = ['name', 'date'] as const
+
+getSelectedByList('date', sortList) // 'date'
+getSelectedByList(['name', 'date'], sortList) // 'name'
+getSelectedByList('size', sortList) // undefined
+```

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp AiGoogleLite
 
+> **API nội bộ.** `AiGoogleLite` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Một triển khai cụ thể của lớp `AiAbstract` cho Google Gemini AI (thông qua ứng dụng khách `GoogleGenAI`). Lớp này cung cấp một cách tinh gọn để tương tác với các mô hình Gemini, xử lý xác thực, tích lũy ngữ cảnh và tạo nội dung.
 
 ## Tính năng chính
@@ -22,8 +24,6 @@ Khởi tạo `AiGoogleLite` bằng cách cung cấp mã API của bạn và ID m
 - `model: string` — ID của mô hình Gemini sẽ sử dụng (ví dụ: `'gemini-1.5-flash'`).
 
 ```typescript
-import { AiGoogleLite } from '@dxtmisha/scripts'
-
 const ai = new AiGoogleLite('YOUR_API_KEY', 'gemini-1.5-flash')
 
 // Thiết lập tiền tố lời nhắc hệ thống tùy chọn

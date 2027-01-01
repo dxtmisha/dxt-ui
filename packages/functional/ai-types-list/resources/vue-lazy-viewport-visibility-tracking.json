@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/vue-lazy-viewport-visibility-tracking.md",
-  "md5": "7d5451a6137f42a457a58e134f975692",
+  "md5": "341723fd7404adf6caec4796a85fcfe4",
   "name": "Lazy Viewport Tracking (`useLazyItemByMarginRef`, `useLazyRef`)",
   "description": "Lazy viewport visibility tracking in Vue 3 with `useLazyItemByMarginRef` (pooled by rootMargin) and `useLazyRef` (custom IntersectionObserver controller). Use when implementing lazy rendering, infinite scroll triggers, or deferred image/content loading."
 }

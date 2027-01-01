@@ -11,7 +11,6 @@ import { Meta } from '@storybook/addon-docs/blocks'
   - `keepCurrent?: boolean` — оставить ли текущую сессию активной (по умолчанию `false`).
   - `token?: string | null` — необязательный явный токен сессии (имеет приоритет над `CookieStorage`).
   - `skipTouch?: boolean` — принудительно устанавливается в `true` перед отзывом.
-- `authConfig?: CmsAuthConfig` — необязательные переопределения конфигурации `CmsAuth`.
 - `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS.
 
 **Возвращает:** `Promise<CmsApiResponse<ApiCmsAuthLogoutAllData>>` — размеченное объединение:

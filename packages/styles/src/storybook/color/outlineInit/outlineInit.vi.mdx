@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/styles/color/outlineInit - Áp dụng màu đường viền ngoài'/>
+
+# `outlineInit`
+
+Mixin này áp dụng màu hệ thống đang được tính toán vào thuộc tính `outline-color`.
+
+**Tham số:**
+- `$important: Boolean` [false] — nếu là `true`, thêm `!important`.
+
+## Ví dụ
+
+```scss
+@use '@dxtmisha/styles';
+
+.outline-update {
+  @include styles.outlineInit;
+}
+
+.outline-force {
+  @include styles.outlineInit(true);
+}
+```

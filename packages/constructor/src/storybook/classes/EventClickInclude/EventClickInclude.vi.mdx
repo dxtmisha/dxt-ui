@@ -81,6 +81,13 @@ Xử lý kích hoạt bằng bàn phím trên các phần tử tương tác khô
 eventClick.onKeydown(keyboardEvent)
 ```
 
+### Chuyển tiếp sự kiện của thành phần con
+
+- `onClickTo(options: EventClickValue): void` — Phát lại điều hướng route của thành phần con dưới tên `clickTo`.
+- `static getForwardBinds(event): { onClick, onClickTo }` — Trả về các hàm xử lý gắn vào thành phần con để phát lại sự kiện click và điều hướng của nó.
+- `static forward(emits, name: string, event: MouseEvent, options: EventClickValue): void` — Phát lại sự kiện click của thành phần con dưới tên `<name>` và `<name>Lite`.
+- `static forwardTo(emits, name: string, options: EventClickValue): void` — Phát lại điều hướng route của thành phần con dưới tên `<name>To`.
+
 ## Kiểu dữ liệu
 
 ### EventClickProps

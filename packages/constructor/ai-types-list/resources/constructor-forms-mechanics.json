@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-forms-mechanics.md",
+  "md5": "9915ce370d193ef289bc2b1c2aadad63",
+  "name": "Forms and Fields Mechanics (`@dxtmisha/constructor`)",
+  "description": "Field mechanics — field parts, shared include classes, value and validation flow, form registration, select, search, files, sliders. Use when building or debugging input constructors. For usage and validation rules use `ui-forms-inputs-validation-and-masks.md`."
+}

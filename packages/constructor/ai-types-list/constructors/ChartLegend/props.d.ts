@@ -1,14 +1,12 @@
-// md5:1ba3c27e57d6bc3646bc6e4903b0b288 true
+// md5:a5cc14a5c4f3ea7f95aaac10be0b4b53 true
 type ChartLegendPropsToken = {};
-/** Basic properties of the ChartLegend component. @keywords chart legend props properties */
-export type ChartLegendPropsBasic = {
-    /** Explicit legend entries overriding injected chart series. @keywords chart legend items entries series */
+/** Basic properties for the ChartLegend component, including custom legend items and accessible labeling. @keywords ChartLegend props legend items aria label */
+export type ChartLegendPropsBasic = TextChartLegendPropsInclude & {
+    /** Explicit legend entries that override injected Chart series. */
     items?: readonly ChartLegendItem[];
-    /** Accessible label describing the legend list. @keywords chart legend aria label accessibility */
+    /** Accessible label describing the legend list. */
     ariaLabel?: string;
 };
-/** Incoming properties of the ChartLegend component. @keywords chart legend props properties */
 export type ChartLegendProps = ChartLegendPropsBasic & ChartLegendPropsToken;
-/** Default values for the ChartLegend component properties. @keywords chart legend defaults */
+/** Default values for ChartLegend properties. @keywords ChartLegend defaults */
 export declare const defaultsChartLegend: {};
-export {};

@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/error-centralized-handling-and-reporting.md",
-  "md5": "a13462f04fe38818354161b2a4fefac6",
+  "md5": "6e609f466d87085e8a40fef26be3d16a",
   "name": "Centralized Error Handling Guide (`ErrorCenter`)",
   "description": "Mandatory error handling and reporting via ErrorCenter, ErrorCenterThrow, and ErrorCenterError, with no direct console logging or raw throw. Use when writing try/catch blocks, reporting or throwing errors, or registering group toast handlers and Sentry/telemetry callbacks."
 }

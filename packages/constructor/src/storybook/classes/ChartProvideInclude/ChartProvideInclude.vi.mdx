@@ -1,0 +1,19 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/ChartProvideInclude - Cung cấp context biểu đồ'/>
+
+# Lớp ChartProvideInclude
+
+Lớp `ChartProvideInclude` **cung cấp `ChartContext`** cho các thành phần con của biểu đồ qua `provide` của Vue. Các callback trong context ủy quyền lười cho hệ thống con của biểu đồ chính.
+
+## Khởi tạo
+
+`new ChartProvideInclude(context)` — `provide` được gọi đồng bộ, nên hãy tạo đối tượng trong `setup` của component. Thành phần con đọc context bằng `ChartContextInclude`.
+
+## Ví dụ
+
+```typescript
+import { ChartProvideInclude, type ChartContext } from '@dxtmisha/constructor'
+
+const setupChart = (context: ChartContext) => new ChartProvideInclude(context)
+```

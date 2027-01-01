@@ -304,13 +304,13 @@ import { ApiCache, DataStorage } from '@dxtmisha/functional-basic';
 
 // Пример инициализации с использованием LocalStorage через обертку DataStorage
 ApiCache.init(
-  async (key) => DataStorage.get(key),
+  async (key) => new DataStorage(key).get(),
   async (key, value) => {
-    DataStorage.set(key, value);
+    new DataStorage(key).set(value);
     return true;
   },
   async (key) => {
-    DataStorage.remove(key);
+    new DataStorage(key).remove();
     return true;
   }
 );

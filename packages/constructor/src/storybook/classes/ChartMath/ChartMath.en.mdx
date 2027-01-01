@@ -1,0 +1,40 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/ChartMath - Chart math helpers'/>
+
+# ChartMath Class
+
+The `ChartMath` class holds **pure static helpers** for chart calculations: normalization, bounds, rounding and visibility rules.
+
+## Methods
+
+### Checks
+
+- `isDataPointNull(point) / isNullValue(value)` — whether a point or value is a gap.
+- `isSeriesList(data)` — whether the input is a list of series.
+- `isIndexVisible(index, length, visibilityMode) / isShowGridLine(item, forceShow?)` — visibility rules.
+
+### Bounds and normalization
+
+- `getMinValueByList / getMaxValueByList(axis, data)` — bounds of a point list.
+- `getMinValueBySeries / getMaxValueBySeries(axis, seriesList)` — bounds across series.
+- `getSumMaxValueBySeries(keyAxis, valueAxis, seriesList)` — maximum stacked sum.
+- `getMinMax(value) / normalizeSeriesList(data, fallbackType?)` — canonical forms of values and series.
+- `getGridLinesX / getGridLinesY(list, forceShow?)` — custom grid lines with a valid coordinate.
+
+### Rounding and geometry
+
+- `roundByStep(value, step?) / getRoundStep(value, roundDown?) / getRoundValue(range, segments)` — clean step rounding.
+- `getFractionDigits(step) / getPaddingFactor(padding) / sanitizeResolution(resolution?, fallback?)` — formatting and sizing values.
+- `getControlPoints(point, pointPrevious)` — cubic Bezier control points.
+- `getUniqueKey(baseKey, usedKeys)` — VNode key without collisions.
+
+## Example
+
+```typescript
+import { ChartMath } from '@dxtmisha/constructor'
+
+ChartMath.roundByStep(12.34) // 12.3
+ChartMath.getMinMax([4, 9])
+ChartMath.isNullValue(null) // true
+```

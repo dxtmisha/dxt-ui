@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Functions/setFormRecordValue - Lưu trường form an toàn'/>
+
+# `setFormRecordValue`
+
+Lưu trường form thành **thuộc tính riêng** của đối tượng mà không đổi prototype, nên các tên như `__proto__` vẫn là trường bình thường.
+
+**Tham số:**
+
+- `record: Record<string, T>` — đối tượng đích.
+- `name: string` — tên trường.
+- `value: T` — giá trị trường.
+
+## Ví dụ
+
+```typescript
+import { setFormRecordValue } from '@dxtmisha/constructor'
+
+const record: Record<string, string> = {}
+
+setFormRecordValue(record, '__proto__', 'text')
+Object.keys(record) // ['__proto__']
+```

@@ -4,20 +4,17 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `paletteGradient`
 
-The mixin sets the `background-image` (as a solid linear gradient) by generating a search chain across the specified palette variables.
+The mixin writes the palette color into `--sys-palette-gradient` and applies it to `background-image`.
 
 **Parameters:**
-- `$palette: List | String` — list of palette variable names to search.
-- `$color: Color | String` — fallback color if no palette variables are defined.
-- `$opacity: Number | null` [null] — optional opacity level [0..1].
-- `$important: Boolean` [false] — if `true`, adds `!important`.
+- `$color: Color | String` — a color value or the name of a palette CSS variable (for example `--d1-sys-palette-primary`).
 
 ## Example
 
 ```scss
 @use '@dxtmisha/styles';
 
-.bg-gradient-themed {
-  @include styles.paletteGradient(('theme-primary', 'sys-primary'), #0000ff);
+.themed {
+  @include styles.paletteGradient('--d1-sys-palette-primary');
 }
 ```

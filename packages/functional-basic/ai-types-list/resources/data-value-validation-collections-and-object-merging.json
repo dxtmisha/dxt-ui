@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/data-value-validation-collections-and-object-merging.md",
-  "md5": "75a9464a9be576be1e98857e667b77fe",
+  "md5": "77c55a8b54795965527436548e3241bf",
   "name": "Working with Validation, Collections & Merging (`isFilled`, `setValues`, `sortList`, `replaceRecursive`, `copyObject`)",
   "description": "Value and collection helpers isFilled, isFilledOrNumber, setValues, sortList, replaceRecursive, and copyObject. Use when checking emptiness, toggling single/multi-select values, sorting object lists, or deep-merging and cloning objects."
 }

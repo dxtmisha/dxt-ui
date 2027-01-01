@@ -1,0 +1,60 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional-basic/Classes/UrlInstanceAbstract - Lớp cơ sở cho trạng thái trong URL'/>
+
+# Lớp UrlInstanceAbstract
+
+Lớp `UrlInstanceAbstract` là **lớp cơ sở cho trạng thái lưu trong URL**, dùng chung cho phần hash và query. Lớp lưu dữ liệu đã phân tích, báo cho các watcher về khóa đã thay đổi và ghi cập nhật trở lại địa chỉ.
+
+## Phương thức
+
+### Dữ liệu
+
+- `get<T>(name: string, defaultValue?: T | (() => T)): T` — đọc một giá trị.
+- `set<T>(name: string, callback: T | (() => T)): this` — thay đổi giá trị.
+- `addWatch<T>(name: string, callback: (value: T) => void): this` — đăng ký theo dõi thay đổi của một khóa.
+- `removeWatch<T>(name: string, callback: (value: T) => void): this` — hủy đăng ký.
+
+### Vòng đời
+
+- `reload(): this` — lần gọi đầu thì khởi tạo, sau đó đọc lại dữ liệu từ URL.
+- `destroy(): this` — xóa timer và listener.
+
+### Điểm mở rộng
+
+- `protected abstract getLocation(): Record<string, unknown>` — phân tích dữ liệu từ URL.
+- `protected abstract update(): this` — ghi dữ liệu vào URL.
+- `protected abstract init(): this` — khởi tạo dữ liệu và listener.
+- `protected abstract removeListener(): void` — gỡ listener trên window.
+
+## Ví dụ
+
+Kế thừa lớp để lưu trạng thái ở phần khác của địa chỉ.
+
+```typescript
+import { UrlInstanceAbstract } from '@dxtmisha/functional-basic'
+
+class MemoryUrl extends UrlInstanceAbstract {
+  protected source: Record<string, unknown> = {}
+
+  protected getLocation(): Record<string, unknown> {
+    return { ...this.source }
+  }
+
+  protected removeListener(): void {}
+
+  protected update(): this {
+    this.source = { ...this.getData() }
+    return this
+  }
+
+  protected init(): this {
+    return this.initData()
+  }
+}
+
+const url = new MemoryUrl().reload()
+
+url.set('page', 2)
+url.get('page', 1) // 2
+```

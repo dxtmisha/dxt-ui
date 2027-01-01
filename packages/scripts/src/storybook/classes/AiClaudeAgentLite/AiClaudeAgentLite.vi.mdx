@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp AiClaudeAgentLite
 
+> **API nội bộ.** `AiClaudeAgentLite` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `AiClaudeAgentLite` là một triển khai gọn nhẹ của `AiAbstract` sử dụng `@anthropic-ai/claude-agent-sdk` để tương tác với Claude trong **Chế độ Tác nhân** (Agent Mode). Trong chế độ tác nhân, Claude có thể chạy các tác vụ bằng cách sử dụng vòng lặp gọi công cụ tương tác, quản lý môi trường cục bộ và thực hiện các chỉnh sửa tệp tin phức tạp.
 
 ## Tính năng chính
@@ -21,8 +23,6 @@ Lớp `AiClaudeAgentLite` là một triển khai gọn nhẹ của `AiAbstract` 
 - `model: string` — Định danh mô hình ban đầu.
 
 ```typescript
-import { AiClaudeAgentLite } from '@dxtmisha/scripts'
-
 const agent = new AiClaudeAgentLite(process.env.ANTHROPIC_API_KEY, 'claude-3-5-sonnet-20241022')
 ```
 

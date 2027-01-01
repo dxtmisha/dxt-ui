@@ -4,12 +4,13 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `colorSys`
 
-Миксин устанавливает системную переменную цвета (например, `--sys-color`, `--sys-background`), преобразуя значение с помощью `toCustomVarRgb`.
+Миксин задаёт системную цветовую переменную (например, `--sys-color`) в виде RGB-каналов и при необходимости переменные прозрачности.
 
 **Параметры:**
-- `$prop: String` — имя свойства (например, 'color', 'background').
-- `$color: Color | String` — значение цвета для установки.
-- `$important: Boolean` [false] — если `true`, добавляет `!important`.
+- `$name: String` — суффикс переменной (`'color'`, `'background'` и т. д.).
+- `$color: Color | String` — устанавливаемое значение цвета.
+- `$important: Boolean | Number` [false] — если `true`, добавляет `!important`; другое значение считается прозрачностью.
+- `$opacity: Number | null` [null] — уровень прозрачности.
 
 ## Пример
 

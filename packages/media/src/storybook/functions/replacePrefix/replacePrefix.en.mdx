@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `replacePrefix`
 
+> **Internal API.** `replacePrefix` is used inside `@dxtmisha/media` and is not exported by the package, so it cannot be imported from it.
+
 Replaces a recognized domain prefix pattern in a string with a canonical full URL prefix based on the social network configuration (`InputSocialItem`). It automatically strips redundant leading slashes (`/`) and handle symbols (`@`) from the remainder to form a standardized profile URL.
 
 ## Overview
@@ -29,7 +31,7 @@ When users input social network handles, they often enter varying formats: plain
 ## Usage Examples
 
 ```typescript
-import { replacePrefix, InputSocialType, type InputSocialItem } from '@dxtmisha/media'
+import { InputSocialType, type InputSocialItem } from '@dxtmisha/media'
 
 const githubItem: InputSocialItem = {
   code: InputSocialType.github,
@@ -55,4 +57,3 @@ replacePrefix('github.com/dxtmisha/dxt-ui?tab=stars#readme', githubItem)
 replacePrefix('gitlab.com/dxtmisha', githubItem) // 'gitlab.com/dxtmisha'
 replacePrefix('dxtmisha', githubItem) // 'dxtmisha'
 ```
-

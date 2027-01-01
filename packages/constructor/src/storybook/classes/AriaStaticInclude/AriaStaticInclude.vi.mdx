@@ -49,6 +49,7 @@ Lớp `AriaStaticInclude` là **lớp tiện ích tĩnh (Static Utility Class)**
 - `controls(controls?: string): AriaList` — Trả về `{ 'aria-controls': controls }` khi không rỗng, ngược lại trả về `{}`.
 - `current(value?: AriaList['aria-current']): AriaList` — Trả về `{ 'aria-current': value }` cho token chuỗi không rỗng (`'page'`, `'step'`, v.v.) hoặc `'true'`/`'false'` cho giá trị boolean và `undefined`.
 - `haspopup(haspopup?: AriaList['aria-haspopup']): AriaList` — Trả về `{ 'aria-haspopup': 'true' | popupType }` khi kích hoạt, hoặc `{}` khi `false`, `'false'` hay `undefined`.
+- `autocomplete(value?: AriaList['aria-autocomplete']): AriaList` — Trả về `{ 'aria-autocomplete': value }` — việc nhập liệu có hiển thị gợi ý hay không.
 - `live(live?: AriaList['aria-live']): AriaList` — Trả về `{ 'aria-live': live }` (`'off' | 'polite' | 'assertive'`) khi có giá trị, ngược lại trả về `{}`.
 - `orientation(orientation?: AriaList['aria-orientation']): AriaList` — Trả về `{ 'aria-orientation': orientation }` (`'horizontal' | 'vertical' | 'undefined'`) khi có giá trị, ngược lại trả về `{}`.
 - `sort(sortDir?: AriaList['aria-sort'] | (string & {})): AriaList` — Trả về `{ 'aria-sort': sortDir }` khi không rỗng, ngược lại trả về `{}`.

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс PropertiesToRoot
 
+> **Внутренний API.** `PropertiesToRoot` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PropertiesToRoot` преобразует токены дизайна, обозначающие поведение корневой области видимости CSS (с использованием идентификатора `PropertyType.root`), в селекторы с ссылкой на родителя. Он наследует класс `PropertiesToAbstract`.
 
 ## Ключевые особенности
@@ -15,8 +17,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ## Инициализация
 
 ```typescript
-import { PropertiesToRoot, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToRoot(items)
 transformer.to()
 ```

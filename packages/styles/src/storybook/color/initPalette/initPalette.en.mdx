@@ -4,11 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `initPalette`
 
-The mixin initializes the `--sys-palette-color` variable, which serves as the core reference for palette-based styles.
-
-**Parameters:**
-- `$color: Color | String` — the color value to initialize.
-- `$important: Boolean` [false] — if `true`, adds `!important`.
+The mixin resets `--sys-color-opacity`, `--sys-background-opacity` and `--sys-gradient-opacity` to `initial`. It takes no parameters.
 
 ## Example
 
@@ -16,6 +12,6 @@ The mixin initializes the `--sys-palette-color` variable, which serves as the co
 @use '@dxtmisha/styles';
 
 .local-theme {
-  @include styles.initPalette(#ff0000);
+  @include styles.initPalette;
 }
 ```

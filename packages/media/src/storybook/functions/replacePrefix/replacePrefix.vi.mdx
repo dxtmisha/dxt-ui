@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `replacePrefix`
 
+> **API nội bộ.** `replacePrefix` được dùng bên trong `@dxtmisha/media` và không được gói export, nên không thể import từ gói.
+
 Thay thế mẫu tiền tố tên miền đã được nhận diện trong một chuỗi bằng tiền tố URL đầy đủ chuẩn hóa dựa trên cấu hình mạng xã hội (`InputSocialItem`). Tự động loại bỏ các dấu gạch chéo dư thừa ở đầu (`/`) và ký hiệu tên người dùng (`@`) khỏi phần còn lại để tạo liên kết hồ sơ chuẩn hóa.
 
 ## Tổng quan
@@ -29,7 +31,7 @@ Khi người dùng nhập tên tài khoản mạng xã hội, dữ liệu thư�
 ## Ví dụ sử dụng
 
 ```typescript
-import { replacePrefix, InputSocialType, type InputSocialItem } from '@dxtmisha/media'
+import { InputSocialType, type InputSocialItem } from '@dxtmisha/media'
 
 const githubItem: InputSocialItem = {
   code: InputSocialType.github,
@@ -55,4 +57,3 @@ replacePrefix('github.com/dxtmisha/dxt-ui?tab=stars#readme', githubItem)
 replacePrefix('gitlab.com/dxtmisha', githubItem) // 'gitlab.com/dxtmisha'
 replacePrefix('dxtmisha', githubItem) // 'dxtmisha'
 ```
-

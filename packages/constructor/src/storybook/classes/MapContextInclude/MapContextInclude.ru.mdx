@@ -1,0 +1,43 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/MapContextInclude - Разрешение параметров карты'/>
+
+# Класс MapContextInclude
+
+Класс `MapContextInclude` читает параметры карты со строгим приоритетом: **явный prop** → **контекст родительской `Map`** → **значение по умолчанию**. Он также автоматически снимает маркеры и оверлеи, зарегистрированные из слотов.
+
+## Инициализация
+
+`new MapContextInclude(props, options?)` — `props` — функция, возвращающая свойства; родительский контекст берётся во время `setup`.
+
+## Методы
+
+### Состояние
+
+- `isDisabled / isFullscreen / isLocating / isReady / hasContext / hasMarkers(): boolean` — состояние родительской карты.
+- `getBounds / getCenter / getZoom / getMinZoom / getMaxZoom / getLatitude()` — значения вьюпорта.
+- `getMapType / getMapView / getProvider / getProviderCountryCode()` — слой и провайдер.
+
+### Управление камерой
+
+- `setCenter(center) / setZoom(zoom) / setMapType(mapType)` — изменяют родительскую карту.
+- `panTo(center) / flyTo(center, zoom?) / zoomIn(step?) / zoomOut(step?)` — движение камеры.
+- `fitBounds(target, padding?) / fitMarkers(padding?)` — подгоняют область просмотра.
+- `locateUser(options?, resolvePlace?, moveMap?, zoom?): Promise<MapGeolocationEvent | undefined>` — текущее положение пользователя.
+- `toggleFullscreen(): Promise<void>` — переключает полноэкранный режим.
+
+### Маркеры и оверлеи
+
+- `registerMarker(id, marker) / unregisterMarker()` — маркер в родительской карте.
+- `registerOverlay(overlay) / unregisterOverlay()` — оверлей в родительской карте.
+
+## Пример
+
+```typescript
+import { MapContextInclude } from '@dxtmisha/constructor'
+
+const context = new MapContextInclude(() => props)
+
+context.zoomIn()
+context.fitMarkers()
+```

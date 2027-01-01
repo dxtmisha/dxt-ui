@@ -162,6 +162,10 @@ Kiểm tra mật khẩu ứng viên với `passwordHash` đã lưu trong bản c
 const isValid = await user.verifyPassword('SecretPass123!')
 ```
 
+### Tra cứu theo số điện thoại
+
+- `loadByPhone(phone: string): Promise<this>` — Tải người dùng theo số điện thoại quốc tế đã chuẩn hóa (chữ số E.164 không có `+`) vào bản chụp cục bộ.
+
 ## API kế thừa
 
 - **Định danh và trạng thái**: `hasId()`, `getId()`, `getCreatedOrigin()`, `getCreatedOriginItem()`, `getCreatedOriginData()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `activate()`, `block()`, `softDelete()`, `reset()`.

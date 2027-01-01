@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Абстрактный класс PropertiesToAbstract
 
+> **Внутренний API.** `PropertiesToAbstract` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PropertiesToAbstract` служит фундаментом для всех процессов преобразования свойств (токенов) в системе. Он определяет общий жизненный цикл трансформации: от инициализации данных до их сохранения в кэш.
 
 ## Ключевые особенности
@@ -19,8 +21,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 **Пример реализации наследника:**
 
 ```typescript
-import { PropertiesToAbstract, PropertiesItems } from '@dxtmisha/scripts'
-
 class MyPropertiesTransformer extends PropertiesToAbstract {
   protected readonly FILE_CACHE = 'my-cache-file.json'
 
@@ -58,8 +58,6 @@ transformer.to(); // Запуск процесса
 
 ### Создание кастомного трансформера
 ```typescript
-import { PropertiesToAbstract, PropertiesItems } from '@dxtmisha/scripts'
-
 export class PropertiesToCustom extends PropertiesToAbstract {
   protected readonly FILE_CACHE = 'custom-tokens.json'
 

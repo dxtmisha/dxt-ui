@@ -227,8 +227,15 @@ import { ApiCache, DataStorage } from '@dxtmisha/functional-basic';
 
 // Подключение внешнего хранилища (необязательно)
 ApiCache.init(
-  async (key) => DataStorage.get(key),
-  async (key, value) => DataStorage.set(key, value)
+  async (key) => new DataStorage(key).get(),
+  async (key, value) => {
+    new DataStorage(key).set(value);
+    return true;
+  },
+  async (key) => {
+    new DataStorage(key).remove();
+    return true;
+  }
 );
 
 // Использование в запросе

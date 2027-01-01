@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # DesignStructure Class
 
+> **Internal API.** `DesignStructure` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `DesignStructure` class is the foundational data resolver for design system components. It orchestrates the reading, caching, and processing of structured component data, including properties, CSS class hierarchies, and style tokens. It acts as an abstraction layer between raw configuration files and the template transformation engines.
 
 ## Key Features
@@ -22,8 +24,6 @@ To initialize a structure resolver, provide the component's identifier. The clas
 - `component?: string` — The identifier for the component (e.g., `'button'`, `'list'`). Defaults to `'component'`.
 
 ```typescript
-import { DesignStructure } from '@dxtmisha/scripts'
-
 const structure = new DesignStructure('button')
 const properties = structure.get()
 ```

@@ -1,0 +1,36 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/CaptionInclude - Помощник рендеринга подписи'/>
+
+# Класс CaptionInclude
+
+Класс `CaptionInclude` управляет **элементом подписи компонента**: проверяет наличие содержимого в props или слотах, формирует ARIA-привязки и рендерит элемент.
+
+## Инициализация
+
+`new CaptionInclude(props, naming, slots?, skeleton?, tag?)`
+
+**Параметры:**
+
+- `props: RefOrNormalOrFunction<CaptionProps & SkeletonPropsInclude>` — свойства компонента.
+- `naming: DesignName` — формирует BEM-классы.
+- `slots?: CaptionSlots` — слоты компонента.
+- `skeleton?: () => SkeletonInclude | undefined` — доступ к skeleton.
+- `tag?: RefOrNormal<string | undefined>` — тег элемента.
+
+## Методы
+
+- `static is(props?, slots?): boolean` — есть ли содержимое подписи.
+- `get is(): boolean` — заполнена ли подпись.
+- `get binds(): ConstrBind` — привязки элемента подписи.
+- `render(slotsChildren?: VNodeArrayChildren, props?: ConstrBind): VNode[]` — рендерит содержимое из props, слотов и дополнительных элементов.
+
+## Пример
+
+```typescript
+import { CaptionInclude } from '@dxtmisha/constructor'
+
+const caption = new CaptionInclude(props, naming, slots)
+
+const nodes = caption.render()
+```

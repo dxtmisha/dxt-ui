@@ -10,7 +10,6 @@ Revokes the caller's current server-side session resolved from `CookieStorage` (
 - `options: CmsAuthResolveOptions = {}` — Optional session resolution settings:
   - `token?: string | null` — Optional explicit opaque session token overriding `CookieStorage`.
   - `skipTouch?: boolean` — Optional flag (unused during logout).
-- `authConfig?: CmsAuthConfig` — Optional `CmsAuth` configuration overrides.
 - `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager.
 
 **Returns:** `Promise<CmsApiResponse<ApiCmsAuthLogoutData>>` — Discriminated union resolving to:

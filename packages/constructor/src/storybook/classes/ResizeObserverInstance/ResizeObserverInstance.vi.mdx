@@ -1,0 +1,41 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/ResizeObserverInstance - Bộ theo dõi kích thước dùng chung'/>
+
+# Lớp ResizeObserverInstance
+
+Lớp `ResizeObserverInstance` là **trình quản lý an toàn với SSR, dùng chung một `ResizeObserver`** cho nhiều subscriber. Cập nhật được xử lý một lần mỗi khung hình, tách riêng pha đọc và pha ghi để tránh layout thrashing.
+
+## Phương thức
+
+- `static getInstance(): ResizeObserverInstance` — instance dùng chung.
+- `observe(target, subscriber) / unobserve(target, subscriber)` — đăng ký và hủy đăng ký với phần tử.
+- `sync(currentTargets, nextTargets, subscriber)` — đồng bộ tập phần tử đang theo dõi với tập mới.
+- `unobserveAll(currentTargets, subscriber)` — gỡ subscriber khỏi mọi phần tử.
+- `cancel(subscriber)` — bỏ subscriber khỏi hàng đợi.
+- `disconnect()` — ngắt observer và xóa hàng đợi.
+
+### Subscriber
+
+`ResizeObserverBatchItem` gồm `measure(): boolean` để đọc DOM và `apply(): void` để ghi kết quả.
+
+## Ví dụ
+
+```typescript
+import { ResizeObserverInstance } from '@dxtmisha/constructor'
+
+let width = 0
+
+const subscriber = {
+  measure: () => {
+    width = element.clientWidth
+    return true
+  },
+  apply: () => element.style.setProperty('--width', `${width}px`)
+}
+
+const observer = ResizeObserverInstance.getInstance()
+
+observer.observe(element, subscriber)
+observer.unobserve(element, subscriber)
+```

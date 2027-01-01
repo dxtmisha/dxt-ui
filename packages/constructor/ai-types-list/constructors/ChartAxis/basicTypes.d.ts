@@ -1,29 +1,23 @@
-// md5:acf2bbefc675866e789d140e4251204c true
+// md5:45147d9c65a4e8707d9f94f24d2262be true
 import type { ConstrBind } from '@dxtmisha/functional';
-/** Formatted axis tick/label item ready for rendering. @keywords chart axis display item tick label */
-export type ChartAxisDisplayItem = {
+/** Single formatted axis tick/label item ready for rendering @keywords chartAxis axis tick label */
+export type ChartAxisItem = {
     key: string;
     label: string;
     labelShort: string;
     labelSecondary?: string;
+    /** CSS percentage position along the axis @keywords position percent axis */
     position: `${number}%`;
+    /** High-priority label preserved during overlap collision detection @keywords priority collision label */
     priority: boolean;
 };
-/** Explicit axis item override supplied via props. @keywords chart axis input item props */
-export type ChartAxisInputItem = {
-    key?: string;
-    label?: string | number | null;
-    labelShort?: string;
-    labelSecondary?: string;
-    position: `${number}%`;
-    priority?: boolean;
-};
-/** Component registry inclusion contract for ChartAxis. @keywords chart axis component include registry */
+/** Component registry inclusion contract for ChartAxis @keywords chartAxis registry include */
 export type ChartAxisComponentInclude = {
+    /** ChartAxis component instance @keywords chartAxis component */
     chartAxis?: object;
 };
-/** Properties inclusion contract for ChartAxis. @keywords chart axis props include contract */
+/** Properties inclusion contract for ChartAxis @keywords chartAxis props include */
 export type ChartAxisPropsInclude<ChartAxis extends ChartAxisPropsBasic = ChartAxisPropsBasic> = {
+    /** Additional attributes passed to ChartAxis @keywords chartAxis attrs */
     chartAxisAttrs?: ConstrBind<ChartAxis>;
-    axis?: ChartAxisDirection;
 };

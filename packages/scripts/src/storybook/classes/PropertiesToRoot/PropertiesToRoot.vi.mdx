@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesToRoot
 
+> **API nội bộ.** `PropertiesToRoot` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesToRoot` chuyển đổi các token thiết kế biểu thị hành vi phạm vi gốc CSS (sử dụng định danh `PropertyType.root`) thành bộ chọn tham chiếu cha. Lớp này kế thừa từ `PropertiesToAbstract`.
 
 ## Các tính năng chính
@@ -15,8 +17,6 @@ Lớp `PropertiesToRoot` chuyển đổi các token thiết kế biểu thị h�
 ## Khởi tạo
 
 ```typescript
-import { PropertiesToRoot, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToRoot(items)
 transformer.to()
 ```

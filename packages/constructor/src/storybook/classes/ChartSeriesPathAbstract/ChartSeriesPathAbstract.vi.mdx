@@ -1,0 +1,21 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/ChartSeriesPathAbstract - Lớp cơ sở cho đường và dải'/>
+
+# Lớp ChartSeriesPathAbstract
+
+Lớp `ChartSeriesPathAbstract` kế thừa `ChartSeriesGeometryAbstract`. Lớp **nhóm các điểm của đường và dải** thành đoạn liên tục một lần mỗi khi dữ liệu đổi rồi dựng đường cong SVG.
+
+## Phương thức
+
+- `abstract readonly points: ComputedRef<ChartCoordinateList>` — các điểm của chuỗi.
+- `hasPoints(): boolean` — có ít nhất một điểm khác null hay không.
+- `protected abstract getContiguousRuns(): Entry[][]` — các phần tử của chuỗi, gồm cả đường nền cộng dồn.
+- `protected abstract getUpperPoint(entry, isDirectionX): ChartPoint2D` — tọa độ của đường hoặc mép trên của dải.
+- `protected splitRuns(entries, isGap): Entry[][]` — tách tại khoảng trống, hoặc bỏ qua khi có `connectNulls`.
+- `protected buildPathFromPoints(coordinates, isDirectionX, includeMoveTo): string` — đường path theo `curve`.
+- `protected buildAreaPath(upperPath, lowerPoints, isDirectionX): string` — đóng vùng theo mép dưới.
+
+## Ví dụ
+
+Xem `ChartSeriesLine` và `ChartSeriesRange`: lớp hình học của chúng được xây trên lớp cơ sở này.

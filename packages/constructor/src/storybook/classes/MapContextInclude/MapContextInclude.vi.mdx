@@ -1,0 +1,43 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/MapContextInclude - Bộ phân giải tham số bản đồ'/>
+
+# Lớp MapContextInclude
+
+Lớp `MapContextInclude` đọc tham số bản đồ theo thứ tự: **prop khai báo rõ** → **context của `Map` cha** → **giá trị mặc định**. Lớp cũng tự động gỡ marker và overlay đăng ký qua slot.
+
+## Khởi tạo
+
+`new MapContextInclude(props, options?)` — `props` là hàm trả về thuộc tính; context cha được lấy trong `setup`.
+
+## Phương thức
+
+### Trạng thái
+
+- `isDisabled / isFullscreen / isLocating / isReady / hasContext / hasMarkers(): boolean` — trạng thái của bản đồ cha.
+- `getBounds / getCenter / getZoom / getMinZoom / getMaxZoom / getLatitude()` — giá trị vùng nhìn.
+- `getMapType / getMapView / getProvider / getProviderCountryCode()` — lớp bản đồ và nhà cung cấp.
+
+### Điều khiển camera
+
+- `setCenter(center) / setZoom(zoom) / setMapType(mapType)` — thay đổi bản đồ cha.
+- `panTo(center) / flyTo(center, zoom?) / zoomIn(step?) / zoomOut(step?)` — di chuyển camera.
+- `fitBounds(target, padding?) / fitMarkers(padding?)` — căn vùng nhìn.
+- `locateUser(options?, resolvePlace?, moveMap?, zoom?): Promise<MapGeolocationEvent | undefined>` — vị trí hiện tại của người dùng.
+- `toggleFullscreen(): Promise<void>` — bật tắt toàn màn hình.
+
+### Marker và overlay
+
+- `registerMarker(id, marker) / unregisterMarker()` — marker trên bản đồ cha.
+- `registerOverlay(overlay) / unregisterOverlay()` — overlay trên bản đồ cha.
+
+## Ví dụ
+
+```typescript
+import { MapContextInclude } from '@dxtmisha/constructor'
+
+const context = new MapContextInclude(() => props)
+
+context.zoomIn()
+context.fitMarkers()
+```

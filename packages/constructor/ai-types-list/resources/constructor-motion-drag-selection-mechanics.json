@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-motion-drag-selection-mechanics.md",
+  "md5": "7c75c095054a627a075a00162e891c8f",
+  "name": "Motion, Drag and Selection Mechanics (`@dxtmisha/constructor`)",
+  "description": "Motion, drag and selection mechanics — slide slots, FLIP, infinite scroll, data-value items, control classes, SSR wrappers. Use when building on these constructors or debugging them. For usage use `ui-motion-drag-selection-and-environment-wrappers.md`."
+}

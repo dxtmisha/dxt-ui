@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/PluginStyle - Chuyển thuộc tính style thành mixin thiết kế'/>
+
+# Lớp PluginStyle
+
+Lớp `PluginStyle` **chuyển thuộc tính và biến CSS chuẩn** thành mixin SCSS và token của hệ thống thiết kế.
+
+## Khởi tạo
+
+`new PluginStyle(code, data, namespace?)` — `namespace` mặc định là `'ui'`.
+
+## Phương thức
+
+- `make(): this` — áp dụng toàn bộ biến đổi lên mã.
+
+## Ví dụ
+
+```typescript
+import { PluginCode, PluginStyle } from '@dxtmisha/constructor'
+
+const code = new PluginCode(id, source)
+
+new PluginStyle(code, data).make()
+```

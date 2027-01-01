@@ -43,6 +43,7 @@ const fromTs = new Datetime(1710460800000)
 - `getIntl(): GeoIntl` — Возвращает объект `GeoIntl` для работы с форматированием.
 - `getDate(): Date` — Возвращает оригинальный нативный объект `Date`.
 - `getType(): GeoDate` — Возвращает установленный тип вывода (`date`, `datetime` и т.д.).
+- `getCode(): string` — Возвращает код страны и языка.
 - `getHoursType(): GeoHours` — Определяет формат часов (12 или 24) для текущей локали.
 - `getHour24(): boolean` — Возвращает текущую настройку отображения 24-часового формата.
 - `getTimeZoneOffset(): number` — Возвращает смещение часового пояса в минутах.
@@ -121,6 +122,10 @@ const fromTs = new Datetime(1710460800000)
 - `cloneDayLast(): Datetime` — Копия на последнее число текущего месяца.
 - `cloneDayNext(): Datetime` — Копия со сдвигом на один день вперед.
 - `cloneDayPrevious(): Datetime` — Копия со сдвигом на один день назад.
+
+### Части форматирования
+
+- `localeToParts(type?: GeoDate, styleOptions?: Intl.DateTimeFormatOptions['month'] | Intl.DateTimeFormatOptions): Intl.DateTimeFormatPart[]` — Возвращает части локализованного форматирования даты и времени.
 
 ## Форматирование и вывод
 

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesWrap Class
 
+> **Internal API.** `PropertiesWrap` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesWrap` class is designed for the automated optimization of token structures within the design system. Its primary role is to identify duplicate property values occurring at the same nesting level and move them to the parent level. This significantly reduces the size of JSON/JS configuration files and simplifies their maintenance.
 
 ## Key Features
@@ -18,8 +20,6 @@ The `PropertiesWrap` class is designed for the automated optimization of token s
 The class provides static methods and does not require instantiation via `new`.
 
 ```typescript
-import { PropertiesWrap } from '@dxtmisha/scripts'
-
 // Optimizing property structure (mutates the original object)
 PropertiesWrap.to(myProperties)
 ```
@@ -74,8 +74,6 @@ The structural compression process occurs in several stages:
 
 ### Compressing Theme Configuration
 ```typescript
-import { PropertiesWrap } from '@dxtmisha/scripts'
-
 const designData = {
   typography: {
     _wrap: true,

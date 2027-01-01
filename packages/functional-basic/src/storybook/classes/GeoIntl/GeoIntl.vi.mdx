@@ -67,6 +67,18 @@ GeoIntl.setMaxItems(64)
 - `getLocation(): string` — Trả về chuỗi locale chuẩn đã chuẩn hóa (ví dụ: `'vi-VN'`).
 - `getFirstDay(): string` — Trả về chỉ định ngày đầu tiên trong tuần của vùng locale (ví dụ: `'Mo'`, `'Su'`, `'Sa'`).
 
+### Phương thức bổ sung
+
+- `numberToParts(value, options?): Intl.NumberFormatPart[]` — Các phần định dạng số đã bản địa hóa.
+- `currencySymbol(currency: string, currencyDisplay = 'symbol'): string` — Ký hiệu tiền tệ, hoặc mã tiền tệ nếu không có.
+- `currencyFractionDigits(currency: string): number` — Số chữ số thập phân tối đa của tiền tệ (ISO 4217).
+- `percent(value, options?): string` — Định dạng số thành phần trăm.
+- `percentBy100(value, options?): string` — Định dạng phần trăm theo đơn vị percent.
+- `dateToParts(value, type?, styleOptions?, hour24?): Intl.DateTimeFormatPart[]` — Các phần định dạng ngày giờ đã bản địa hóa.
+- `relativeByValue(value, unit, styleOptions?): string` — Thời gian tương đối theo giá trị và đơn vị cho sẵn.
+- `weekday(value?, style?): string` — Tên thứ trong tuần đã bản địa hóa.
+- `static isItem(code?: string): boolean` — Kiểm tra đã có thể hiện cho mã locale hay chưa.
+
 ## Tên & Vùng
 
 ### `display`

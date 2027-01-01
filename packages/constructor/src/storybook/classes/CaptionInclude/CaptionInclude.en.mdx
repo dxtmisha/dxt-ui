@@ -1,0 +1,36 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/CaptionInclude - Caption rendering helper'/>
+
+# CaptionInclude Class
+
+The `CaptionInclude` class manages the **caption element of a component**: it checks whether there is content in props or slots, builds ARIA bindings and renders the element.
+
+## Initialization
+
+`new CaptionInclude(props, naming, slots?, skeleton?, tag?)`
+
+**Parameters:**
+
+- `props: RefOrNormalOrFunction<CaptionProps & SkeletonPropsInclude>` — component properties.
+- `naming: DesignName` — builds the BEM class names.
+- `slots?: CaptionSlots` — component slots.
+- `skeleton?: () => SkeletonInclude | undefined` — skeleton accessor.
+- `tag?: RefOrNormal<string | undefined>` — tag of the element.
+
+## Methods
+
+- `static is(props?, slots?): boolean` — whether there is caption content.
+- `get is(): boolean` — whether the caption is filled.
+- `get binds(): ConstrBind` — bindings of the caption element.
+- `render(slotsChildren?: VNodeArrayChildren, props?: ConstrBind): VNode[]` — renders content from props, slots and extra children.
+
+## Example
+
+```typescript
+import { CaptionInclude } from '@dxtmisha/constructor'
+
+const caption = new CaptionInclude(props, naming, slots)
+
+const nodes = caption.render()
+```

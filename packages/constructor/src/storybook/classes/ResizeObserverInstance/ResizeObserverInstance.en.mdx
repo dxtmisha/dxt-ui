@@ -1,0 +1,41 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/ResizeObserverInstance - Shared size observer'/>
+
+# ResizeObserverInstance Class
+
+The `ResizeObserverInstance` class is an **SSR-safe manager that shares one `ResizeObserver`** between subscribers. Updates are flushed once per animation frame in separate read and write phases to avoid layout thrashing.
+
+## Methods
+
+- `static getInstance(): ResizeObserverInstance` — shared instance.
+- `observe(target, subscriber) / unobserve(target, subscriber)` — subscribe to and unsubscribe from an element.
+- `sync(currentTargets, nextTargets, subscriber)` — brings the tracked elements to the new set.
+- `unobserveAll(currentTargets, subscriber)` — removes the subscriber from all elements.
+- `cancel(subscriber)` — removes the subscriber from the pending queue.
+- `disconnect()` — disconnects the observer and clears the queue.
+
+### Subscriber
+
+A `ResizeObserverBatchItem` has `measure(): boolean` for reading the DOM and `apply(): void` for writing the result.
+
+## Example
+
+```typescript
+import { ResizeObserverInstance } from '@dxtmisha/constructor'
+
+let width = 0
+
+const subscriber = {
+  measure: () => {
+    width = element.clientWidth
+    return true
+  },
+  apply: () => element.style.setProperty('--width', `${width}px`)
+}
+
+const observer = ResizeObserverInstance.getInstance()
+
+observer.observe(element, subscriber)
+observer.unobserve(element, subscriber)
+```

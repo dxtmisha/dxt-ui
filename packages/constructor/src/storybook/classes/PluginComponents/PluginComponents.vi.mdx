@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/PluginComponents - Tự động import component'/>
+
+# Lớp PluginComponents
+
+Lớp `PluginComponents` **chèn câu lệnh import component** vào tệp Vue SFC dựa trên component được dùng.
+
+## Khởi tạo
+
+`new PluginComponents(code, pluginData)`
+
+## Phương thức
+
+- `make(): void` — quét tệp và thêm import còn thiếu.
+
+## Ví dụ
+
+```typescript
+import { PluginCode, PluginComponents } from '@dxtmisha/constructor'
+
+const code = new PluginCode(id, source)
+
+new PluginComponents(code, data).make()
+```

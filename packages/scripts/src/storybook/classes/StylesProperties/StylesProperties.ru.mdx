@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс StylesProperties
 
+> **Внутренний API.** `StylesProperties` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `StylesProperties` выступает в роли центрального диспетчера для преобразования свойств дизайна в SCSS. Он обходит ветви свойств и делегирует фактическое преобразование специализированным классам `StylesTo*` в зависимости от типа переменной свойства.
 
 ## Ключевые возможности
@@ -24,8 +26,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `parent?: PropertyItem` — родительский элемент свойства (необязательно).
 
 ```typescript
-import { StylesProperties } from '@dxtmisha/scripts'
-
 // 1. Инициализация StylesProperties
 const dispatcher = new StylesProperties(indentation, propertyBranch, parentItem)
 ```

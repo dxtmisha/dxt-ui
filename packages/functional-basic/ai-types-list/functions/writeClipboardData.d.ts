@@ -1,3 +1,3 @@
-// md5:70cdfad57c61616f178ec9f81ba7e472 true
-/** Writes text to the system clipboard with an execCommand fallback. @keywords clipboard, copy text, write clipboard, execCommand */
-export declare function writeClipboardData(text: string): Promise<void>;
+// md5:e599693ce32ece68d51e7144894c5ea2 true
+/** Writes text to the system clipboard via Clipboard API, with execCommand fallback. @keywords clipboard copy write text browser */
+export declare function writeClipboardData(text: string): Promise<boolean>;

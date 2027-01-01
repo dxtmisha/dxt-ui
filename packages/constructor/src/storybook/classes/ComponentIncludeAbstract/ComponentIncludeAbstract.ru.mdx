@@ -1,0 +1,50 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/ComponentIncludeAbstract - Базовый класс вложенных компонентов'/>
+
+# Класс ComponentIncludeAbstract
+
+Класс `ComponentIncludeAbstract` — основа для **встраивания дочернего компонента**: формирует его привязки, проксирует публичный API и рендерит.
+
+## Инициализация
+
+`constructor(props, naming, components?, extra?, index?)`
+
+**Параметры:**
+
+- `props` — свойства компонента.
+- `naming: DesignName` — формирует имена классов.
+- `components?: DesignComponents` — реестр для рендера дочернего компонента.
+- `extra?` — дополнительные атрибуты.
+- `index?: string` — индекс компонента.
+
+## Методы
+
+### Публичные
+
+- `binds: ComputedRef` — итоговые атрибуты и классы.
+- `get expose` — прокси API дочернего компонента; при каждом обращении создаёт новый объект, используйте один раз в `setup`.
+- `get is(): boolean` — нужно ли показывать компонент.
+- `getElement()` — ссылка на элемент или экземпляр.
+- `render(slotsChildren?, attrs?, isShow?, index?): VNode[]` — рендерит дочерний компонент.
+
+### Точки расширения
+
+- `protected abstract readonly name: string` — имя дочернего компонента.
+- `protected abstract readonly propsAttrsName?: string` — prop с пользовательскими атрибутами.
+- `protected readonly exposeItems?` — методы, проксируемые через `expose`.
+- `protected toBinds()` — формирует привязки.
+
+## Пример
+
+```typescript
+import { ComponentIncludeAbstract } from '@dxtmisha/constructor'
+
+class BadgeInclude extends ComponentIncludeAbstract<
+  { badgeAttrs?: Record<string, unknown> },
+  Record<string, unknown>
+> {
+  protected readonly name = 'badge'
+  protected readonly propsAttrsName = 'badgeAttrs'
+}
+```

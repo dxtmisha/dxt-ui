@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-scroll-and-sticky-mechanics.md",
+  "md5": "3b5a90981b862d4498c724adbe73e0ce",
+  "name": "Scroll, Sticky and Headroom Mechanics (`@dxtmisha/constructor`)",
+  "description": "Scroll mechanics — edge events and dividers, horizontal scroll, sticky scrollbar, headroom data attributes and CSS variables. Use when building on scroll constructors or debugging sticky behaviour. For usage use `ui-scrollbar-sticky-and-headroom-controllers.md`."
+}

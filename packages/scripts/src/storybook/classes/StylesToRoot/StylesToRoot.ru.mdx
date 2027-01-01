@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс StylesToRoot
 
+> **Внутренний API.** `StylesToRoot` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `StylesToRoot` используется для обертывания блока вложенных правил в директиву CSS `@at-root`. Это полезно для выноса правил из их текущей области видимости в корень таблицы стилей.
 
 ## Ключевые возможности
@@ -23,8 +25,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `first?: boolean` — указывает, является ли элемент первым (необязательно).
 
 ```typescript
-import { StylesToRoot } from '@dxtmisha/scripts'
-
 const converter = new StylesToRoot(property, '  ', contentCallable)
 const result = converter.make()
 ```

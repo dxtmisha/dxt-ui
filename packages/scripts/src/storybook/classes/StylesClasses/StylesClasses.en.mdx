@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # StylesClasses Class
 
+> **Internal API.** `StylesClasses` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `StylesClasses` class is responsible for generating base CSS classes from design properties. It filters the property list for categories like `class` and `theme` and creates individual class structures.
 
 ## Key Features
@@ -21,8 +23,6 @@ To initialize the object, call the `StylesClasses(items)` constructor.
 - `items: PropertiesItems` — an object for working with the list of design properties.
 
 ```typescript
-import { StylesClasses, PropertiesItems } from '@dxtmisha/scripts'
-
 // 1. Initialize PropertiesItems
 const items = new PropertiesItems(designData)
 

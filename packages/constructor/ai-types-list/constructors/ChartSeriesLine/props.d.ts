@@ -1,46 +1,49 @@
-// md5:f001f20ab496e11da46654587ed68aa4 true
-/** Design token properties for ChartSeriesLine component @keywords chart series line token variant lineSize dasharray lineGhost direct */
+// md5:53b31a11a83d662dbe96e7e5fca9b0e0 true
+/** Design token properties for chart series line. @keywords chart series line design token */
 type ChartSeriesLinePropsToken = {
-    variant?: 'explicit' | 'mute' | 'ghost' | 'onsubtle' | 'solid';
+    areaStyle?: 'none' | 'gradient' | 'soft' | 'tinted' | 'filled';
     lineSize?: 'sm' | 'md' | 'lg' | 'xl';
-    dasharray?: boolean;
-    lineGhost?: boolean;
-    direct?: boolean;
+    lineStyle?: 'solid' | 'dashed' | 'dotted';
+    mutedStroke?: boolean;
+    curve?: 'smooth' | 'linear' | 'step' | 'stepBefore' | 'stepAfter';
 };
-/** Basic properties of ChartSeriesLine component @keywords chart series line basic props name label data palette gradient showBackground showPoint showLabel focusIndex noneHeight noneShift */
+/** Basic properties for the ChartSeriesLine component. @keywords chart series line props */
 export type ChartSeriesLinePropsBasic = ChartScalePropsInclude & {
-    /** Unique series identifier @keywords series name identifier */
+    /** Unique series identifier. @keywords series name id */
     name?: string;
-    /** Human-readable series label for legend and tooltip @keywords series label legend tooltip */
+    /** Human-readable series label for legend and tooltip. @keywords series label legend tooltip */
     label?: string;
-    /** Series data points (falls back to injected Chart series when omitted) @keywords series data points chart context */
+    /** Series data points; falls back to injected Chart series when omitted. @keywords data points series */
     data?: ChartDataList;
-    /** Design-system palette name @keywords palette color theme name */
+    /** Design-system palette name. @keywords palette color */
     palette?: string;
-    /** Start and end palette names for gradient stroke @keywords gradient palette stroke line names */
+    /** Start and end palette names for gradient stroke. @keywords palette gradient stroke */
     paletteGradient?: readonly [string, string];
-    /** Render gradient area fill under the line @keywords background gradient area fill */
-    showBackground?: boolean;
-    /** Point visibility mode @keywords point show mode visibility */
-    showPoint?: ChartShowMode;
-    /** Value label visibility mode @keywords label show mode value */
-    showLabel?: ChartShowMode;
-    /** Focused point index override @keywords focus index point override */
+    /** Render the line stroke path. @keywords line stroke show */
+    showLine?: boolean;
+    /** Connect adjacent valid points across null gaps instead of breaking the line. @keywords connect nulls line */
+    connectNulls?: boolean;
+    /** Point visibility mode. @keywords point visibility mode */
+    pointVisibility?: ChartVisibilityMode;
+    /** Value label visibility mode. @keywords label visibility mode */
+    labelVisibility?: ChartVisibilityMode;
+    /** Focused point index override. @keywords focus index point */
     focusIndex?: number;
-    /** Baseline vertical/horizontal offset for empty line state @keywords none height empty baseline offset */
-    noneHeight?: number;
-    /** Side inset for empty line state @keywords none shift side inset empty */
-    noneShift?: number;
+    /** Baseline vertical/horizontal offset for empty line state. @keywords empty height offset */
+    emptyHeight?: number;
+    /** Side inset for empty line state. @keywords empty inset */
+    emptyInset?: number;
 };
-/** Incoming properties of ChartSeriesLine component @keywords chart series line props properties */
 export type ChartSeriesLineProps = ChartSeriesLinePropsBasic & ChartSeriesLinePropsToken;
-/** Default values for ChartSeriesLine properties @keywords chart series line defaults */
+/** Default values for ChartSeriesLine properties. @keywords chart series line defaults */
 export declare const defaultsChartSeriesLine: {
-    variant: string;
+    areaStyle: string;
     lineSize: string;
-    isSumX: undefined;
-    isSumY: undefined;
-    showBackground: boolean;
-    noneHeight: number;
-    noneShift: number;
+    lineStyle: string;
+    curve: string;
+    stackedX: undefined;
+    stackedY: undefined;
+    showLine: boolean;
+    emptyHeight: number;
+    emptyInset: number;
 };

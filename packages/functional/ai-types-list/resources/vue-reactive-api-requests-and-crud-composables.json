@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/vue-reactive-api-requests-and-crud-composables.md",
-  "md5": "c8114a2295dfa17b5b6d93f21aa8a1b6",
+  "md5": "ebbddf35b7b48f342199929d75d40a10",
   "name": "Reactive API Composables (`useApi*`)",
   "description": "Reactive Vue 3 API composables `useApiRef`, `useApiAsyncRef`, `useApiRequest`, `useApiGet/Post/Put/Delete`, and `useApiManagementRef` for fetching, SSR prefetch, mutations, and CRUD lists. Use when fetching or mutating API data in Vue, building API-driven lists, or validating contracts with @effect/schema."
 }

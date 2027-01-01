@@ -1,0 +1,58 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional-basic/Classes/ApiResponseEmulator - Giả lập phản hồi API cho kiểm thử'/>
+
+# Lớp ApiResponseEmulator
+
+Lớp `ApiResponseEmulator` là **registry tĩnh chứa các trình giả lập phản hồi API**, chỉ dùng cho kiểm thử. Mỗi trình giả lập mô tả một endpoint cùng nhiều phản hồi có tên, và có thể đổi phản hồi đang hoạt động khi chạy. Registry được chủ ý dùng chung giữa các request SSR, vì vậy đừng dùng trong môi trường production.
+
+## Phương thức
+
+### Đăng ký
+
+- `add(item: ApiResponseEmulatorItem | ApiResponseEmulatorList): void` — thêm trình giả lập; trình có cùng id sẽ bị thay thế.
+- `addResponse(id: string, code: string, response): boolean` — thêm hoặc ghi đè một phản hồi có tên và kích hoạt nó.
+- `addResponses(id: string, responses: ApiResponseEmulatorResponses): boolean` — thêm hoặc ghi đè nhiều phản hồi có tên.
+- `remove(id: string): boolean` — xóa trình giả lập và lựa chọn đang hoạt động.
+- `reset(): void` — xóa toàn bộ trình giả lập và lựa chọn.
+
+### Phản hồi đang hoạt động
+
+- `setResponse(id: string, code?: string): boolean` — chọn phản hồi hoạt động; `undefined` bỏ lựa chọn. Trả về `false` nếu trình giả lập hoặc mã không tồn tại.
+- `setResponses(responses: ApiResponseEmulatorActiveMap): boolean` — chọn phản hồi cho nhiều trình giả lập cùng lúc.
+- `resetActive(): void` — bỏ các lựa chọn nhưng giữ trình giả lập.
+
+### Đọc dữ liệu
+
+- `isActive(): boolean` — có ít nhất một trình giả lập đã đăng ký hay không.
+- `has(id: string): boolean` — trình giả lập có tồn tại hay không.
+- `get(id: string): ApiResponseEmulatorItem | undefined` — trình giả lập theo id.
+- `getList(): ApiResponseEmulatorList` — tất cả trình giả lập.
+- `getInfo(id: string): ApiResponseEmulatorInfo | undefined` — bản tóm tắt dạng JSON của một trình giả lập.
+- `getInfoList(): ApiResponseEmulatorInfo[]` — tóm tắt của tất cả trình giả lập.
+- `getResponse(id: string): ApiResponseItem | undefined` — mục phản hồi kèm hàm phản hồi lười.
+- `getResponseList(): ApiResponseItem[]` — tất cả mục phản hồi.
+
+### Điều khiển từ trình duyệt
+
+- `registerWindow(key?: string): void` — đưa các phương thức điều khiển lên `window` trong môi trường DOM.
+
+## Ví dụ
+
+```typescript
+import { ApiMethodItem, ApiResponseEmulator } from '@dxtmisha/functional-basic'
+
+ApiResponseEmulator.add({
+  id: 'user',
+  emulator: { path: '/api/user', method: ApiMethodItem.get },
+  responses: {
+    default: { name: 'John' },
+    empty: {}
+  }
+})
+
+// đổi kịch bản
+ApiResponseEmulator.setResponse('user', 'empty')
+
+ApiResponseEmulator.resetActive()
+```

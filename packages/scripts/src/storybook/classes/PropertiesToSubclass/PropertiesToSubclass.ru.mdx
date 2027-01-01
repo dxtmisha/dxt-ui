@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс PropertiesToSubclass
 
+> **Внутренний API.** `PropertiesToSubclass` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PropertiesToSubclass` преобразует токены дизайна, обозначающие подклассы (типа `PropertyType.subclass`), во вложенные селекторы классов элементов BEM (такие как `&__subclass`). Он наследует класс `PropertiesToAbstract`.
 
 ## Ключевые особенности
@@ -15,8 +17,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ## Инициализация
 
 ```typescript
-import { PropertiesToSubclass, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToSubclass(items)
 transformer.to()
 ```

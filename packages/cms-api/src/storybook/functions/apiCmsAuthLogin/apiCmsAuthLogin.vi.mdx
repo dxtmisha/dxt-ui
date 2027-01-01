@@ -13,7 +13,6 @@ Xác thực người dùng Admin UI bằng email hoặc tên đăng nhập và m
   - `ipAddress?: string | null` — Địa chỉ IP máy khách tùy chọn cho giới hạn tần suất và nhật ký phiên.
   - `userAgent?: string | null` — Chuỗi User-Agent tùy chọn để theo dõi thiết bị.
   - `metadata?: Record<string, unknown>` — Siêu dữ liệu tùy chỉnh lưu cùng bản ghi phiên.
-- `authConfig?: CmsAuthConfig` — Ghi đè cấu hình `CmsAuth` tùy chọn, hợp nhất với mặc định từ `CmsAuth.init()`.
 - `databaseInstance?: CmsDbInstance` — Trình quản lý CSDL CMS tùy chọn (mặc định dùng `useCmsDb().cmsDbInstance`).
 
 **Trả về:** `Promise<CmsApiResponse<CmsAuthSessionData>>` — Kiểu hợp nhất phân biệt:

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # LibraryTypes Class
 
+> **Internal API.** `LibraryTypes` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `LibraryTypes` class is responsible for generating global Type Definition files for Vue components. This enables full IDE support and type checking for the design system components used globally within a Vue application.
 
 ## Key Features
@@ -21,8 +23,6 @@ To initialize the object, call the `LibraryTypes(items)` constructor.
 - `items: LibraryItems` — an object for working with the list of components and managing file writes.
 
 ```typescript
-import { LibraryTypes, LibraryItems } from '@dxtmisha/scripts'
-
 // 1. Initialize LibraryItems
 const items = new LibraryItems()
 

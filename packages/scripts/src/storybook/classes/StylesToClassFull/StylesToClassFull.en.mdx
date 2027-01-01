@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # StylesToClassFull Class
 
+> **Internal API.** `StylesToClassFull` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `StylesToClassFull` class is designed to generate CSS rules where the selector is provided as a full string. Unlike `StylesToClass`, this class always generates the CSS block, even if it contains no internal properties.
 
 ## Key Features
@@ -23,8 +25,6 @@ Initialize the `StylesToClassFull` converter with the required property and a co
 - `first?: boolean` — indicates if this is the first element in the current level (optional, default: `true`).
 
 ```typescript
-import { StylesToClassFull } from '@dxtmisha/scripts'
-
 // Usage in conversion logic
 const converter = new StylesToClassFull(property, '  ', contentCallable)
 const result = converter.make()

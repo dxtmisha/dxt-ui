@@ -15,6 +15,7 @@ Idempotently seeds the default CMS administrator account (`CMS_DEFAULT_ADMIN_USE
 
 **Parameters:**
 - `database: CmsDbExecutor` — Typed Drizzle database instance or active transaction executor.
+- `customAdminUser?: CmsAdminUserSeed | false` — Custom administrator account instead of `CMS_DEFAULT_ADMIN_USER`; pass `false` to skip seeding.
 
 **Returns:** `Promise<CmsUserPublic | undefined>` — Public administrator user record without `passwordHash`, or `undefined` if no record was returned.
 

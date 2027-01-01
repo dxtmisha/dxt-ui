@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс LibraryItems
 
+> **Внутренний API.** `LibraryItems` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `LibraryItems` отвечает за управление списком компонентов в дизайн-системе. Он предоставляет утилиты для получения данных о компонентах, подсчета их количества, определения путей и записи данных в директорию библиотеки.
 
 ## Ключевые особенности
@@ -18,8 +20,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 Инициализируйте класс `LibraryItems` без аргументов.
 
 ```typescript
-import { LibraryItems } from '@dxtmisha/scripts'
-
 const items = new LibraryItems()
 ```
 

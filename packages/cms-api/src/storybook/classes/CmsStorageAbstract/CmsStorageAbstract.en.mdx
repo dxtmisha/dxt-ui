@@ -144,6 +144,10 @@ await initCmsApi({
 - `protected toStorageKey(key: string, group?: string | null): string` — Resolves the full collision-safe backend key (`<prefix>/g/<group>/<key>.json` or `<prefix>/root/<key>.json`) via `buildScopedKey()`.
 - *(Inherited from `CmsProviderAbstract`)*: `isNotFoundError()`, `getBasePrefix()`, `getRequiredConfigValue()`, `buildScopedKey()`, `encodeSegment()`, `handleError()`, `handleSdkError()`, `loadSdk()`, `normalizePrefix()`.
 
+### One-time Read
+
+- `consume<T>(key?: unknown, group?: string | null): Promise<T | undefined>` — Reads and deletes an entry via `consumeRaw()`. Backends with atomic transports override `consumeRaw()` for strict atomicity.
+
 ## Types
 
 ### CmsStorageBaseOptions

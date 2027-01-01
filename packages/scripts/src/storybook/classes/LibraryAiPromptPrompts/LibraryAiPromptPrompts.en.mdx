@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/scripts/Classes/LibraryAiPromptPrompts - Prompt section from the ai-prompts folder'/>
+
+# LibraryAiPromptPrompts Class
+
+The `LibraryAiPromptPrompts` class reads the markdown files of the **ai-prompts directory**, takes `name` and `description` from their YAML frontmatter and builds the skills section of the prompt.
+
+## Initialization
+
+`new LibraryAiPromptPrompts(dir?)`
+
+**Parameters:**
+
+- `dir: string` — directory with prompt files.
+
+## Methods
+
+- `make(): string | undefined` — returns the markdown section, or `undefined` when there are no files with valid frontmatter.
+
+## Example
+
+```typescript
+import { LibraryAiPromptPrompts } from '@dxtmisha/scripts'
+
+const section = new LibraryAiPromptPrompts().make()
+```

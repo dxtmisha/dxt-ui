@@ -57,8 +57,7 @@ const { loading, send } = useApiRequest({
   transformation: (raw) => ({ ...raw, processed: true }),
   validateRequestContract: (req) => ({ success: true, ...req }),
   validateResponseContract: (res) => ({ success: true, ...res }),
-  toData: true,
-  options: { cache: false }
+  toData: true
 })
 
 const handleSubmit = async () => {

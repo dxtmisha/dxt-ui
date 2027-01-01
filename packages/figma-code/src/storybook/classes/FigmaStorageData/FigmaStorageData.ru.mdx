@@ -41,6 +41,8 @@ const dataContainer = new FigmaStorageData<string>('user-name', 3600)
 ### Модификаторы
 
 - `set(value?: T, age?: number): this` — Вручную устанавливает значение и время.
+- `setAge(age?: number): this` — Устанавливает время обновления.
+- `setValue(value?: T): this` — Устанавливает значение.
 - `setByObject(value?: FigmaStorageDataValue<T>): this` — Устанавливает данные из объекта хранилища.
 - `update(value?: T): this` — Обновляет значение и устанавливает текущую метку времени.
 - `remove(): this` — Очищает значение и время.

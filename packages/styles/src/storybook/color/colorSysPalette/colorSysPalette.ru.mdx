@@ -4,13 +4,11 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `colorSysPalette`
 
-Миксин устанавливает системную переменную цвета (например, `--sys-color`), генерируя цепочку поиска по указанным переменным палитры.
+Миксин задаёт `--sys-palette-<name>` из цвета палитры, а для CSS-переменных и цветов с альфа-каналом — ещё и `--sys-palette-<name>-opacity`.
 
 **Параметры:**
-- `$prop: String` — имя свойства (например,, 'color', 'background').
-- `$palette: List | String` — список имен переменных палитры для поиска.
-- `$color: Color | String` — резервный цвет, если переменные палитры не определены.
-- `$important: Boolean` [false] — если `true`, добавляет `!important`.
+- `$name: String` — суффикс переменной (`'color'`, `'background'` и т. д.).
+- `$color: Color | String` — значение цвета или имя CSS-переменной палитры (например, `--d1-sys-palette-primary`).
 
 ## Пример
 
@@ -18,6 +16,6 @@ import { Meta } from '@storybook/addon-docs/blocks'
 @use '@dxtmisha/styles';
 
 .sys-themed {
-  @include styles.colorSysPalette('color', ('theme-primary', 'sys-primary'), #0000ff);
+  @include styles.colorSysPalette('color', '--d1-sys-palette-primary');
 }
 ```

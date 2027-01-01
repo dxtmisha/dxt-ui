@@ -1,0 +1,23 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Functions/escapeAttributeValue - Экранирование значения селектора'/>
+
+# `escapeAttributeValue`
+
+Экранирует символы, способные сломать значение **CSS-селектора атрибута в двойных кавычках**.
+
+**Параметры:**
+
+- `value: unknown` — экранируемое значение.
+
+**Возвращает:**
+
+- `string` — безопасная строка.
+
+## Пример
+
+```typescript
+import { escapeAttributeValue } from '@dxtmisha/constructor'
+
+document.querySelector(`[data-value="${escapeAttributeValue(value)}"]`)
+```

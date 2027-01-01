@@ -40,6 +40,9 @@ const elementItem = new FieldElementInclude({ name: 'password' }, inputRef)
 - `get(): HTMLInputElement | undefined` — Возвращает извлечённый нативный `HTMLInputElement` из `element.input`, `element.elementHtml` или прямого DOM-узла, либо `undefined`, если элемент не смонтирован (`null` нормализуется в `undefined`).
 - `getElement(): Ref<FieldElementInput>` — Возвращает исходный Vue `Ref<FieldElementInput>`.
 - `clear(): this` — Вызывает `element.clear()`, если обёрнутый ref предоставляет функцию `clear`, и возвращает `this` для цепочки вызовов.
+- `focus(selector?: string): void` — Переводит фокус клавиатуры на элемент управления поля.
+- `static focusElement(target: FieldElementInput, selector?: string): void` — Фокусирует найденный DOM-элемент или первый подходящий вложенный.
+- `static resolveElement(target: FieldElementInput): HTMLInputElement | undefined` — Извлекает нативный input из DOM-узла или expose компонента (`input` или `elementHtml`).
 
 ### Поиск элемента
 

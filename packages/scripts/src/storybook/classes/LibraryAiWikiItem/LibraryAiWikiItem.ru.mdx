@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс LibraryAiWikiItem
 
+> **Внутренний API.** `LibraryAiWikiItem` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `LibraryAiWikiItem` является оберткой над данными компонента, специально разработанной для обработки операций, связанных с AI Wiki, для отдельного компонента. Он предоставляет методы для проверки существования файлов AI Wiki, генерации кодов компонентов и создания строк импорта.
 
 ## Ключевые особенности
@@ -20,8 +22,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `item: LibraryData` — объект, содержащий метаданные компонента (имя, дизайн, директория и т. д.).
 
 ```typescript
-import { LibraryAiWikiItem } from '@dxtmisha/scripts'
-
 const componentData = {
   name: 'button',
   design: 'dxt',

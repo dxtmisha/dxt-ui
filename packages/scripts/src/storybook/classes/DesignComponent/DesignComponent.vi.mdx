@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp DesignComponent
 
+> **API nội bộ.** `DesignComponent` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `DesignComponent` là một triển khai chuyên biệt của `DesignCommand` dành riêng cho việc tự động tạo và bảo trì các thành phần hệ thống thiết kế. Nó điều phối việc tạo ra đa dạng các loại tệp — từ kiểu dáng và logic thành phần đến tài liệu và siêu dữ liệu tích hợp.
 
 ## Các tính năng chính
@@ -24,8 +26,6 @@ Lớp `DesignComponent` là một triển khai chuyên biệt của `DesignComma
 - `options: Record<string, string>` — Các cờ cấu hình tùy chọn.
 
 ```typescript
-import { DesignComponent } from '@dxtmisha/scripts'
-
 const generator = new DesignComponent('button')
 generator.make()
 ```

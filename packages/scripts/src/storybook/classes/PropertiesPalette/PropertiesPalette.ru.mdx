@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс PropertiesPalette
 
+> **Внутренний API.** `PropertiesPalette` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PropertiesPalette` — это специализированный менеджер для работы с токенами дизайна, связанными с цветом. Он фокусируется на двух основных областях: управлении шагами насыщенности цвета (оттенками) и отслеживании фактического использования цветов палитры в функциональных переменных. Анализируя способы использования цветов в системе дизайна, он помогает гарантировать согласованность определений тем и правильность ссылок сгенерированных CSS-переменных на соответствующие записи в палитре.
 
 ## Ключевые особенности
@@ -21,8 +23,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `items: PropertiesItems` — экземпляр координационного класса, отвечающего за обход и поиск в дереве свойств.
 
 ```typescript
-import { PropertiesPalette, PropertiesItems } from '@dxtmisha/scripts'
-
 // 1. Подготовка необходимого координатора
 const manager = new PropertiesItems(allTokenData)
 
@@ -95,8 +95,6 @@ const source = palette.getFocusUsed(
 
 ### Извлечение оттенков и использования
 ```typescript
-import { PropertiesPalette, PropertiesItems } from '@dxtmisha/scripts'
-
 const manager = new PropertiesItems(allTokenData)
 const palette = new PropertiesPalette(manager)
 

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # LibraryMedia Class
 
+> **Internal API.** `LibraryMedia` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `LibraryMedia` class is responsible for generating connection files for media data (primarily icons) and the main style entry point for the design system project. This ensures that assets are indexed and optimized for use within the library.
 
 ## Key Features
@@ -21,8 +23,6 @@ To initialize the object, call the `LibraryMedia(items)` constructor.
 - `items: LibraryItems` — an object for working with the list of components and managing file writes.
 
 ```typescript
-import { LibraryMedia, LibraryItems } from '@dxtmisha/scripts'
-
 // 1. Initialize LibraryItems
 const items = new LibraryItems()
 

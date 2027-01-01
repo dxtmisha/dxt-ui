@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp AiClaudeCliLite
 
+> **API nội bộ.** `AiClaudeCliLite` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `AiClaudeCliLite` là một triển khai gọn nhẹ của `AiAbstract` tương tác với công cụ Claude CLI chính thức bằng cách thực thi trực tiếp mà không qua shell hệ thống. Nó quản lý các tệp lời nhắc tạm thời bằng cách sử dụng `ApiTmp` nhằm vượt qua giới hạn độ dài đối số của terminal.
 
 ## Tính năng chính
@@ -22,8 +24,6 @@ Lớp `AiClaudeCliLite` là một triển khai gọn nhẹ của `AiAbstract` t�
 - `model: string` — Định danh mô hình ban đầu.
 
 ```typescript
-import { AiClaudeCliLite } from '@dxtmisha/scripts'
-
 const ai = new AiClaudeCliLite(process.env.ANTHROPIC_API_KEY, 'claude-3-5-sonnet-20241022')
 ```
 

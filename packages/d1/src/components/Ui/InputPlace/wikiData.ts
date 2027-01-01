@@ -89,7 +89,7 @@ const propsNames: StorybookProps = [
   { name: 'readonly', type: 'boolean' },
   { name: 'region', type: 'string' },
   { name: 'required', type: 'boolean' },
-  { name: 'rules', type: 'readonly PlaceRuleSet<PlaceAbstract<unknown>>[]' },
+  { name: 'rules', type: 'MapPlaceRulesInput' },
   { name: 'selected', type: 'boolean' },
   { name: 'spaceValue', type: 'string' },
   { name: 'spellcheck', type: 'string', option: ['true', 'false'] },

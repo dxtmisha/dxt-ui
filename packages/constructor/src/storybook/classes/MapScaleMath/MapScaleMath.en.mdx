@@ -1,0 +1,21 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/MapScaleMath - Map scale bar calculations'/>
+
+# MapScaleMath Class
+
+The `MapScaleMath` class contains **geodesic calculations for the scale bar** in the Web Mercator projection.
+
+## Methods
+
+- `static getMetersPerPixel(latitude: number, zoom: number): number` — ground resolution in meters per CSS pixel.
+- `static getRoundNumber(value: number): number` — rounds down to 1, 2 or 5 times a power of 10.
+- `static calculate(latitude, zoom, maxWidthPixels?, unit?): MapScaleBarResult` — rounded distance, bar width and label for a metric or imperial system.
+
+## Example
+
+```typescript
+import { MapScaleMath } from '@dxtmisha/constructor'
+
+const scale = MapScaleMath.calculate(21.03, 12, 100, 'metric')
+```

@@ -13,7 +13,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 .my-button {
   // Применяем системный цвет 'primary'
-  @include styles.paletteBackgroundColor('--d1-sys-palette-primary');
+  @include styles.paletteBackground('--d1-sys-palette-primary');
 }
 ```
 
@@ -24,9 +24,9 @@ import {Meta} from '@storybook/addon-docs/blocks'
 Ниже представлены ключевые миксины, работающие по идентичному принципу. В качестве единственного аргумента они принимают **строковое название системной CSS-переменной**.
 
 - `paletteColor()` — Устанавливает цвет текста (`color`).
-- `paletteBackgroundColor()` — Устанавливает цвет фона (`background-color`).
-- `paletteBorderColor()` — Устанавливает цвет рамки (`border-color`).
-- `paletteOutlineColor()` — Устанавливает цвет внешнего контура (`outline-color`).
+- `paletteBackground()` — Устанавливает цвет фона (`background-color`).
+- `paletteBorder()` — Устанавливает цвет рамки (`border-color`).
+- `paletteOutline()` — Устанавливает цвет внешнего контура (`outline-color`).
 - `paletteFill()` — Заливает векторные SVG-элементы (`fill`).
 - `paletteStroke()` — Устанавливает цвет обводки SVG-элементов (`stroke`).
 
@@ -38,10 +38,10 @@ import {Meta} from '@storybook/addon-docs/blocks'
   @include styles.paletteColor('--d1-sys-palette-error');
   
   // Фон принимает цвет поверхности
-  @include styles.paletteBackgroundColor('--d1-sys-palette-surface');
+  @include styles.paletteBackground('--d1-sys-palette-surface');
   
   // Рамка принимает цвет рамки
-  @include styles.paletteBorderColor('--d1-sys-palette-outline');
+  @include styles.paletteBorder('--d1-sys-palette-outline');
 }
 ```
 
@@ -57,7 +57,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 Например, системный цвет `primary` в светлой теме всегда соответствует уровню плотности **`600`**. По умолчанию этот уровень привязан к синему цвету (`--d1-ref-palette-blue-600`).
 
 ### Шаг 2: Компиляция миксина
-Когда вы вызываете миксин `paletteBackgroundColor('--d1-sys-palette-primary')`, препроцессор SCSS пропускает вашу строку через этот реестр. 
+Когда вы вызываете миксин `paletteBackground('--d1-sys-palette-primary')`, препроцессор SCSS пропускает вашу строку через этот реестр. 
 
 Вместо того чтобы просто вернуть синий цвет, он генерирует **умную каскадную CSS-переменную**, которая жестко привязывает цвет фона к "базовому" уровню `600`:
 

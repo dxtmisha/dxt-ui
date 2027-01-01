@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesToVar
 
+> **API nội bộ.** `PropertiesToVar` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesToVar` chuyển đổi các token thiết kế đại diện cho các biến thành các thuộc tính tùy chỉnh CSS tiêu chuẩn (`--var-name: values`). Lớp này kế thừa từ `PropertiesToAbstract`.
 
 ## Các tính năng chính
@@ -17,8 +19,6 @@ Lớp `PropertiesToVar` chuyển đổi các token thiết kế đại diện ch
 ## Khởi tạo
 
 ```typescript
-import { PropertiesToVar, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToVar(items)
 transformer.to()
 ```

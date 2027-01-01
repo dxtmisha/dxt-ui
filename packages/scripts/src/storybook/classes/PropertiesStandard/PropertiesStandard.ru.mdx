@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс PropertiesStandard
 
+> **Внутренний API.** `PropertiesStandard` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PropertiesStandard` является центральным механизмом нормализации данных в дизайн-системе. Его основная задача — преобразовывать «сырые» входные данные токенов (которые могут быть представлены строками, числами или упрощенными объектами) в строго типизированную структуру `PropertyItem`, с которой могут работать остальные инструменты системы.
 
 ## Ключевые особенности
@@ -19,8 +21,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 Класс предоставляет статические методы, поэтому его не нужно инициализировать через `new`.
 
 ```typescript
-import { PropertiesStandard } from '@dxtmisha/scripts'
-
 // Вызов статического метода
 const standardized = PropertiesStandard.to(rawInput)
 ```
@@ -73,8 +73,6 @@ const result = PropertiesStandard.to({
 
 ### Стандартизация сложной структуры
 ```typescript
-import { PropertiesStandard } from '@dxtmisha/scripts'
-
 const data = {
   header: {
     height: 60,

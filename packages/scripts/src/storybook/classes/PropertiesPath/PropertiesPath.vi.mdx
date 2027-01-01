@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesPath
 
+> **API nội bộ.** `PropertiesPath` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesPath` là một tiện ích cốt lõi chịu trách nhiệm chuyển đổi các định danh thiết kế trừu tượng thành các đường dẫn vật lý thực tế trên hệ thống tệp. Nó quản lý việc ánh xạ thư mục cho cả token thiết kế toàn cầu và các ghi đè thành phần cụ thể, đảm bảo việc khám phá đường dẫn đa nền tảng luôn nhất quán. Bằng cách cung cấp các phương thức duyệt kề (traversal) có lưu bộ nhớ đệm (cached) như `to` và `toAll`, nó điều phối chuỗi tải dữ liệu cho các dự án đa chủ đề, đóng vai trò là nguồn thông tin môi trường chính cho engine thuộc tính.
 
 ## Các tính năng chính
@@ -22,8 +24,6 @@ Lớp `PropertiesPath` là một tiện ích cốt lõi chịu trách nhiệm ch
 - `designs: string[]` — một danh sách các tên thiết kế tương ứng với tên thư mục trong cấu trúc dự án.
 
 ```typescript
-import { PropertiesPath } from '@dxtmisha/scripts'
-
 // 1. Xác định các thiết kế cần quản lý
 const activeDesigns = ['basic', 'constructor', 'premium']
 

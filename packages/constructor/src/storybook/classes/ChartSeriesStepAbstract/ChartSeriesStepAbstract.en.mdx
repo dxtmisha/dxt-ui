@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/ChartSeriesStepAbstract - Base class for sized marks'/>
+
+# ChartSeriesStepAbstract Class
+
+The `ChartSeriesStepAbstract` class extends `ChartSeriesGeometryAbstract` for series whose **marks have a width**, such as bars: it measures the spacing between categories.
+
+## Methods
+
+- `protected get singleStepRatio(): number` — axis fraction used when there are no two distinct coordinates.
+- `protected resolveStep(coordinates: readonly number[], totalSize: number): number` — minimal distance between distinct coordinates.
+
+## Example
+
+```typescript
+import { ChartSeriesStepAbstract } from '@dxtmisha/constructor'
+
+class ColumnGeometry extends ChartSeriesStepAbstract<{ data: number[] }> {
+  getWidth(coordinates: number[]): number {
+    return this.resolveStep(coordinates, 100) * 0.8
+  }
+}
+```

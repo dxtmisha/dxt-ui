@@ -8,6 +8,7 @@ Idempotently seeds the default CMS roles (`CMS_DEFAULT_ROLES`) into the `roles` 
 
 **Parameters:**
 - `database: CmsDbExecutor` — Typed Drizzle database instance or active transaction executor.
+- `customRoles?: readonly CmsRoleSeed[]` — Optional custom records that extend or override the defaults.
 
 **Returns:** `Promise<CmsRole[]>` — List of persisted role records.
 

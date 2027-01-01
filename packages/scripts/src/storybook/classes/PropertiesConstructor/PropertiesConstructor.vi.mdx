@@ -1,0 +1,19 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/scripts/Classes/PropertiesConstructor - Tìm thư mục gốc dự án'/>
+
+# Lớp PropertiesConstructor
+
+Lớp `PropertiesConstructor` là **tiện ích tĩnh** để xác định đường dẫn gói constructor: tìm thư mục gốc dự án có chứa các module `@dxtmisha`.
+
+## Phương thức
+
+- `static getRootProject(rootProject?: string, maxDepth?: number): string | undefined` — đi ngược từ `rootProject` (mặc định là gốc hiện tại), tối đa `maxDepth` cấp (`10`), rồi trả về đường dẫn tìm được.
+
+## Ví dụ
+
+```typescript
+import { PropertiesConstructor } from '@dxtmisha/scripts'
+
+const root = PropertiesConstructor.getRootProject()
+```

@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/SchemaStaticInclude - Построители микроразметки schema.org'/>
+
+# Класс SchemaStaticInclude
+
+Класс `SchemaStaticInclude` формирует **статическую микроразметку schema.org**: атрибуты и скрытые теги. Не хранит состояния и безопасен для SSR.
+
+## Методы
+
+### Атрибуты
+
+- `scope(type: SchemaType): SchemaList` — открывает элемент указанного типа.
+- `property(name: string): SchemaList` — помечает элемент как свойство.
+- `item(name: string, type: SchemaType): SchemaList` — свойство с вложенным элементом.
+- `meta(name, value?) / link(name, href?): SchemaList` — атрибуты тегов `meta` и `link`.
+
+### Рендеринг
+
+- `renderMeta(name, value?) / renderLink(name, href?): VNode[]` — рендерят тег только при наличии значения.
+- `url(term: string): string` — полный адрес термина schema.org.
+
+## Пример
+
+```typescript
+import { SchemaStaticInclude } from '@dxtmisha/constructor'
+
+SchemaStaticInclude.scope('Brand') // { itemscope: '', itemtype: 'https://schema.org/Brand' }
+SchemaStaticInclude.property('name') // { itemprop: 'name' }
+```

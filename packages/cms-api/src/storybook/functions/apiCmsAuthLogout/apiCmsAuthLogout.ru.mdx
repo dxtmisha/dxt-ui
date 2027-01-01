@@ -10,7 +10,6 @@ import { Meta } from '@storybook/addon-docs/blocks'
 - `options: CmsAuthResolveOptions = {}` — необязательные настройки разрешения сессии:
   - `token?: string | null` — необязательный явный непрозрачный токен сессии (имеет приоритет над `CookieStorage`).
   - `skipTouch?: boolean` — необязательный флаг (при выходе не используется).
-- `authConfig?: CmsAuthConfig` — необязательные переопределения конфигурации `CmsAuth`.
 - `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS.
 
 **Возвращает:** `Promise<CmsApiResponse<ApiCmsAuthLogoutData>>` — размеченное объединение:

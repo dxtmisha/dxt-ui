@@ -39,7 +39,7 @@ export default async function handler(request: Request): Promise<Response> {
     logger: false
   })
 
-  ai.getPrompt().set('Bạn là trợ lý sản phẩm hữu ích.')
+  ai.getPrompt().add('Bạn là trợ lý sản phẩm hữu ích.')
 
   // Chuyển tiếp nội dung prompt (hoặc chuẩn hóa payload.prompt theo định dạng của bạn)
   const userText = JSON.stringify(payload.prompt)

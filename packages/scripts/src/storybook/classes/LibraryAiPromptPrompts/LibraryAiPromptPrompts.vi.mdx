@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/scripts/Classes/LibraryAiPromptPrompts - Mục prompt từ thư mục ai-prompts'/>
+
+# Lớp LibraryAiPromptPrompts
+
+Lớp `LibraryAiPromptPrompts` đọc các tệp markdown trong **thư mục ai-prompts**, lấy `name` và `description` từ frontmatter YAML rồi tạo phần skill của prompt.
+
+## Khởi tạo
+
+`new LibraryAiPromptPrompts(dir?)`
+
+**Tham số:**
+
+- `dir: string` — thư mục chứa tệp prompt.
+
+## Phương thức
+
+- `make(): string | undefined` — trả về mục markdown, hoặc `undefined` khi không có tệp nào có frontmatter hợp lệ.
+
+## Ví dụ
+
+```typescript
+import { LibraryAiPromptPrompts } from '@dxtmisha/scripts'
+
+const section = new LibraryAiPromptPrompts().make()
+```

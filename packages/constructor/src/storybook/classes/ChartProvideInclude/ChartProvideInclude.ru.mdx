@@ -1,0 +1,19 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/ChartProvideInclude - Передача контекста графика'/>
+
+# Класс ChartProvideInclude
+
+Класс `ChartProvideInclude` **передаёт `ChartContext`** дочерним частям графика через Vue `provide`. Колбэки контекста лениво обращаются к подсистемам главного графика.
+
+## Инициализация
+
+`new ChartProvideInclude(context)` — `provide` вызывается синхронно, поэтому создавайте объект внутри `setup` компонента. Дочерние части читают контекст через `ChartContextInclude`.
+
+## Пример
+
+```typescript
+import { ChartProvideInclude, type ChartContext } from '@dxtmisha/constructor'
+
+const setupChart = (context: ChartContext) => new ChartProvideInclude(context)
+```

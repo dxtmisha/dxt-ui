@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс PropertiesToMulti
 
+> **Внутренний API.** `PropertiesToMulti` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PropertiesToMulti` преобразует токены дизайна, содержащие несколько пользовательских свойств или состояний, в стандартизированные структуры, где значения сгруппированы под соответствующими именами ключей. Он наследует класс `PropertiesToAbstract`.
 
 ## Ключевые особенности
@@ -15,8 +17,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ## Инициализация
 
 ```typescript
-import { PropertiesToMulti, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToMulti(items)
 transformer.to()
 ```

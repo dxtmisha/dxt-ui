@@ -95,6 +95,10 @@ eventItem.onAndChange(changeEvent)
 - `onMounted(): void` — Stops any previous watcher and registers watching `value().itemByFull` via `registerWatch()` to emit model updates whenever the full value changes reactively.
 - `stopWatch(): this` — Inherited from `DesignLifecycleAbstract`; stops and clears the active `itemByFull` watcher (automatically invoked by `DesignLogicAbstract` on unmount).
 
+### Constructor Item
+
+- `static getConstrItem(props, ...)` — Returns the `constructorItems` entry that creates `FieldEventInclude`.
+
 ## Types
 
 ### FieldBasicEmits

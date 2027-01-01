@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # AiClaudeLite Class
 
+> **Internal API.** `AiClaudeLite` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `AiClaudeLite` class is a lightweight implementation of `AiAbstract` that wraps the Anthropic SDK. It provides support for prompt context accumulation, multimodal inputs (images), and robust text generation using Claude models.
 
 ## Key Features
@@ -21,8 +23,6 @@ The `AiClaudeLite` class is a lightweight implementation of `AiAbstract` that wr
 - `model: string` — The initial model identifier (e.g., 'claude-3-5-sonnet-20241022').
 
 ```typescript
-import { AiClaudeLite } from '@dxtmisha/scripts'
-
 const ai = new AiClaudeLite(process.env.ANTHROPIC_API_KEY, 'claude-3-5-sonnet-20241022')
 ```
 

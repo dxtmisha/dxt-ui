@@ -8,6 +8,7 @@ Idempotently seeds the default CMS created origin records (`CMS_DEFAULT_CREATED_
 
 **Parameters:**
 - `database: CmsDbExecutor` — Typed Drizzle database instance or active transaction executor.
+- `customOrigins?: readonly CmsNewCreatedOrigin[]` — Optional custom records that extend or override the defaults.
 
 **Returns:** `Promise<CmsCreatedOrigin[]>` — List of persisted created origin records.
 

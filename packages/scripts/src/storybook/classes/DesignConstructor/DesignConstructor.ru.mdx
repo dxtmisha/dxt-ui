@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс DesignConstructor
 
+> **Внутренний API.** `DesignConstructor` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `DesignConstructor` — это специализированная реализация `DesignCommand`, ориентированная на генерацию внутренней логики и «конструкторов» компонентов. Он автоматизирует создание определений свойств, типов TypeScript и стилевых хуков, которые формируют основу поведенческого слоя компонента.
 
 ## Ключевые особенности
@@ -23,8 +25,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `options: Record<string, string>` — дополнительные параметры конфигурации в формате ключ-значение.
 
 ```typescript
-import { DesignConstructor } from '@dxtmisha/scripts'
-
 const generator = new DesignConstructor('button')
 generator.make()
 ```

@@ -44,9 +44,9 @@ const username = MediaSocialValue.get(InputSocialType.github, 'https://github.co
 **Возвращает:** `string` — извлеченное чистое имя пользователя или значение.
 
 ```typescript
-import { MediaSocialValue, MediaSocials, InputSocialType } from '@dxtmisha/media'
+import { MediaSocialValue, MediaSocial, InputSocialType } from '@dxtmisha/media'
 
-const item = MediaSocials.get(InputSocialType.github)
+const item = MediaSocial.get(InputSocialType.github)
 const username = MediaSocialValue.getByItem(item, 'https://github.com/dxtmisha')
 // Результат: 'dxtmisha'
 ```
@@ -107,4 +107,3 @@ MediaSocialValue.get(InputSocialType.github, 'javascript:alert(1)')
 MediaSocialValue.get(InputSocialType.github, 'https://github.com/')
 // -> ''
 ```
-

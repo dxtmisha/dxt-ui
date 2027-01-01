@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # Класс MediaSocials
 
+> **Внутренний API.** `MediaSocials` используется внутри `@dxtmisha/media` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя. Вместо него используйте `MediaSocial`.
+
 Класс `MediaSocials` представляет собой **основной класс (статический)**, отвечающий за хранение, индексацию и предоставление каталога конфигураций социальных сетей. Он обеспечивает централизованный поиск по коду сети с ленивым `Map`-индексированием и интегрируется с `MediaSocialIcon` для автоматического обогащения элементов пользовательскими иконками.
 
 ## Ключевые возможности
@@ -54,7 +56,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 ## Пример использования
 
 ```typescript
-import { MediaSocials, InputSocialType } from '@dxtmisha/media'
+import { InputSocialType } from '@dxtmisha/media'
 
 // Получение конфигурации конкретной социальной сети
 const github = MediaSocials.get(InputSocialType.github)
@@ -72,4 +74,3 @@ console.log(`Количество поддерживаемых сетей: ${soc
 const unknownNetwork = MediaSocials.get('unknown' as any)
 console.log(unknownNetwork) // undefined
 ```
-

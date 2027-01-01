@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс DesignStructureClasses
 
+> **Внутренний API.** `DesignStructureClasses` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `DesignStructureClasses` отвечает за преобразование структурных метаданных компонента в плоский список определений CSS-классов. Он идентифицирует специфические токены, помеченные как подклассы, и рекурсивно строит имена классов в соответствии с соглашениями об именовании BEM (Block Element Modifier), обеспечивая согласованность архитектуры стилей всей дизайн-системы.
 
 ## Ключевые особенности
@@ -22,8 +24,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `component: string` — идентификатор компонента для обработки (например, `'button'`).
 
 ```typescript
-import { DesignStructureClasses } from '@dxtmisha/scripts'
-
 const resolver = new DesignStructureClasses('button')
 const classes = resolver.get()
 ```

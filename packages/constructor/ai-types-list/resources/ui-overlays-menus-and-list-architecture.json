@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/ui-overlays-menus-and-list-architecture.md",
-  "md5": "cd2effce87fcb98a190ff0470c91309d",
-  "name": "Overlays, Menus & Lists Architecture Guide",
-  "description": "Overlays (`Window`, `Modal`, `Dialog`, `ActionSheet`, `Tooltip`, `Snackbar`, `MotionTransform`, `TeleportInclude`) and lists/menus (`List`, `Menu`, `ListDataRef`). Use when building modals, dialogs, action sheets, tooltips, snackbars, popup menus, lazy item lists, or teleported content."
+  "md5": "d88d2747788ebeccb1e8fdf892134ba6",
+  "name": "Overlays, Menus and Lists",
+  "description": "Overlays (`Window`, `Modal`, `Dialog`, `Drawer`, `ActionSheet`, `Tooltip`, `Snackbar`, `MotionTransform`) and lists/menus (`List`, `Menu`). Use when choosing or wiring modals, dialogs, drawers, action sheets, tooltips, snackbars, popup menus or item lists."
 }

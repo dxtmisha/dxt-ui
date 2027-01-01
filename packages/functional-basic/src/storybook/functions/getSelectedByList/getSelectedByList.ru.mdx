@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional-basic/Functions/Массивы и коллекции/getSelectedByList - Значение из списка допустимых'/>
+
+# `getSelectedByList`
+
+Берёт одно значение-кандидат (первый элемент, если передан массив) и возвращает его, только если оно есть в списке допустимых. Удобно для проверки query-параметров и других внешних данных.
+
+**Параметры:**
+
+- `value: unknown` — значение или массив значений.
+- `list: readonly T[]` — допустимые значения.
+
+**Возвращает:**
+
+- `T | undefined` — кандидат, если он допустим, иначе `undefined`.
+
+## Пример
+
+```typescript
+import { getSelectedByList } from '@dxtmisha/functional-basic'
+
+const sortList = ['name', 'date'] as const
+
+getSelectedByList('date', sortList) // 'date'
+getSelectedByList(['name', 'date'], sortList) // 'name'
+getSelectedByList('size', sortList) // undefined
+```

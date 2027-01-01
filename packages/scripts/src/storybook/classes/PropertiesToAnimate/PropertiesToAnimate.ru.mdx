@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс PropertiesToAnimate
 
+> **Внутренний API.** `PropertiesToAnimate` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PropertiesToAnimate` представляет собой конкретный обработчик для трансформации конфигураций анимации. Он наследует класс `PropertiesToAbstract` и преобразует кадры (frames) и ключевые кадры анимации в стандартизированные, кэшируемые структуры.
 
 ## Ключевые особенности
@@ -17,8 +19,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 Создайте экземпляр `PropertiesToAnimate`, передав коллекцию `PropertiesItems`, а затем вызовите метод запуска:
 
 ```typescript
-import { PropertiesToAnimate, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToAnimate(items)
 transformer.to() // Запускает init() и сохраняет кэш
 ```

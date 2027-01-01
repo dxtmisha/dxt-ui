@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс PropertiesScss
 
+> **Внутренний API.** `PropertiesScss` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PropertiesScss` отвечает за преобразование токенов и свойств дизайн-системы в структурированный SCSS-код. Полученный код используется для интеграции переменных дизайна в стили библиотеки, обеспечивая синхронизацию между JSON-определениями и Sass-переменными.
 
 ## Ключевые особенности
@@ -22,8 +24,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `items: PropertiesItems` — объект управления всеми элементами свойств.
 
 ```typescript
-import { PropertiesItems, PropertiesScss } from '@dxtmisha/scripts'
-
 const manager = new PropertiesItems(tokenData)
 const generator = new PropertiesScss(manager)
 ```
@@ -64,8 +64,6 @@ const propertyMap = generator.getProperties();
 
 ### Полный цикл генерации
 ```typescript
-import { PropertiesItems, PropertiesScss } from '@dxtmisha/scripts'
-
 const items = new PropertiesItems(data)
 const scss = new PropertiesScss(items)
 

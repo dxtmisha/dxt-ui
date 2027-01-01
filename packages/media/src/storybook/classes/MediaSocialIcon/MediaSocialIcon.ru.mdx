@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # Класс MediaSocialIcon
 
+> **Внутренний API.** `MediaSocialIcon` используется внутри `@dxtmisha/media` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя. Вместо него используйте `MediaSocial`.
+
 Класс `MediaSocialIcon` представляет собой **основной класс (статический)**, предназначенный для управления регистрацией, хранением, разрешением и применением пользовательских векторных SVG-иконок для социальных сетей. Он выступает в роли централизованного реестра иконок, используемого классами `MediaSocials` и `MediaSocial` для переопределения стандартных иконок платформы в дизайн-системе.
 
 ## Ключевые возможности
@@ -57,7 +59,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 ## Пример использования
 
 ```typescript
-import { MediaSocialIcon, InputSocialType } from '@dxtmisha/media'
+import { InputSocialType } from '@dxtmisha/media'
 
 // Регистрация кастомных иконок с цепочечными вызовами
 MediaSocialIcon
@@ -84,4 +86,3 @@ MediaSocialIcon.remove(InputSocialType.github)
 // Сброс всех зарегистрированных иконок
 MediaSocialIcon.reset()
 ```
-

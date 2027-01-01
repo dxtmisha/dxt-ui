@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp StylesToAbstract
 
+> **API nội bộ.** `StylesToAbstract` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `StylesToAbstract` đóng vai trò là nền tảng cho tất cả các cơ chế chuyển đổi style. Nó cung cấp một giao diện tiêu chuẩn hóa và một bộ các phương thức hỗ trợ để dịch các thuộc tính thiết kế sang các cấu trúc tương thích với CSS.
 
 ## Các tính năng chính
@@ -24,8 +26,6 @@ Là một lớp trừu tượng (abstract class), `StylesToAbstract` không th�
 - `first?: boolean` — cho biết đây có phải là phần tử đầu tiên trong danh sách/cấp độ cây hiện tại hay không (tùy chọn, mặc định: `true`).
 
 ```typescript
-import { StylesToAbstract } from '@dxtmisha/scripts'
-
 // Ví dụ: Tạo một triển khai cụ thể
 class StylesToCustom extends StylesToAbstract {
   protected treatment(): string[] {

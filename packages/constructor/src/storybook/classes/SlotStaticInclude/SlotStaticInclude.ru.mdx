@@ -1,0 +1,21 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/SlotStaticInclude - Проверка содержимого слота'/>
+
+# Класс SlotStaticInclude
+
+Класс `SlotStaticInclude` — **проверки результата слота без состояния**.
+
+## Методы
+
+- `static hasContent(nodes: unknown): boolean` — есть ли что показать; слот с ложным условием возвращает только комментарии.
+
+## Пример
+
+```typescript
+import { SlotStaticInclude } from '@dxtmisha/constructor'
+
+if (SlotStaticInclude.hasContent(slots.default?.())) {
+  // рендерим обёртку
+}
+```

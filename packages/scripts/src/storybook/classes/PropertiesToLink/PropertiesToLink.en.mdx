@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesToLink Class
 
+> **Internal API.** `PropertiesToLink` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesToLink` class resolves internal brace references (such as `{design.component.property}`) in the design token tree and replaces them with their actual values. It extends `PropertiesToAbstract`.
 
 ## Key Features
@@ -16,8 +18,6 @@ The `PropertiesToLink` class resolves internal brace references (such as `{desig
 ## Initialization
 
 ```typescript
-import { PropertiesToLink, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToLink(items)
 transformer.to()
 ```

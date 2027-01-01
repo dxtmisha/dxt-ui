@@ -1,0 +1,58 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional-basic/Classes/ApiResponseEmulator - Эмуляция ответов API для тестов'/>
+
+# Класс ApiResponseEmulator
+
+Класс `ApiResponseEmulator` — **статический реестр эмуляторов ответов API**, предназначенный только для тестирования. Каждый эмулятор описывает эндпоинт и несколько именованных ответов, активный из них можно переключать во время работы. Реестр намеренно общий для всех SSR-запросов, поэтому не используйте его в продакшене.
+
+## Методы
+
+### Регистрация
+
+- `add(item: ApiResponseEmulatorItem | ApiResponseEmulatorList): void` — добавляет эмуляторы; эмулятор с тем же id заменяется.
+- `addResponse(id: string, code: string, response): boolean` — добавляет или переопределяет один именованный ответ и делает его активным.
+- `addResponses(id: string, responses: ApiResponseEmulatorResponses): boolean` — добавляет или переопределяет несколько именованных ответов.
+- `remove(id: string): boolean` — удаляет эмулятор и его активный выбор.
+- `reset(): void` — очищает все эмуляторы и выбранные ответы.
+
+### Активный ответ
+
+- `setResponse(id: string, code?: string): boolean` — выбирает активный ответ; `undefined` сбрасывает выбор. Возвращает `false`, если эмулятора или кода нет.
+- `setResponses(responses: ApiResponseEmulatorActiveMap): boolean` — выбирает ответы сразу для нескольких эмуляторов.
+- `resetActive(): void` — сбрасывает выбор, сохраняя эмуляторы.
+
+### Чтение
+
+- `isActive(): boolean` — зарегистрирован ли хотя бы один эмулятор.
+- `has(id: string): boolean` — существует ли эмулятор.
+- `get(id: string): ApiResponseEmulatorItem | undefined` — эмулятор по id.
+- `getList(): ApiResponseEmulatorList` — все эмуляторы.
+- `getInfo(id: string): ApiResponseEmulatorInfo | undefined` — сериализуемая в JSON сводка об одном эмуляторе.
+- `getInfoList(): ApiResponseEmulatorInfo[]` — сводки по всем эмуляторам.
+- `getResponse(id: string): ApiResponseItem | undefined` — элемент ответа с ленивой функцией ответа.
+- `getResponseList(): ApiResponseItem[]` — все элементы ответов.
+
+### Управление из браузера
+
+- `registerWindow(key?: string): void` — выставляет методы управления в `window` в DOM-окружении.
+
+## Пример
+
+```typescript
+import { ApiMethodItem, ApiResponseEmulator } from '@dxtmisha/functional-basic'
+
+ApiResponseEmulator.add({
+  id: 'user',
+  emulator: { path: '/api/user', method: ApiMethodItem.get },
+  responses: {
+    default: { name: 'John' },
+    empty: {}
+  }
+})
+
+// переключаем сценарий
+ApiResponseEmulator.setResponse('user', 'empty')
+
+ApiResponseEmulator.resetActive()
+```

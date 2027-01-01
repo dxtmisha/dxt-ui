@@ -1,0 +1,3 @@
+// md5:39c6c91f51b6c43002c240a1e64e17be true
+/** Creates a Nitro/H3 route handler for updating a CMS permission (PUT/PATCH `/permissions/:id`). @keywords cms, permission, update, handler, nitro, h3, route, crud */
+export declare function createCmsPermissionUpdateHandler(options?: CmsNitroHandlerOptions): EventHandlerWithFetch<EventHandlerRequest, Promise<CmsApiResponse<CmsDbCreatedOriginJson<CmsPermission>>>>;

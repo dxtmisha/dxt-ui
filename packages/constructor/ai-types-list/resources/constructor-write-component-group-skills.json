@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-write-component-group-skills.md",
+  "md5": "842e6ea12640c8cbf48a1bb825e34c18",
+  "name": "Task: Write Component Group Skills",
+  "description": "Writing `ui-*` usage skills and `constructor-*-mechanics` skills for groups of @dxtmisha/constructor components. Use when creating, updating or rechecking these skills, or after constructors are added or changed. For general skill format use `@dxtmisha/functional-basic:docs-write-ai-resources-skills.md`."
+}

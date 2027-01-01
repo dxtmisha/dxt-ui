@@ -13,7 +13,7 @@ When building components with the design system, instead of using standard `back
 
 .my-button {
   // Applying the system 'primary' color
-  @include styles.paletteBackgroundColor('--d1-sys-palette-primary');
+  @include styles.paletteBackground('--d1-sys-palette-primary');
 }
 ```
 
@@ -24,9 +24,9 @@ Using the `palette` mixin prefix ensures that the component's color will properl
 Below is the list of key mixins that all operate on this identical principle. As their sole parameter, they accept a **string representing the name of the system CSS variable**.
 
 - `paletteColor()` — Sets the text color (`color`).
-- `paletteBackgroundColor()` — Sets the background fill (`background-color`).
-- `paletteBorderColor()` — Sets the border (`border-color`).
-- `paletteOutlineColor()` — Sets an external outline (`outline-color`).
+- `paletteBackground()` — Sets the background fill (`background-color`).
+- `paletteBorder()` — Sets the border (`border-color`).
+- `paletteOutline()` — Sets an external outline (`outline-color`).
 - `paletteFill()` — Sets vector SVG fill regions (`fill`).
 - `paletteStroke()` — Sets vector SVG line strokes (`stroke`).
 
@@ -38,10 +38,10 @@ Below is the list of key mixins that all operate on this identical principle. As
   @include styles.paletteColor('--d1-sys-palette-error');
   
   // The background becomes the baseline surface color
-  @include styles.paletteBackgroundColor('--d1-sys-palette-surface');
+  @include styles.paletteBackground('--d1-sys-palette-surface');
   
   // The border will match the system outline configuration
-  @include styles.paletteBorderColor('--d1-sys-palette-outline');
+  @include styles.paletteBorder('--d1-sys-palette-outline');
 }
 ```
 
@@ -57,7 +57,7 @@ First, a configuration registry (`properties.scss`) dictates that a semantic nam
 For example, the semantic `primary` color in the light theme always translates to a contrast tier of **`600`**. By default, this tier links to a pure Blue (`--d1-ref-palette-blue-600`).
 
 ### Step 2: Mixin Compilation
-When you invoke `paletteBackgroundColor('--d1-sys-palette-primary')`, the SCSS preprocessor intercepts this string and checks it against the registry layer. 
+When you invoke `paletteBackground('--d1-sys-palette-primary')`, the SCSS preprocessor intercepts this string and checks it against the registry layer. 
 
 Rather than returning a flat blue color hex, the compiler yields a **smart cascading CSS variable pointer** that intrinsically locks your background to the `600` "basic" intensity:
 

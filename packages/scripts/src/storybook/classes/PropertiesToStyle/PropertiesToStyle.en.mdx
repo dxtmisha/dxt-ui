@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesToStyle Class
 
+> **Internal API.** `PropertiesToStyle` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesToStyle` class processes design tokens that support additional custom values, wrapping them into dedicated style structure nodes. It extends `PropertiesToAbstract`.
 
 ## Key Features
@@ -15,8 +17,6 @@ The `PropertiesToStyle` class processes design tokens that support additional cu
 ## Initialization
 
 ```typescript
-import { PropertiesToStyle, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToStyle(items)
 transformer.to()
 ```

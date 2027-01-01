@@ -1,6 +1,5 @@
-// md5:29d78b191004bcba8b6a13713c2aadc6 true
-import type { ConstrHrefProps } from '@dxtmiga/functional';
-/** Token properties for Button component. @keywords button tokens props */
+// md5:9aa16a189018b578c99c1a637da12ed7 true
+/** Token properties for the Button component. @keywords button tokens focus disabled selected readonly adaptive container inverse grid textAlign labelDir */
 type ButtonPropsToken = {
     focus?: boolean;
     disabled?: boolean;
@@ -11,16 +10,17 @@ type ButtonPropsToken = {
     inverse?: boolean;
     inverseContrast?: boolean;
     grid?: boolean;
-    textAlign?: 'left' | 'center' | 'right';
+    textAlign?: 'left' | 'center' | 'right' | 'between';
     labelDir?: 'ltr' | 'rtl';
 };
-/** Basic properties for Button component. @keywords button props basic */
+/** Basic properties of the Button component, combining label, enabled, icon, progress, skeleton, click, href and aria props. @keywords button props basic href icon progress skeleton aria label tag type */
 export type ButtonPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Progress extends ProgressPropsBasic = ProgressPropsBasic> = LabelProps & EnabledProps & IconTrailingPropsInclude<Icon> & ProgressPropsInclude<Progress> & SkeletonPropsInclude & EventClickProps & ConstrHrefProps & AriaLabelPropsInclude & {
-    /** HTML tag for the button container. @keywords tag html */
+    /** HTML tag used for the button container. */
     tag?: 'button' | 'a' | 'span' | string;
-    /** HTML type for the button element. @keywords type html */
+    /** HTML type attribute of the button element. */
     type?: 'button' | 'submit' | 'reset' | string;
 };
+/** Incoming properties of the Button component (basic properties merged with token properties). @keywords button props incoming */
 export type ButtonProps = ButtonPropsBasic & ButtonPropsToken;
-/** Default values for Button component properties. @keywords button defaults */
+/** Default values for Button properties. @keywords button defaults */
 export declare const defaultsButton: {};

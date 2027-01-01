@@ -1,0 +1,19 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/MapProvideInclude - Providing the map context'/>
+
+# MapProvideInclude Class
+
+The `MapProvideInclude` class **provides a `MapContext`** to child map parts through Vue `provide`; the callbacks delegate lazily to the subsystems of the master map.
+
+## Initialization
+
+`new MapProvideInclude(context)` — create it inside component `setup`. Children read the context with `MapContextInclude`.
+
+## Example
+
+```typescript
+import { MapProvideInclude, type MapContext } from '@dxtmisha/constructor'
+
+const setupMap = (context: MapContext) => new MapProvideInclude(context)
+```

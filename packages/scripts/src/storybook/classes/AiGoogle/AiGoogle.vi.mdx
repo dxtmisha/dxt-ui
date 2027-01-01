@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp AiGoogle
 
+> **API nội bộ.** `AiGoogle` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Một triển khai cấp cao về tích hợp Google Gemini AI. Lớp `AiGoogle` mở rộng từ `AiGoogleLite` và tự động khởi tạo với mã API và ID mô hình được chỉ định trong các tệp cấu hình của dự án.
 
 ## Tính năng chính
@@ -18,8 +20,6 @@ Một triển khai cấp cao về tích hợp Google Gemini AI. Lớp `AiGoogle`
 Khác với `AiGoogleLite`, lớp `AiGoogle` không yêu cầu tham số hàm khởi tạo vì nó lấy các cài đặt từ `getConfigAi()`.
 
 ```typescript
-import { AiGoogle } from '@dxtmisha/scripts'
-
 const ai = new AiGoogle()
 
 // Tùy chọn thay đổi mô hình nếu cần

@@ -1,0 +1,45 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/scripts/Classes/DesignTypesMakeFile - Файлы генерации деклараций типов'/>
+
+# Класс DesignTypesMakeFile
+
+Класс `DesignTypesMakeFile` отвечает за **файловую часть генерации типов**: сканирует временную и дистрибутивную директории, хранит кэшированные копии с MD5-заголовком и записывает результат.
+
+## Инициализация
+
+`new DesignTypesMakeFile(ai, dir?, dirDist?)`
+
+**Параметры:**
+
+- `ai: DesignTypesAi` — AI-помощник генерации.
+- `dir: string` — временная директория типов, по умолчанию из `PropertiesConfig`.
+- `dirDist: string` — директория сборки, по умолчанию из `PropertiesConfig`.
+
+## Методы
+
+### Чтение
+
+- `getListByFilter(): DesignTypesList` — файлы `.d.ts`.
+- `getListByFilterJs(): DesignTypesList` — файлы `.js`.
+- `getListCache(): DesignTypesList` — файлы `.d.ts` из директории кэша.
+- `getListAi(files: DesignTypesList): DesignTypesList` — файлы с очищенным содержимым из кэша.
+- `readFile(path: string, directory?: string): string | undefined` — читает один файл.
+
+### Запись
+
+- `toOneFile(list: DesignTypesList): string` — объединяет файлы в одну строку с комментарием пути перед каждым.
+- `save(content: string): void` — сохраняет сгенерированное содержимое.
+- `saveFile(item: DesignTypesItem, isProcessed?: boolean): void` — кэширует один файл с MD5-заголовком.
+- `saveList(files: DesignTypesList): DesignTypesList` — кэширует файлы и возвращает новые, изменённые и ещё не обработанные ИИ.
+
+## Пример
+
+```typescript
+import { DesignTypesMakeFile } from '@dxtmisha/scripts'
+
+const file = new DesignTypesMakeFile(ai)
+const changed = file.saveList(file.getListByFilter())
+
+file.save(file.toOneFile(file.getListAi(changed)))
+```

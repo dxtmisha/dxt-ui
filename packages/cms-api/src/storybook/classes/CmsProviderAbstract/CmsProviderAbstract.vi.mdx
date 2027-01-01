@@ -60,6 +60,10 @@ export class CustomProvider extends CmsProviderAbstract {
 - `protected loadSdk<TModule>(importer: () => Promise<TModule>, packageName: string): Promise<TModule>` — nhập động gói SDK tùy chọn hoặc mô-đun tích hợp Node.js và bọc lỗi thiếu gói thành mã `'config'`.
 - `protected normalizePrefix(prefix?: unknown): string` — loại bỏ dấu gạch chéo POSIX/Windows thừa, khoảng trắng, phân đoạn dấu chấm (`'.'`, `'..'`) và phân đoạn chứa byte NUL khỏi tiền tố tùy chọn.
 
+### Kiểm tra tĩnh
+
+- `static isProvider<TProvider>(value: unknown): value is TProvider` — Kiểm tra giá trị có thực thi giao diện provider với phương thức `toInitOptions()` hay không.
+
 ## Kiểu dữ liệu
 
 ### CmsProviderBaseOptions

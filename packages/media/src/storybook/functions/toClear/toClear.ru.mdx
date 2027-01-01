@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `toClear`
 
+> **Внутренний API.** `toClear` используется внутри `@dxtmisha/media` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Вспомогательная функция для предварительной очистки и нормализации URL-адресов и никнеймов. Удаляет веб-протоколы (`http`, `https`), относительные слэши (`//`, `///`), префиксы поддомена `www.` и начальные символы `@`, приводя доменную часть к нижнему регистру и строго сохраняя регистр путей, параметров запроса и никнеймов.
 
 ## Обзор
@@ -31,8 +33,6 @@ import { Meta } from '@storybook/addon-docs/blocks'
 ## Примеры использования
 
 ```typescript
-import { toClear } from '@dxtmisha/media'
-
 // Очистка стандартных веб-протоколов (http / https)
 toClear('https://github.com/dxtmisha') // 'github.com/dxtmisha'
 toClear('http://github.com/dxtmisha') // 'github.com/dxtmisha'
@@ -83,4 +83,3 @@ toClear('   ') // ''
 toClear(0) // '0'
 toClear(12345) // '12345'
 ```
-

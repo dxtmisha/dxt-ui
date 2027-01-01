@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp Styles
 
+> **API nội bộ.** `Styles` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `Styles` là bộ điều phối trung tâm để tạo tất cả các tệp hệ thống liên quan đến style trong hệ thống thiết kế. Nó quản lý việc khởi tạo các biến gốc, các lớp cơ sở, các thuộc tính SCSS và các thiết lập style cụ thể cho từng thiết kế.
 
 ## Các tính năng chính
@@ -20,8 +22,6 @@ Lớp `Styles` là bộ điều phối trung tâm để tạo tất cả các t�
 Khởi tạo bộ điều phối `Styles`. Nó quản lý nội bộ một phiên bản `Properties` để truy xuất dữ liệu thiết kế.
 
 ```typescript
-import { Styles } from '@dxtmisha/scripts'
-
 const orchestrator = new Styles()
 orchestrator.make()
 ```

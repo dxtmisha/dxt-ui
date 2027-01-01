@@ -1,4 +1,4 @@
-// md5:c93dfbae06199c7e9a8c5cce00ba4447 true
-import type { CmsInitOptions } from '@dxtmisha/cms-api';
-/** Normalizes a PostgreSQL connection string into a `CmsInitOptions` partial object, returning an empty object if omitted or blank. @keywords postgres, connectionString, CmsInitOptions, normalize, config */
-export declare function resolveCmsConnection(connectionString?: string | null): Pick<CmsInitOptions, 'connectionString'>;
+// md5:012fb4f42998fb2ffc4620caa9fc81d6 true
+import type { CmsApiInitOptions } from '@dxtmicha/cms-api';
+/** Normalizes a PostgreSQL connection string into an object for spreading into `CmsApiInitOptions`; returns an empty object when omitted, non-string, empty, or whitespace-only. @keywords resolve connection string postgres cms init */
+export declare function resolveCmsConnection(connectionString?: string | null): Pick<CmsApiInitOptions, 'connectionString'>;

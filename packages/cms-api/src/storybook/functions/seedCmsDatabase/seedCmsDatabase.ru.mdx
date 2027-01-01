@@ -8,6 +8,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 **Параметры:**
 - `database: CmsDbExecutor` — типизированный экземпляр базы данных Drizzle или активная транзакция.
+- `options?: CmsSeedOptions` — Дополняет или переопределяет значения по умолчанию: `createdOrigins`, `permissions`, `roles`, `adminUser`.
 
 **Возвращает:** `Promise<CmsSeedResult>` — объект со списками сохранённых записей `createdOrigins`, `permissions`, `roles` и записью `adminUser` (без `passwordHash`).
 

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesSeparator
 
+> **API nội bộ.** `PropertiesSeparator` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesSeparator` được thiết kế để tự động chuyển đổi cấu trúc phẳng của các token có tên phức hợp (sử dụng dấu phân cách) thành cấu trúc phân cấp của các đối tượng lồng nhau. Điều này cho phép tổ chức thuộc tính một cách logic, ví dụ: biến `button.primary.background` thành `{ button: { primary: { background: ... } } }`.
 
 ## Các tính năng chính
@@ -18,8 +20,6 @@ Lớp `PropertiesSeparator` được thiết kế để tự động chuyển đ
 Lớp này cung cấp các phương thức tĩnh, vì vậy không cần phải khởi tạo thông qua `new`.
 
 ```typescript
-import { PropertiesSeparator } from '@dxtmisha/scripts'
-
 // Sử dụng các phương thức tĩnh
 const results = PropertiesSeparator.to(rawProperties)
 ```
@@ -81,8 +81,6 @@ Quá trình chuyển đổi trong `PropertiesSeparator` bao gồm các bước s
 
 ### Nhóm các màu sắc bảng màu (Palette)
 ```typescript
-import { PropertiesSeparator } from '@dxtmisha/scripts'
-
 const flatPalette = {
   'blue.50': { value: '#eef' },
   'blue.100': { value: '#ccf' }

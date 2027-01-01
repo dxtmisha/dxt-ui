@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesToSort Class
 
+> **Internal API.** `PropertiesToSort` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesToSort` class orders and sorts elements in the design token tree according to predefined rules, categories, variables, and names. It extends `PropertiesToAbstract`.
 
 ## Key Features
@@ -16,8 +18,6 @@ The `PropertiesToSort` class orders and sorts elements in the design token tree 
 ## Initialization
 
 ```typescript
-import { PropertiesToSort, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToSort(items)
 transformer.to()
 ```

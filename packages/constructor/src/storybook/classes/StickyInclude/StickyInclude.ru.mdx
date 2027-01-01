@@ -141,6 +141,11 @@ sticky.onScroll()
 - `protected stop(): void` — Останавливает все слушатели прокрутки и изменения размера, сбрасывает `scrollTimeout`, удаляет CSS-переменные и `data`-атрибуты и очищает `activeElement`.
 - `protected stopWatchers(): void` — Останавливает и очищает все зарегистрированные `WatchStopHandle`.
 
+### Определение контейнера прокрутки
+
+- `static isPage(target?: HTMLElement | Window): boolean` — Проверяет, прокручивает ли цель саму страницу.
+- `static getScrollport(element?: HTMLElement): HTMLElement | Window` — Возвращает блок, к которому привязано CSS sticky-позиционирование элемента, пропуская блоки с `overflow-y: clip`.
+
 ## Типы
 
 ### StickyScrollBottomPropsInclude

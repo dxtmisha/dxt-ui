@@ -1,0 +1,20 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/FormattedDesignAbstract - Base design of formatted values'/>
+
+# FormattedDesignAbstract Class
+
+The `FormattedDesignAbstract` class extends `DesignConstructorAbstract` and **renders a formatted string in a `span`**, keeping the injected formatter and the root bindings. It is the base of the `Formatted*` designs such as `FormattedUnit` and `FormattedPlural`.
+
+## Initialization
+
+`protected constructor(name, props, options, ItemConstructor)` — `ItemConstructor` is the formatter class; it must provide a string `item`.
+
+## Methods
+
+- `protected readonly item: Formatter` — formatter instance.
+- `protected initRender(): VNode` — renders the value and forwards the attributes.
+
+## Example
+
+A new formatted component passes its formatter class to the base constructor from its own `Design` class.

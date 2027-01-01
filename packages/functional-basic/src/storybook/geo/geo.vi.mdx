@@ -14,13 +14,13 @@ import { Geo } from '@dxtmisha/functional-basic'
 
 // Cài đặt toàn cục
 Geo.set('vi-VN', true)      // Thiết lập locale và lưu lại
-Geo.setTimezone('+07:00')   // Ghi đè múi giờ
+Geo.setTimezone(420)       // Ghi đè múi giờ
 Geo.getCountry()            // 'VN'
 
 // Dữ liệu tham khảo
 const list = Geo.getList()  // Danh sách đầy đủ quốc gia và ngôn ngữ
 const current = Geo.getItem() // Đối tượng dữ liệu locale hiện tại
-const hasJP = Geo.hasCountry('JP') // Kiểm tra hỗ trợ quốc gia
+const hasJP = Geo.getList().some(item => item.country === 'JP') // Kiểm tra hỗ trợ quốc gia
 ```
 
 ## Định dạng (GeoIntl)
@@ -44,7 +44,7 @@ intl.relativeLimit(pastDate, 7)     // Tương đối (tới 7 ngày) hoặc tuy
 intl.plural(5, 'quả táo|quả táo')   // Chia số nhiều
 intl.sizeFile(1024 * 1024)          // '1 MB'
 intl.sort(['táo', 'Voi', 'chuối'])  // Sắp xếp thông minh theo locale
-intl.displayNames('DE', 'region')   // 'Đức' (đã địa phương hóa)
+intl.display('DE', 'region')       // 'Đức' (đã địa phương hóa)
 ```
 
 ## Cờ quốc gia (GeoFlag)
@@ -74,21 +74,21 @@ const { item, phone } = GeoPhone.getByPhone('84900123456')
 // item — dữ liệu VN, phone — số đã làm sạch
 
 // Định dạng
-GeoPhone.toMask(phone, item.mask) // '+84 (900) 123-456'
-GeoPhone.clear(' +84 (900) 123-456 ') // '84900123456' (làm sạch)
+GeoPhone.getByPhoneFull('84900123456').format // '+84 (900) 123-456'
+GeoPhone.cleanPhone(' +84 (900) 123-456 ') // '84900123456' (làm sạch)
 ```
 
 ## Danh sách (Formatters)
 Chuyển đổi hàng loạt mảng đối tượng. Tự động tạo các thuộc tính mới với hậu tố `Format`.
 
 ```javascript
-import { Formatters } from '@dxtmisha/functional-basic'
+import { Formatters, FormattersType } from '@dxtmisha/functional-basic'
 
 const options = {
-  price: { type: 'currency', options: 'VND' },
-  birthday: { type: 'date' },
-  'user.name': { type: 'name' }, // Kết hợp firstName/lastName
-  count: { type: 'plural', options: 'quả|quả' },
+  price: { type: FormattersType.currency, options: { options: 'VND' } },
+  birthday: { type: FormattersType.date },
+  name: { type: FormattersType.name, options: { firstPropName: 'firstName', lastPropName: 'lastName' } }, // Kết hợp firstName/lastName
+  count: { type: FormattersType.plural, options: { words: 'quả|quả' } },
   status: { 
     transformation: (v) => v === 1 ? 'Ok' : 'Lỗi' 
   }

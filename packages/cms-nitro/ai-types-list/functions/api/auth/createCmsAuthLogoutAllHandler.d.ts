@@ -1,5 +1,5 @@
-// md5:f96b7c6706f05fe3647707b7717cf19d true
-import { type EventHandlerRequest, type EventHandlerWithFetch } from 'nitro/h3';
+// md5:ba09e1b02b8feba3ebbf8eb1a4ec3329 true
+import type { EventHandlerRequest, EventHandlerWithFetch } from 'nitro/h3';
 import { type ApiCmsAuthLogoutAllData, type CmsApiResponse } from '@dxtmisha/cms-api';
-/** Creates a Nitro/H3 route handler (`POST /auth/logout-all`) that revokes all active CMS user sessions and clears auth cookies via `apiCmsAuthLogoutAll`. @keywords cms auth logout-all session revocation nitro h3 handler */
+/** Creates a Nitro/H3 route handler for revoking all active CMS user sessions (`POST /auth/logout-all`), delegating session revocation and cookie cleanup to `apiCmsAuthLogoutAll`. @keywords cms auth logout all sessions revoke handler nitro h3 */
 export declare function createCmsAuthLogoutAllHandler(options?: CmsNitroAuthHandlerOptions): EventHandlerWithFetch<EventHandlerRequest, Promise<CmsApiResponse<ApiCmsAuthLogoutAllData>>>;

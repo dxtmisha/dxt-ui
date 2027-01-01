@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesFile
 
+> **API nội bộ.** `PropertiesFile` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesFile` là một tiện ích tĩnh toàn diện được thiết kế để điều phối tất cả các tác vụ liên quan đến hệ thống tệp trong bộ công cụ hệ thống thiết kế. Nó cung cấp một giao diện không phụ thuộc vào nền tảng để thao tác đường dẫn, IO đồng bộ và quản lý thư mục đệ quy, đảm bảo rằng việc khám phá tệp và lưu trữ dữ liệu luôn nhất quán trên các hệ điều hành và môi trường phát triển khác nhau.
 
 ## Các tính năng chính
@@ -19,8 +21,6 @@ Lớp `PropertiesFile` là một tiện ích tĩnh toàn diện được thiết
 Là một lớp tĩnh, `PropertiesFile` tự khởi tạo và sẵn sàng sử dụng ngay khi import.
 
 ```typescript
-import { PropertiesFile } from '@dxtmisha/scripts'
-
 // Kiểm tra xem cấu hình có tồn tại không
 if (PropertiesFile.is('design-ui.json')) {
   const config = PropertiesFile.readFile('design-ui.json')

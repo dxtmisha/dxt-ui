@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # DesignStructureStyles Class
 
+> **Internal API.** `DesignStructureStyles` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `DesignStructureStyles` class is responsible for converting a component's structural design tokens into a standardized array of CSS property strings. By leveraging the `StylesProperties` engine, it ensures that every component inherits its base visual identity directly from the design system's central theme configuration.
 
 ## Key Features
@@ -21,8 +23,6 @@ To initialize the style compiler, provide the identifier of the component whose 
 - `component: string` — The identifier of the component (e.g., `'button'`).
 
 ```typescript
-import { DesignStructureStyles } from '@dxtmisha/scripts'
-
 const compiler = new DesignStructureStyles('button')
 const stylesArray = compiler.get()
 ```

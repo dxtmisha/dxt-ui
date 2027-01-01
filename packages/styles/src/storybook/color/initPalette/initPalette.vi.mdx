@@ -4,11 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `initPalette`
 
-Mixin khởi tạo biến `--sys-palette-color`, đóng vai trò là tham chiếu cốt lõi cho các kiểu dựa trên bảng màu.
-
-**Tham số:**
-- `$color: Color | String` — giá trị màu cần khởi tạo.
-- `$important: Boolean` [false] — nếu `true`, thêm `!important`.
+Mixin đặt lại `--sys-color-opacity`, `--sys-background-opacity` và `--sys-gradient-opacity` về `initial`. Không có tham số.
 
 ## Ví dụ
 
@@ -16,6 +12,6 @@ Mixin khởi tạo biến `--sys-palette-color`, đóng vai trò là tham chiế
 @use '@dxtmisha/styles';
 
 .local-theme {
-  @include styles.initPalette(#ff0000);
+  @include styles.initPalette;
 }
 ```

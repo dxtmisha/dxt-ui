@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesToState
 
+> **API nội bộ.** `PropertiesToState` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesToState` xử lý các trạng thái token thiết kế (kiểu `PropertyType.state`) và chuyển đổi tên của chúng thành các bộ chọn bổ trợ (modifier selectors) SCSS (như `&--state` hoặc `&.parent--state`). Lớp này kế thừa từ `PropertiesToAbstract`.
 
 ## Các tính năng chính
@@ -15,8 +17,6 @@ Lớp `PropertiesToState` xử lý các trạng thái token thiết kế (kiểu
 ## Khởi tạo
 
 ```typescript
-import { PropertiesToState, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToState(items)
 transformer.to()
 ```

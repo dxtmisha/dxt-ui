@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `toClear`
 
+> **Internal API.** `toClear` is used inside `@dxtmisha/media` and is not exported by the package, so it cannot be imported from it.
+
 A utility function for sanitizing and normalizing URLs and usernames. Strips web protocols (`http`, `https`), protocol slashes (`//`, `///`), `www.` subdomains, and leading `@` characters, converting the domain portion to lowercase while strictly preserving the casing of paths, queries, and user handles.
 
 ## Overview
@@ -31,8 +33,6 @@ When processing user input in social profile fields, users often provide data in
 ## Usage Examples
 
 ```typescript
-import { toClear } from '@dxtmisha/media'
-
 // Standard web protocols (http / https)
 toClear('https://github.com/dxtmisha') // 'github.com/dxtmisha'
 toClear('http://github.com/dxtmisha') // 'github.com/dxtmisha'
@@ -83,4 +83,3 @@ toClear('   ') // ''
 toClear(0) // '0'
 toClear(12345) // '12345'
 ```
-

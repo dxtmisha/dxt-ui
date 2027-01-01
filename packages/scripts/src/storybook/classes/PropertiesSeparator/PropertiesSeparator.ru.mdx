@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс PropertiesSeparator
 
+> **Внутренний API.** `PropertiesSeparator` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PropertiesSeparator` предназначен для автоматического преобразования плоской структуры токенов с составными именами (использующими разделители) в иерархическую структуру вложенных объектов. Это позволяет организовывать свойства логически, например, превращая `button.primary.background` в `{ button: { primary: { background: ... } } }`.
 
 ## Ключевые особенности
@@ -18,8 +20,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 Класс предоставляет статические методы, поэтому его не нужно инициализировать через `new`.
 
 ```typescript
-import { PropertiesSeparator } from '@dxtmisha/scripts'
-
 // Использование статических методов
 const results = PropertiesSeparator.to(rawProperties)
 ```
@@ -81,8 +81,6 @@ const nestedProperties = PropertiesSeparator.to({
 
 ### Группировка цветов палитры
 ```typescript
-import { PropertiesSeparator } from '@dxtmisha/scripts'
-
 const flatPalette = {
   'blue.50': { value: '#eef' },
   'blue.100': { value: '#ccf' }

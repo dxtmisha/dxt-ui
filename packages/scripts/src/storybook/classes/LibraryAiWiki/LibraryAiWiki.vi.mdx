@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp LibraryAiWiki
 
+> **API nội bộ.** `LibraryAiWiki` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `LibraryAiWiki` chịu trách nhiệm tạo ra các tệp cần thiết để hiển thị danh sách các thành phần UI trong AI Wiki. Nó xác định các thành phần có triển khai AI Wiki và tạo ra cả tệp dữ liệu thư viện và thành phần Vue để hiển thị chúng.
 
 ## Các tính năng chính
@@ -20,8 +22,6 @@ Khởi tạo `LibraryAiWiki` bằng cách cung cấp một thực thể `Library
 - `items: LibraryItems` — một đối tượng để làm việc với danh sách các thành phần và cung cấp chức năng ghi tệp.
 
 ```typescript
-import { LibraryItems, LibraryAiWiki } from '@dxtmisha/scripts'
-
 const items = new LibraryItems()
 const aiWiki = new LibraryAiWiki(items)
 

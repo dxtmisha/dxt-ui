@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesToAbstract
 
+> **API nội bộ.** `PropertiesToAbstract` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesToAbstract` đóng vai trò là nền tảng cho tất cả các quy trình chuyển đổi thuộc tính (token) trong hệ thống. Nó xác định một vòng đời chuyển đổi chung, từ khởi tạo dữ liệu đến duy trì bộ nhớ đệm (cache).
 
 ## Các tính năng chính
@@ -19,8 +21,6 @@ Vì đây là một lớp trừu tượng (abstract class), nó không thể đ�
 **Ví dụ về triển khai lớp con:**
 
 ```typescript
-import { PropertiesToAbstract, PropertiesItems } from '@dxtmisha/scripts'
-
 class MyPropertiesTransformer extends PropertiesToAbstract {
   protected readonly FILE_CACHE = 'my-cache-file.json'
 
@@ -58,8 +58,6 @@ Một thuộc tính trừu tượng xác định đường dẫn tệp nơi lưu
 
 ### Tạo một bộ chuyển đổi tùy chỉnh (Custom Transformer)
 ```typescript
-import { PropertiesToAbstract, PropertiesItems } from '@dxtmisha/scripts'
-
 export class PropertiesToCustom extends PropertiesToAbstract {
   protected readonly FILE_CACHE = 'custom-tokens.json'
 

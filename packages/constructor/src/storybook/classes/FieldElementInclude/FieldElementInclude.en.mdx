@@ -40,6 +40,9 @@ const elementItem = new FieldElementInclude({ name: 'password' }, inputRef)
 - `get(): HTMLInputElement | undefined` — Returns the unwrapped native `HTMLInputElement` from `element.input`, `element.elementHtml`, or the direct DOM node, or `undefined` when unmounted (`null` is normalized to `undefined`).
 - `getElement(): Ref<FieldElementInput>` — Returns the original Vue `Ref<FieldElementInput>`.
 - `clear(): this` — Calls `element.clear()` when the wrapped ref exposes a `clear` function and returns `this` for chaining.
+- `focus(selector?: string): void` — Moves keyboard focus to the field control.
+- `static focusElement(target: FieldElementInput, selector?: string): void` — Focuses the resolved DOM control or the first matching descendant.
+- `static resolveElement(target: FieldElementInput): HTMLInputElement | undefined` — Unwraps the native input from a DOM node or component expose (`input` or `elementHtml`).
 
 ### Element Lookup
 

@@ -35,7 +35,7 @@ Nếu bạn cần thực hiện một hành động dựa trên sự kiện (ví
 ```typescript
 import { useApiPost } from '@dxtmisha/functional'
 
-const { send, loading } = useApiPost('api/save')
+const { send, loading } = useApiPost({ path: 'api/save' })
 
 const onSave = async () => {
   await send({ data: { name: 'Dxt' } })

@@ -1,0 +1,21 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/MapScaleMath - Tính thước tỷ lệ bản đồ'/>
+
+# Lớp MapScaleMath
+
+Lớp `MapScaleMath` chứa các **phép tính trắc địa cho thước tỷ lệ** theo phép chiếu Web Mercator.
+
+## Phương thức
+
+- `static getMetersPerPixel(latitude: number, zoom: number): number` — độ phân giải mặt đất, mét trên mỗi pixel CSS.
+- `static getRoundNumber(value: number): number` — làm tròn xuống 1, 2 hoặc 5 nhân lũy thừa của 10.
+- `static calculate(latitude, zoom, maxWidthPixels?, unit?): MapScaleBarResult` — khoảng cách làm tròn, độ rộng thước và nhãn theo hệ mét hoặc hệ Anh.
+
+## Ví dụ
+
+```typescript
+import { MapScaleMath } from '@dxtmisha/constructor'
+
+const scale = MapScaleMath.calculate(21.03, 12, 100, 'metric')
+```

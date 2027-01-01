@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/PluginComponents - Automatic component imports'/>
+
+# PluginComponents Class
+
+The `PluginComponents` class **injects component imports** into Vue SFC files based on the components they use.
+
+## Initialization
+
+`new PluginComponents(code, pluginData)`
+
+## Methods
+
+- `make(): void` — scans the file and adds the missing imports.
+
+## Example
+
+```typescript
+import { PluginCode, PluginComponents } from '@dxtmisha/constructor'
+
+const code = new PluginCode(id, source)
+
+new PluginComponents(code, data).make()
+```

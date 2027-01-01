@@ -1,0 +1,40 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/ChartMath - Математические помощники графиков'/>
+
+# Класс ChartMath
+
+Класс `ChartMath` содержит **чистые статические помощники** для расчётов графиков: нормализацию, границы, округление и правила видимости.
+
+## Методы
+
+### Проверки
+
+- `isDataPointNull(point) / isNullValue(value)` — является ли точка или значение разрывом.
+- `isSeriesList(data)` — является ли ввод списком серий.
+- `isIndexVisible(index, length, visibilityMode) / isShowGridLine(item, forceShow?)` — правила видимости.
+
+### Границы и нормализация
+
+- `getMinValueByList / getMaxValueByList(axis, data)` — границы списка точек.
+- `getMinValueBySeries / getMaxValueBySeries(axis, seriesList)` — границы по всем сериям.
+- `getSumMaxValueBySeries(keyAxis, valueAxis, seriesList)` — максимальная накопленная сумма.
+- `getMinMax(value) / normalizeSeriesList(data, fallbackType?)` — канонический вид значений и серий.
+- `getGridLinesX / getGridLinesY(list, forceShow?)` — пользовательские линии сетки с корректной координатой.
+
+### Округление и геометрия
+
+- `roundByStep(value, step?) / getRoundStep(value, roundDown?) / getRoundValue(range, segments)` — округление до «ровных» шагов.
+- `getFractionDigits(step) / getPaddingFactor(padding) / sanitizeResolution(resolution?, fallback?)` — значения для форматирования и размеров.
+- `getControlPoints(point, pointPrevious)` — контрольные точки кривой Безье.
+- `getUniqueKey(baseKey, usedKeys)` — уникальный ключ VNode.
+
+## Пример
+
+```typescript
+import { ChartMath } from '@dxtmisha/constructor'
+
+ChartMath.roundByStep(12.34) // 12.3
+ChartMath.getMinMax([4, 9])
+ChartMath.isNullValue(null) // true
+```

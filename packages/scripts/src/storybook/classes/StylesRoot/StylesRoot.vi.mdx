@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp StylesRoot
 
+> **API nội bộ.** `StylesRoot` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `StylesRoot` chịu trách nhiệm tạo khối CSS `:root` toàn cục từ các token thiết kế. Nó chuyển đổi các token thành các biến CSS và giải quyết các biểu thức `calc()` phức tạp một cách thông minh để đảm bảo tính tương thích của trình duyệt.
 
 ## Các tính năng chính
@@ -21,8 +23,6 @@ Lớp `StylesRoot` chịu trách nhiệm tạo khối CSS `:root` toàn cục t�
 - `items: PropertiesItems` — một đối tượng để làm việc với danh sách các thuộc tính thiết kế.
 
 ```typescript
-import { StylesRoot, PropertiesItems } from '@dxtmisha/scripts'
-
 // 1. Khởi tạo PropertiesItems
 const items = new PropertiesItems(designData)
 

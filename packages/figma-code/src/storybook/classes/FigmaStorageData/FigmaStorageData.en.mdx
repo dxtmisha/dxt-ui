@@ -41,6 +41,8 @@ const dataContainer = new FigmaStorageData<string>('user-name', 3600)
 ### Modifiers
 
 - `set(value?: T, age?: number): this` — Manually sets both value and age.
+- `setAge(age?: number): this` — Sets the update time.
+- `setValue(value?: T): this` — Sets the value.
 - `setByObject(value?: FigmaStorageDataValue<T>): this` — Sets data from a storage object.
 - `update(value?: T): this` — Updates the value and sets the age to the current timestamp.
 - `remove(): this` — Clears the value and age.

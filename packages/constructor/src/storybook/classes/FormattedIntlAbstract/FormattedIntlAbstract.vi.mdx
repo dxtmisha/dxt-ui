@@ -1,0 +1,15 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/FormattedIntlAbstract - Logic cơ sở định dạng theo locale'/>
+
+# Lớp FormattedIntlAbstract
+
+Lớp `FormattedIntlAbstract` kế thừa `DesignLogicAbstract` và cung cấp **formatter theo locale dùng chung** cho component có prop tùy chọn `language`. Đây là nền tảng của `FormattedGeo`, `FormattedPlural` và các lớp tương tự.
+
+## Phương thức
+
+- `protected getIntl(): GeoIntl` — formatter theo `props.language`, hoặc theo locale toàn cục phản ứng.
+
+## Ví dụ
+
+Kế thừa lớp và gọi `getIntl()` bên trong `computed` để giá trị cập nhật khi đổi locale.

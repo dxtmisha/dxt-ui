@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp LibraryMedia
 
+> **API nội bộ.** `LibraryMedia` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `LibraryMedia` chịu trách nhiệm tạo các tệp kết nối cho dữ liệu phương tiện (chủ yếu là biểu tượng) và điểm nhập phong cách (style) chính cho dự án hệ thống thiết kế. Điều này đảm bảo rằng các tài nguyên được lập chỉ mục và tối ưu hóa để sử dụng trong thư viện.
 
 ## Các tính năng chính
@@ -21,8 +23,6 @@ Lớp `LibraryMedia` chịu trách nhiệm tạo các tệp kết nối cho dữ
 - `items: LibraryItems` — một đối tượng để làm việc với danh sách các thành phần và quản lý việc ghi tệp.
 
 ```typescript
-import { LibraryMedia, LibraryItems } from '@dxtmisha/scripts'
-
 // 1. Khởi tạo LibraryItems
 const items = new LibraryItems()
 

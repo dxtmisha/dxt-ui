@@ -16,6 +16,6 @@ Returns the request options. If the provided option is a string, it returns an o
 import { getOptions } from '@dxtmisha/functional'
 
 console.log(getOptions('POST')) // { method: 'POST' }
-console.log(getOptions({ method: 'GET', cache: true })) // { method: 'GET', cache: true }
+console.log(getOptions({ method: 'GET', cache: 60 })) // { method: 'GET', cache: 60 }
 console.log(getOptions()) // {}
 ```

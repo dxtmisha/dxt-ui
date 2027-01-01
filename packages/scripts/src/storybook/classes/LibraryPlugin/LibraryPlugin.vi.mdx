@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp LibraryPlugin
 
+> **API nội bộ.** `LibraryPlugin` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `LibraryPlugin` chịu trách nhiệm tạo điểm nhập (entry point) cho plugin Vite của thư viện hệ thống thiết kế. Plugin này tạo điều kiện thuận lợi cho việc tích hợp tự động các thành phần, các biến phong cách và cấu hình thiết kế vào quá trình xây dựng (build) của Vite.
 
 ## Các tính năng chính
@@ -21,8 +23,6 @@ Lớp `LibraryPlugin` chịu trách nhiệm tạo điểm nhập (entry point) c
 - `items: LibraryItems` — một đối tượng để làm việc với danh sách các thành phần và quản lý việc ghi tệp.
 
 ```typescript
-import { LibraryPlugin, LibraryItems } from '@dxtmisha/scripts'
-
 // 1. Khởi tạo LibraryItems
 const items = new LibraryItems()
 
@@ -65,5 +65,3 @@ export function uiDxtVitePlugin(
   ).init()
 }
 ```
-
-

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс StylesRoot
 
+> **Внутренний API.** `StylesRoot` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `StylesRoot` отвечает за генерацию глобального блока CSS `:root` из токенов дизайна. Он преобразует токены в CSS-переменные и интеллектуально разрешает сложные выражения `calc()` для обеспечения совместимости с браузерами.
 
 ## Ключевые возможности
@@ -21,8 +23,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `items: PropertiesItems` — объект для работы со списком свойств дизайна.
 
 ```typescript
-import { StylesRoot, PropertiesItems } from '@dxtmisha/scripts'
-
 // 1. Инициализация PropertiesItems
 const items = new PropertiesItems(designData)
 

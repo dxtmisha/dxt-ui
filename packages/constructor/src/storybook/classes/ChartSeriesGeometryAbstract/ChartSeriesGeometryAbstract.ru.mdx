@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/ChartSeriesGeometryAbstract - Базовый класс геометрии серий'/>
+
+# Класс ChartSeriesGeometryAbstract
+
+Класс `ChartSeriesGeometryAbstract` объединяет для классов геометрии серий **ленивый контекст графика и проверки SVG-вьюпорта**.
+
+## Инициализация
+
+`constructor(props, context: () => ChartContextInclude)` — входные данные сохраняются без обращения к контексту.
+
+## Методы
+
+- `get viewBox(): string` — значение SVG `viewBox`.
+- `hasViewBox(): boolean` — имеет ли вьюпорт положительные размеры.
+
+## Пример
+
+```typescript
+import { ChartSeriesGeometryAbstract } from '@dxtmisha/constructor'
+
+class DotsGeometry extends ChartSeriesGeometryAbstract<{ data: number[] }> {
+  get count(): number {
+    return this.hasViewBox() ? this.props.data.length : 0
+  }
+}
+```

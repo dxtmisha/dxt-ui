@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс AiClaudeCliLite
 
+> **Внутренний API.** `AiClaudeCliLite` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `AiClaudeCliLite` представляет собой легковесную реализацию `AiAbstract`, взаимодействующую с официальным инструментом Claude CLI путем прямого запуска без системной оболочки (shell). Он управляет временными файлами промптов с помощью `ApiTmp`, чтобы обойти ограничения на длину аргументов терминала.
 
 ## Ключевые особенности
@@ -22,8 +24,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `model: string` — начальный идентификатор модели.
 
 ```typescript
-import { AiClaudeCliLite } from '@dxtmisha/scripts'
-
 const ai = new AiClaudeCliLite(process.env.ANTHROPIC_API_KEY, 'claude-3-5-sonnet-20241022')
 ```
 

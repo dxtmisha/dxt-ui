@@ -136,6 +136,10 @@ await CmsStorage.clear('auth:rate-limit')
 await CmsStorage.clear()
 ```
 
+### Đọc một lần
+
+- `CmsStorage.consume<T>(key?: unknown, group?: string | null): Promise<T | undefined>` — Đọc mục đã lưu và xóa nó trong cùng một thao tác.
+
 ## Kiểu dữ liệu
 
 ### `CmsStorageGetListener`

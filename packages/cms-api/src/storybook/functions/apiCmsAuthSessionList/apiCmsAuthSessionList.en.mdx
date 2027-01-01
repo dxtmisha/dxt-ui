@@ -10,7 +10,6 @@ Authenticates the caller via `CmsAuth.authenticate()` and returns the list of ac
 - `options: CmsAuthResolveOptions = {}` — Optional session resolution and touch settings:
   - `token?: string | null` — Optional explicit opaque session token overriding `CookieStorage`.
   - `skipTouch?: boolean` — Whether to skip extending sliding session expiration on this request (defaults to `false`).
-- `authConfig?: CmsAuthConfig` — Optional `CmsAuth` configuration overrides.
 - `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager.
 
 **Returns:** `Promise<CmsApiResponse<CmsSessionPublicItem[]>>` — Discriminated union resolving to:

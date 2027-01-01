@@ -1,22 +1,20 @@
-// md5:6196612d27b3a5e1ffe4c524321c5d52 true
-import { type ZipFileData, type ZipOptions } from '../types/zipTypes';
-
-/** Creates and manages ZIP archives. @keywords zip, archive, compression, deflate */
+// md5:0121167792cb30e44ea31029911578d8 true
+/** ZIP archive builder and manager. @keywords zip archive create manage download */
 export declare class Zip {
-    /** Initializes a new ZIP archive instance. @keywords zip, archive, constructor */
+    /** Creates a ZIP archive instance with optional options. @keywords zip constructor archive options */
     constructor(name: string, options?: ZipOptions);
-    /** Checks whether the archive contains any data. @keywords has_data, check, zip */
+    /** Checks whether the archive contains at least one file. @keywords zip has files empty check */
     is(): boolean;
-    /** Generates and returns the compiled ZIP buffer. @keywords buffer, export, binary, uint8array */
+    /** Returns compiled ZIP archive bytes, or undefined when empty. @keywords zip buffer bytes get compile */
     get(): Uint8Array | undefined;
-    /** Sets the archive filename. @keywords set_name, filename */
+    /** Sets the archive name and returns the current instance. @keywords zip name set rename */
     setName(name: string): this;
-    /** Sets compression and formatting options for the archive. @keywords options, compression, config */
+    /** Sets ZIP options and returns the current instance. @keywords zip options configure set */
     setOptions(options: ZipOptions): this;
-    /** Adds a file to the archive. @keywords add_file, append, write */
+    /** Adds or replaces a file in the archive and returns the current instance. @keywords zip add file append */
     addFile(pathName: string, data?: ZipFileData): this;
-    /** Removes a file from the archive by its path or name. @keywords remove_file, delete */
+    /** Removes a file from the archive by path name and returns the current instance. @keywords zip remove file delete */
     removeFile(pathName: string): this;
-    /** Saves and triggers download of the ZIP archive in the browser. @keywords save, download, export, browser */
+    /** Downloads the archive in the browser and returns the current instance. @keywords zip save download browser export */
     save(): this;
 }

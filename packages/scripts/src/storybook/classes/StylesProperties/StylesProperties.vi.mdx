@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp StylesProperties
 
+> **API nội bộ.** `StylesProperties` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `StylesProperties` đóng vai trò là bộ điều phối trung tâm để chuyển đổi các thuộc tính thiết kế thành SCSS. Nó lặp qua các nhánh thuộc tính và ủy quyền việc chuyển đổi thực tế cho các lớp `StylesTo*` chuyên biệt dựa trên kiểu biến của thuộc tính.
 
 ## Các tính năng chính
@@ -24,8 +26,6 @@ Lớp `StylesProperties` đóng vai trò là bộ điều phối trung tâm đ�
 - `parent?: PropertyItem` — mục thuộc tính cha (tùy chọn).
 
 ```typescript
-import { StylesProperties } from '@dxtmisha/scripts'
-
 // 1. Khởi tạo StylesProperties
 const dispatcher = new StylesProperties(indentation, propertyBranch, parentItem)
 ```

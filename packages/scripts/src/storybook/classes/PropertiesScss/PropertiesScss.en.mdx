@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesScss Class
 
+> **Internal API.** `PropertiesScss` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesScss` class is responsible for transforming design system tokens and properties into a structured SCSS format. The resulting code is used to integrate design variables into the library's stylesheets, ensuring synchronization between JSON definitions and Sass variables.
 
 ## Key Features
@@ -22,8 +24,6 @@ To initialize the SCSS generator, pass a `PropertiesItems` instance to the const
 - `items: PropertiesItems` — the manager object for all property elements.
 
 ```typescript
-import { PropertiesItems, PropertiesScss } from '@dxtmisha/scripts'
-
 const manager = new PropertiesItems(tokenData)
 const generator = new PropertiesScss(manager)
 ```
@@ -64,8 +64,6 @@ const propertyMap = generator.getProperties();
 
 ### Full Generation Cycle
 ```typescript
-import { PropertiesItems, PropertiesScss } from '@dxtmisha/scripts'
-
 const items = new PropertiesItems(data)
 const scss = new PropertiesScss(items)
 

@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `getComponentPaths`
 
+> **API nội bộ.** `getComponentPaths` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Hàm trả về các đường dẫn đến thành phần bằng cách kết hợp thư mục thành phần cơ sở với đường dẫn được chỉ định.
 
 **Tham số:**
@@ -19,7 +21,5 @@ Hàm này được sử dụng để tạo đường dẫn đầy đủ đến m
 ## Ví dụ
 
 ```typescript
-import { getComponentPaths } from '@dxtmisha/scripts'
-
 getComponentPaths('button') // ['src', 'components', 'button']
 ```

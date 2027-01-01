@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp LibraryAiWikiItem
 
+> **API nội bộ.** `LibraryAiWikiItem` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `LibraryAiWikiItem` là một lớp bao bọc các dữ liệu của thành phần, được thiết kế đặc biệt để xử lý các hoạt động liên quan đến AI Wiki cho một thành phần duy nhất. Nó cung cấp các phương thức để kiểm tra sự tồn tại của các tệp AI Wiki, tạo mã thành phần và tạo các chuỗi nhập (import).
 
 ## Các tính năng chính
@@ -20,8 +22,6 @@ Khởi tạo `LibraryAiWikiItem` bằng cách cung cấp một đối tượng `
 - `item: LibraryData` — một đối tượng chứa siêu dữ liệu của thành phần (tên, thiết kế, thư mục, v.v.).
 
 ```typescript
-import { LibraryAiWikiItem } from '@dxtmisha/scripts'
-
 const componentData = {
   name: 'button',
   design: 'dxt',

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesFile Class
 
+> **Internal API.** `PropertiesFile` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesFile` class is a comprehensive static utility designed to orchestrate all filesystem-related tasks within the design system toolchain. It provides a platform-agnostic interface for path manipulation, synchronized IO, and recursive directory management, ensuring that file discovery and data persistence remain consistent across different operating systems and development environments.
 
 ## Key Features
@@ -19,8 +21,6 @@ The `PropertiesFile` class is a comprehensive static utility designed to orchest
 As a static class, `PropertiesFile` is self-initializing and ready for use upon import.
 
 ```typescript
-import { PropertiesFile } from '@dxtmisha/scripts'
-
 // Check if a configuration exists
 if (PropertiesFile.is('design-ui.json')) {
   const config = PropertiesFile.readFile('design-ui.json')

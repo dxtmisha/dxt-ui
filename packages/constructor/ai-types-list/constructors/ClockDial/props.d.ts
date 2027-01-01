@@ -1,25 +1,27 @@
-// md5:00500c1c366665faaf55c93d02d4f275 true
+// md5:b596ed9e998d880c27fc14f07b8a7298 true
 type ClockDialPropsToken = {
     disabled?: boolean;
     readonly?: boolean;
     type?: '12' | '24' | 'minute' | 'second';
 };
-/** Clock dial basic component properties. @keywords clock, dial, time, picker, properties */
+/** Base properties for ClockDial component. @keywords clock dial time picker value hour minute second */
 export type ClockDialPropsBasic = ModelProps<number> & EnabledProps & FieldStepProps & {
-    /** Current value */
+    /** Current value. */
     value?: number;
-    /** Current hour value */
+    /** Values excluded from selection, as a list or predicate. */
+    disabledValues?: ClockDialDisabledValues;
+    /** Current hour value. */
     hour?: number;
-    /** Current minute value */
+    /** Current minute value. */
     minute?: number;
-    /** Current second value */
+    /** Current second value. */
     second?: number;
-    /** Clock display mode without selection */
+    /** Clock display mode with selection disabled. */
     clock?: boolean;
-    /** Display time text in clock mode */
+    /** Display time text in clock mode. */
     showTime?: boolean;
 };
-/** Clock dial component properties. @keywords clock, dial, time, picker */
+/** Incoming properties for ClockDial. */
 export type ClockDialProps = ClockDialPropsBasic & ClockDialPropsToken;
-/** Default properties for ClockDial component. @keywords clock, dial, defaults */
+/** Default values for ClockDial properties. */
 export declare const defaultsClockDial: ClockDialProps;

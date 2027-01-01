@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/PluginMap - Source map изменённого кода'/>
+
+# Класс PluginMap
+
+Класс `PluginMap` строит **source map** для изменённого плагином кода по общему префиксу и суффиксу исходного и нового текста.
+
+## Инициализация
+
+`new PluginMap(code: PluginCode)`
+
+## Методы
+
+- `get(): SourceMap | null` — source map изменений.
+
+## Пример
+
+```typescript
+import { PluginCode, PluginMap } from '@dxtmisha/constructor'
+
+const code = new PluginCode(id, source).addStart('// generated\n')
+const map = new PluginMap(code).get()
+```

@@ -21,7 +21,7 @@ Lớp `BuildPackages` là một bộ điều phối (orchestrator) chịu trách
 
 ## Hàm dựng (Constructor)
 
-Hàm dựng chấp nhận đường dẫn thư mục gói tùy chỉnh (mặc định là hằng số `UI_DIR_PACKAGES` = `'packages'`), lệnh xây dựng tùy chọn (`code`), tên hoặc đường dẫn tệp nhật ký tùy chọn (`logFile`), và tải nhật ký bộ nhớ đệm hiện có:
+Hàm dựng nhận một đối tượng `BuildPackagesOptions` tùy chọn — đường dẫn thư mục gói `path` (mặc định là hằng số `UI_DIR_PACKAGES` = `'packages'`), lệnh xây dựng `code`, tên hoặc đường dẫn tệp nhật ký `logFile` và cờ `date` — rồi tải nhật ký bộ nhớ đệm hiện có:
 
 ```typescript
 import { BuildPackages } from '@dxtmisha/scripts'
@@ -30,15 +30,22 @@ import { BuildPackages } from '@dxtmisha/scripts'
 const builder = new BuildPackages()
 
 // Hoặc chỉ định đường dẫn gói tùy chỉnh, lệnh xây dựng và tệp nhật ký tùy chỉnh
-const customBuilder = new BuildPackages('custom-packages', 'npm run types', 'ui-types')
+const customBuilder = new BuildPackages({
+  path: 'custom-packages',
+  code: 'npm run types',
+  logFile: 'ui-types',
+  date: true
+})
 await customBuilder.make()
 ```
 
 ### Các thuộc tính của lớp
 
+- `protected readonly options: BuildPackagesOptions` — `{ path?, code?, logFile?, date? }`.
 - `protected readonly path: string` — Đường dẫn thư mục gốc chứa các gói monorepo (mặc định là `'packages'`).
 - `protected readonly code?: string` — Lệnh xây dựng tùy chỉnh hoặc tên tập lệnh npm (ví dụ: `'types'` hoặc `'npm run types'`).
 - `protected readonly logFile?: string` — Tên hoặc đường dẫn tệp nhật ký xây dựng tùy chỉnh (ví dụ: `'ui-types'` hoặc `'logs/ui-types.log.json'`).
+- `protected readonly date?: boolean` — Xây dựng lại gói không chỉ khi đổi phiên bản mà cả khi ngày sửa đổi thay đổi.
 - `protected readonly log: Record<string, string>` — Bản đồ lưu trữ tạm thời các phiên bản gói đã lưu `{ [packageName]: version }`.
 
 ## Các phương thức

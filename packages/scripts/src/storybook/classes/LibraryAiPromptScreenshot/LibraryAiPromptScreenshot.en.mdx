@@ -1,0 +1,33 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/scripts/Classes/LibraryAiPromptScreenshot - Screenshot section of the AI prompt'/>
+
+# LibraryAiPromptScreenshot Class
+
+The `LibraryAiPromptScreenshot` class builds the **visual reference section** of the AI prompt: it lists screenshot images with their descriptions from `screenshot.json` and copies the HTML and CSS showcase files into the root types directory.
+
+## Initialization
+
+`new LibraryAiPromptScreenshot(dir?, projectName?)`
+
+**Parameters:**
+
+- `dir: string[]` — path segments of the package directory.
+- `projectName: string` — package name used for the target folder, `'none'` by default.
+
+## Methods
+
+- `isScreenshot(): boolean` — whether the screenshot directory exists.
+- `make(): string | undefined` — returns the markdown section and copies the showcase files.
+
+## Example
+
+```typescript
+import { LibraryAiPromptScreenshot } from '@dxtmisha/scripts'
+
+const screenshot = new LibraryAiPromptScreenshot(['packages', 'd1'], '@dxtmisha/d1')
+
+if (screenshot.isScreenshot()) {
+  const section = screenshot.make()
+}
+```

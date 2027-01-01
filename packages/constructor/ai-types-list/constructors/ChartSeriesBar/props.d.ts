@@ -1,11 +1,14 @@
-// md5:027e569c24186c49298595432a8f23a1 true
+// md5:4c3a82887af4afa8ca9a0066e14b47c9 true
+/** Design token properties for ChartSeriesBar styling. @keywords ChartSeriesBar token barStyle */
 type ChartSeriesBarPropsToken = {
-    variant?: 'solid' | 'onsubtle';
-    isStacked?: boolean;
-    groupBar?: boolean;
-    parry?: boolean;
+    barStyle?: 'filled' | 'tinted' | 'gradient';
+    coloredLabel?: boolean;
+    showConnectors?: boolean;
+    overlaid?: boolean;
+    floating?: boolean;
+    showTrack?: boolean;
 };
-/** Basic props for ChartSeriesBar; extends scale props and supports series data, palette, labels, stacking. @keywords ChartSeriesBar chart series bar data palette label stacked */
+/** Base properties for ChartSeriesBar. @keywords ChartSeriesBar props */
 export type ChartSeriesBarPropsBasic = ChartScalePropsInclude & {
     /** Unique series identifier. */
     name?: string;
@@ -18,19 +21,16 @@ export type ChartSeriesBarPropsBasic = ChartScalePropsInclude & {
     /** Maximum bar thickness (CSS length or pixels). */
     maxSize?: string | number;
     /** Value label visibility mode. */
-    showLabel?: ChartShowMode;
-    /** Whether bar labels inherit series color. */
-    colorLabel?: boolean;
+    labelVisibility?: ChartVisibilityMode;
     /** Focused point index override. */
     focusIndex?: number;
 };
 /** Incoming properties for ChartSeriesBar. @keywords ChartSeriesBar props */
 export type ChartSeriesBarProps = ChartSeriesBarPropsBasic & ChartSeriesBarPropsToken;
-/** Default ChartSeriesBar property values. @keywords ChartSeriesBar defaults */
+/** Default values for ChartSeriesBar properties. @keywords ChartSeriesBar defaults */
 export declare const defaultsChartSeriesBar: {
-    variant: string;
-    isSumX: undefined;
-    isSumY: undefined;
-    colorLabel: boolean;
-    maxSize: string;
+    barStyle: string;
+    coloredLabel: boolean;
+    stackedX: undefined;
+    stackedY: undefined;
 };

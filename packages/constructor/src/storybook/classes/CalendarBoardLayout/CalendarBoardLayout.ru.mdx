@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/CalendarBoardLayout - Движок раскладки календарной доски'/>
+
+# Класс CalendarBoardLayout
+
+Класс `CalendarBoardLayout` — **чистый статический движок раскладки**, общий для досок месяца, таймлайна и года. Он нормализует события, раскладывает многодневные полосы по дорожкам и разводит пересекающиеся по времени события по колонкам.
+
+## Методы
+
+- `normalizeEvents(events?: readonly CalendarBoardEventInput[]): CalendarBoardEventNormalized[]` — нормализует и сортирует входные события.
+- `buildDayEventMap(events, rangeStart, rangeEnd): Map<CalendarDateString, CalendarBoardEventNormalized[]>` — словарь активных событий по каждому дню диапазона.
+- `buildRangeLanes(events, rangeStart, rangeEnd): CalendarBoardLaneSegment[]` — раскладывает события ряда дней по непересекающимся дорожкам.
+- `buildTimedColumns(events, date): CalendarBoardTimedSegment[]` — колонки бок о бок для событий с временем за один день.
+
+## Пример
+
+```typescript
+import { CalendarBoardLayout } from '@dxtmisha/constructor'
+
+const events = CalendarBoardLayout.normalizeEvents([
+  { id: 1, title: 'Conference', start: '2026-03-02', end: '2026-03-04' },
+  { id: 2, title: 'Call', start: '2026-03-03T10:00', end: '2026-03-03T11:00' }
+])
+
+const lanes = CalendarBoardLayout.buildRangeLanes(events, '2026-03-02', '2026-03-08')
+const columns = CalendarBoardLayout.buildTimedColumns(events, '2026-03-03')
+```

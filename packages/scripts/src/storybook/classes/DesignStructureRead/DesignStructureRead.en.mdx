@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # DesignStructureRead Class
 
+> **Internal API.** `DesignStructureRead` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `DesignStructureRead` class is the primary parser for resolving dependencies and states between component properties. It transforms raw design system tokens into a structured list of properties, identifying which items should be exposed as public props and which represent internal interactive states or linked CSS class dependencies.
 
 ## Key Features
@@ -22,8 +24,6 @@ To initialize the property reader, provide the base component name. The class wi
 - `component: string` — The identifier of the component to analyze (e.g., `'input'`).
 
 ```typescript
-import { DesignStructureRead } from '@dxtmisha/scripts'
-
 const reader = new DesignStructureRead('button')
 const structureList = reader.get()
 const states = reader.getStates()

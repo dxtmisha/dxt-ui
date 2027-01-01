@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `getConstructorProperties`
 
+> **Internal API.** `getConstructorProperties` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The function returns the properties of the specified constructors by reading their `properties.json` files.
 
 **Parameters:**
@@ -19,8 +21,6 @@ The function iterates through the provided names and constructs the path to the 
 ## Example
 
 ```typescript
-import { getConstructorProperties } from '@dxtmisha/scripts'
-
 const properties = getConstructorProperties(['Button', 'Input'])
 // { Button: { ... }, Input: { ... } }
 ```

@@ -53,7 +53,7 @@ For internationalization, a combination of management classes and hooks is used.
 ```typescript
 import { useTranslateRef, useGeoIntlRef } from '@dxtmisha/functional'
 
-const title = useTranslateRef('main.title')
+const title = useTranslateRef(['main.title'] as const)
 const intl = useGeoIntlRef()
 
 // The formatted price will update itself when the currency or language changes

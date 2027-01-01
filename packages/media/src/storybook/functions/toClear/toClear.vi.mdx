@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `toClear`
 
+> **API nội bộ.** `toClear` được dùng bên trong `@dxtmisha/media` và không được gói export, nên không thể import từ gói.
+
 Hàm tiện ích hỗ trợ làm sạch và chuẩn hóa địa chỉ URL cùng tên người dùng. Thực hiện loại bỏ các giao thức web (`http`, `https`), các dấu gạch chéo giao thức (`//`, `///`), tiền tố tên miền phụ `www.` và các ký tự `@` ở đầu chuỗi, đồng thời chuyển đổi tên miền về chữ thường nhưng vẫn giữ nguyên tuyệt đối định dạng chữ hoa/chữ thường của đường dẫn, tham số truy vấn và tên tài khoản.
 
 ## Tổng quan
@@ -31,8 +33,6 @@ Hàm `toClear` chuẩn hóa các giá trị đầu vào về một định dạn
 ## Ví dụ sử dụng
 
 ```typescript
-import { toClear } from '@dxtmisha/media'
-
 // Xóa giao thức web chuẩn (http / https)
 toClear('https://github.com/dxtmisha') // 'github.com/dxtmisha'
 toClear('http://github.com/dxtmisha') // 'github.com/dxtmisha'
@@ -83,4 +83,3 @@ toClear('   ') // ''
 toClear(0) // '0'
 toClear(12345) // '12345'
 ```
-

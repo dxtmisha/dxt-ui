@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # StylesProperties Class
 
+> **Internal API.** `StylesProperties` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `StylesProperties` class acts as a central dispatcher for converting design properties into SCSS. It iterates through property branches and delegates the actual transformation to specialized `StylesTo*` classes based on the property's variable type.
 
 ## Key Features
@@ -24,8 +26,6 @@ To initialize the object, call the `StylesProperties(space, property, parent)` c
 - `parent?: PropertyItem` — the parent property item (optional).
 
 ```typescript
-import { StylesProperties } from '@dxtmisha/scripts'
-
 // 1. Initialize StylesProperties
 const dispatcher = new StylesProperties(indentation, propertyBranch, parentItem)
 ```

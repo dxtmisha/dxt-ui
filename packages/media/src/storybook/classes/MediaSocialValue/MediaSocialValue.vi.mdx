@@ -44,9 +44,9 @@ Trích xuất tên người dùng sạch trực tiếp bằng cách sử dụng 
 **Trả về:** `string` — tên người dùng hoặc giá trị đã được làm sạch.
 
 ```typescript
-import { MediaSocialValue, MediaSocials, InputSocialType } from '@dxtmisha/media'
+import { MediaSocialValue, MediaSocial, InputSocialType } from '@dxtmisha/media'
 
-const item = MediaSocials.get(InputSocialType.github)
+const item = MediaSocial.get(InputSocialType.github)
 const username = MediaSocialValue.getByItem(item, 'https://github.com/dxtmisha')
 // Kết quả: 'dxtmisha'
 ```
@@ -107,4 +107,3 @@ MediaSocialValue.get(InputSocialType.github, 'javascript:alert(1)')
 MediaSocialValue.get(InputSocialType.github, 'https://github.com/')
 // -> ''
 ```
-

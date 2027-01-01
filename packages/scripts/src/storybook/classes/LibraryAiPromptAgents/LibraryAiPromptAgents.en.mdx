@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/scripts/Classes/LibraryAiPromptAgents - Syncing ai-prompt into AGENTS.md'/>
+
+# LibraryAiPromptAgents Class
+
+The `LibraryAiPromptAgents` class keeps the **ai-prompt section of `AGENTS.md`** up to date. The section is wrapped in comment markers with an MD5 hash, so the rest of the file is preserved and unchanged content is not rewritten.
+
+## Initialization
+
+`new LibraryAiPromptAgents(targetFile?)`
+
+**Parameters:**
+
+- `targetFile: string` — file to update, `AGENTS.md` by default.
+
+## Methods
+
+- `make(): void` — creates the file, updates the marked section or appends it, only when the content changed.
+
+## Example
+
+```typescript
+import { LibraryAiPromptAgents } from '@dxtmisha/scripts'
+
+new LibraryAiPromptAgents().make()
+```

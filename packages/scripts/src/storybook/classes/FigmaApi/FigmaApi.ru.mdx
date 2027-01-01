@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс FigmaApi
 
+> **Внутренний API.** `FigmaApi` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `FigmaApi` представляет собой полнофункциональную обертку для прямой работы с **Figma REST API**. Он упрощает выполнение HTTP-запросов для получения файлов, узлов (слоев), экспорта графических ресурсов, стилей, а также отдельных ассетов из общих библиотек команды.
 
 ## Ключевые особенности
@@ -24,8 +26,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `nodeId?: string` — (Опционально) Идентификатор целевого слоя или узла.
 
 ```typescript
-import { FigmaApi } from '@dxtmisha/scripts'
-
 const api = new FigmaApi(
   'figd_xxxxxxxxxxxxxxxxxxxxx',
   'abcde12345XYZ'

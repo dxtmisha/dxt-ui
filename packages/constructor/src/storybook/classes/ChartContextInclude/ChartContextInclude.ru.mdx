@@ -1,0 +1,51 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/ChartContextInclude - Разрешение параметров графика'/>
+
+# Класс ChartContextInclude
+
+Класс `ChartContextInclude` читает параметры графика со строгим приоритетом: **явный prop** (не `undefined`) → **контекст родительского `Chart`** → **локальный `ChartScale`**. Поэтому части графика работают и внутри него, и отдельно.
+
+## Инициализация
+
+`new ChartContextInclude(props, options?)` — родительский контекст берётся синхронно через `inject`, поэтому создавайте объект во время `setup`.
+
+## Методы
+
+### Состояние
+
+- `isBaseline / isCompact / isDisabled / isShowTooltip / isStacked(): boolean` — итоговые флаги.
+- `hasContext(): boolean` — есть ли родительский график.
+
+### Геометрия и масштаб
+
+- `getDirection / getWidth / getHeight / getViewBox / getResolution()` — направление оси и размеры холста.
+- `getPaddingX / getPaddingY / getPaddingTop / getPaddingSizeX / getPaddingSizeY()` — отступы.
+- `getMinX / getMaxX / getMinY / getMaxY / getMinByAxis / getMaxByAxis()` — границы значений.
+- `getTickListX / getTickListY / getTickRounding / getGridLines / getGridLineStyle / getGridVisibility()` — деления и линии сетки.
+
+### Серии и точки
+
+- `getSeriesList / getSeriesByName(name) / getSeriesByType(type)` — серии с координатами.
+- `getSeriesPosition(name) / getSeriesPositionByType(type, name) / getPeerPointsAtAxis(point, type?)` — позиция серии и соседние точки.
+- `toCoordinateItem(item) / toCoordinates(list, seriesType?)` — преобразуют сырые данные в координаты с прореживанием при `maxPoints >= 2`.
+- `getMaxPoints(): number | undefined` — лимит точек.
+- `registerSeries(registration) / unregisterSeries()` — регистрируют серию из слота в родителе; при уничтожении scope она снимается автоматически.
+
+### Фокус, подписи и подсказка
+
+- `getFocus / getFocusIndex(name) / getTooltipPosition / getTooltipItems / getLegendItems()` — состояние взаимодействия родителя.
+- `getPointVisibility / getLabelVisibility / getDenseThreshold()` — настройки видимости.
+- `activateFocusByElement() / requestOverlapUpdate()` — просят родителя обновить фокус и пересечения подписей.
+- `static getPaletteClasses(design: string, palette?: string): ConstrClassObject` — классы палитры элемента графика.
+
+## Пример
+
+```typescript
+import { ChartContextInclude } from '@dxtmisha/constructor'
+
+const context = new ChartContextInclude(() => props)
+
+const points = context.toCoordinates(props.data ?? [])
+const viewBox = context.getViewBox()
+```

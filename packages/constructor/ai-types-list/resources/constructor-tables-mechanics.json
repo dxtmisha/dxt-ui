@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-tables-mechanics.md",
+  "md5": "7613e097409ddd693e9777e580023dd2",
+  "name": "Tables Mechanics (`@dxtmisha/constructor`)",
+  "description": "Table mechanics — column resolution, cell objects, data pipeline, sort cycle, sticky rows and columns, virtualization, data attributes, Cell. Use when building on Table constructors or debugging rendering. For usage examples use `ui-data-tables-sort-filter-and-pagination.md`."
+}

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс LibraryPlugin
 
+> **Внутренний API.** `LibraryPlugin` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `LibraryPlugin` отвечает за создание точки входа плагина Vite для библиотеки дизайн-системы. Этот плагин обеспечивает автоматическую интеграцию компонентов, переменных стилей и конфигураций дизайна в процесс сборки Vite.
 
 ## Ключевые особенности
@@ -21,8 +23,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `items: LibraryItems` — объект для работы со списком компонентов и управления записью файлов.
 
 ```typescript
-import { LibraryPlugin, LibraryItems } from '@dxtmisha/scripts'
-
 // 1. Инициализация LibraryItems
 const items = new LibraryItems()
 
@@ -65,5 +65,3 @@ export function uiDxtVitePlugin(
   ).init()
 }
 ```
-
-

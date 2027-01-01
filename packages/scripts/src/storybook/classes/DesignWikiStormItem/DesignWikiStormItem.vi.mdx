@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp DesignWikiStormItem
 
+> **API nội bộ.** `DesignWikiStormItem` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `DesignWikiStormItem` là một bộ phân giải chi tiết (granular resolver) chịu trách nhiệm trích xuất, phân tích và định dạng siêu dữ liệu cho một thành phần UI duy nhất. Nó đóng vai trò là cầu nối giữa tài liệu nội bộ hướng đến Storybook và định dạng `web-types.json`, đảm bảo rằng mọi thuộc tính và mô tả đều được ánh xạ chính xác cho IntelliSense trong IDE.
 
 ## Các tính năng chính
@@ -24,8 +26,6 @@ Khởi tạo bộ phân giải bằng cách cung cấp ngữ cảnh dự án, đ
 - `data: LibraryData` — Siêu dữ liệu cốt lõi của thành phần (tên, bí danh, thư mục).
 
 ```typescript
-import { DesignWikiStormItem } from '@dxtmisha/scripts'
-
 const resolver = new DesignWikiStormItem(
   '@dxtmisha/ui',
   ['packages', 'core', 'src', 'components'],

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс PackageInitItem
 
+> **Внутренний API.** `PackageInitItem` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PackageInitItem` отвечает за детальную инициализацию отдельного компонента или подпакета. Он управляет жизненным циклом файлов — от применения шаблонов до интеграции с основной библиотекой, `package.json` и Storybook.
 
 ## Ключевые особенности
@@ -25,8 +27,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `templates?: string` — необязательный список шаблонов (через запятую) для применения.
 
 ```typescript
-import { PackageInitItem } from '@dxtmisha/scripts'
-
 const item = new PackageInitItem(
   'button',
   ['path', 'to', 'button'],

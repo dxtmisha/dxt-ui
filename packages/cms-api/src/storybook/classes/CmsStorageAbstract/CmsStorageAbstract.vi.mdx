@@ -144,6 +144,10 @@ await initCmsApi({
 - `protected toStorageKey(key: string, group?: string | null): string` — tạo khóa backend đầy đủ an toàn không xung đột (`<prefix>/g/<group>/<key>.json` hoặc `<prefix>/root/<key>.json`) qua `buildScopedKey()`.
 - *(Kế thừa từ `CmsProviderAbstract`)*: `isNotFoundError()`, `getBasePrefix()`, `getRequiredConfigValue()`, `buildScopedKey()`, `encodeSegment()`, `handleError()`, `handleSdkError()`, `loadSdk()`, `normalizePrefix()`.
 
+### Đọc một lần
+
+- `consume<T>(key?: unknown, group?: string | null): Promise<T | undefined>` — Đọc và xóa mục thông qua `consumeRaw()`. Các backend có thao tác nguyên tử ghi đè `consumeRaw()` để đảm bảo tính nguyên tử.
+
 ## Kiểu dữ liệu
 
 ### CmsStorageBaseOptions

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesTool
 
+> **API nội bộ.** `PropertiesTool` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesTool` cung cấp một tập hợp các tiện ích tĩnh để xử lý việc đặt tên thành phần, phân giải đường dẫn và đọc các tệp cấu hình của hệ thống thiết kế. Nó đóng vai trò là một công cụ hỗ trợ cho các lớp khác, đảm bảo tính nhất quán trong quy ước đặt tên và cung cấp khả năng truy cập hiệu quả vào các tài nguyên tệp.
 
 ## Các tính năng chính
@@ -18,8 +20,6 @@ Lớp `PropertiesTool` cung cấp một tập hợp các tiện ích tĩnh để
 Lớp này chỉ cung cấp các phương thức tĩnh, vì vậy không cần phải khởi tạo thông qua `new`.
 
 ```typescript
-import { PropertiesTool } from '@dxtmisha/scripts'
-
 // Gọi trực tiếp các phương thức tĩnh
 const isConst = PropertiesTool.isConstructor('basic')
 ```
@@ -102,8 +102,6 @@ const data = PropertiesTool.readFile('basic', ['src', 'theme', 'settings', 'butt
 
 ### Tạo một lớp CSS cho một thành phần động
 ```typescript
-import { PropertiesTool } from '@dxtmisha/scripts'
-
 const design = 'basic'
 const component = 'input-field'
 

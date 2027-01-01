@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesToClone Class
 
+> **Internal API.** `PropertiesToClone` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesToClone` class duplicates configuration parameters and configuration structures from parent elements down into matching descendant properties. It extends `PropertiesToAbstract`.
 
 ## Key Features
@@ -16,8 +18,6 @@ The `PropertiesToClone` class duplicates configuration parameters and configurat
 ## Initialization
 
 ```typescript
-import { PropertiesToClone, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToClone(items)
 transformer.to()
 ```

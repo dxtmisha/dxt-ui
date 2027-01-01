@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # MediaSocialIcon Class
 
+> **Internal API.** `MediaSocialIcon` is used inside `@dxtmisha/media` and is not exported by the package, so it cannot be imported from it. Use `MediaSocial` instead.
+
 The `MediaSocialIcon` class is a **Primary Class (Static)** designed for managing the registration, storage, resolution, and application of custom SVG vector icons for social networks. It serves as the centralized icon registry utilized by `MediaSocials` and `MediaSocial` to override default platform icons across the design system.
 
 ## Key Features
@@ -57,7 +59,7 @@ Enum of supported social network codes: `alipay`, `baidu`, `dingtalk`, `discord`
 ## Usage Example
 
 ```typescript
-import { MediaSocialIcon, InputSocialType } from '@dxtmisha/media'
+import { InputSocialType } from '@dxtmisha/media'
 
 // Register custom icons with fluent method chaining
 MediaSocialIcon
@@ -84,4 +86,3 @@ MediaSocialIcon.remove(InputSocialType.github)
 // Reset all icons
 MediaSocialIcon.reset()
 ```
-

@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/vue-reactive-locale-formatting-units-and-flags.md",
-  "md5": "2cf55c8de1339f0fd8e5d9f5d6bccef5",
+  "md5": "d04f67417c91c1bced9890b5492fb14e",
   "name": "Reactive Geo, Formatting, Units & Flags (`GeoRef`, `GeoIntlRef`, `GeoUnitRef`, `GeoFlagRef`)",
   "description": "Reactive locale state and formatting in Vue 3 with `GeoRef`, `useGeoIntlRef`/`GeoIntlRef`, `useGeoUnitRef`/`GeoUnitRef`, and `GeoFlagRef`. Use when ComputedRef updates on locale or input changes are required (ONLY then); never inside existing computed() or watch() scopes."
 }

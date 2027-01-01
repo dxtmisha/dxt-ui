@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # Lớp MediaSocials
 
+> **API nội bộ.** `MediaSocials` được dùng bên trong `@dxtmisha/media` và không được gói export, nên không thể import từ gói. Hãy dùng `MediaSocial` thay thế.
+
 Lớp `MediaSocials` là một **Lớp chính (Tĩnh)** chịu trách nhiệm lưu trữ, lập chỉ mục và cung cấp danh mục cấu hình các mạng xã hội. Lớp này hỗ trợ tra cứu tập trung theo mã định danh với cơ chế lập chỉ mục `Map` lười (lazy indexing) và tích hợp với `MediaSocialIcon` để tự động làm phong phú các mục trả về bằng biểu tượng tùy chỉnh.
 
 ## Tính năng chính
@@ -54,7 +56,7 @@ Enum các mã mạng xã hội được hỗ trợ: `alipay`, `baidu`, `dingtalk
 ## Ví dụ sử dụng
 
 ```typescript
-import { MediaSocials, InputSocialType } from '@dxtmisha/media'
+import { InputSocialType } from '@dxtmisha/media'
 
 // Tra cứu cấu hình của một mạng xã hội cụ thể
 const github = MediaSocials.get(InputSocialType.github)
@@ -72,4 +74,3 @@ console.log(`Số lượng mạng xã hội hỗ trợ: ${socialList.length}`)
 const unknownNetwork = MediaSocials.get('unknown' as any)
 console.log(unknownNetwork) // undefined
 ```
-

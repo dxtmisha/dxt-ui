@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesCache Class
 
+> **Internal API.** `PropertiesCache` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesCache` class is a high-performance static utility designed to manage persistent file-based caching for the design system toolchain. It ensures that complex token transformations are only performed when necessary, significantly reducing build times for large-scale projects by tracking file dependencies and maintaining a structured cache hierarchy.
 
 ## Key Features
@@ -19,8 +21,6 @@ The `PropertiesCache` class is a high-performance static utility designed to man
 As a static class, `PropertiesCache` does not require instantiation. Its methods are accessed directly.
 
 ```typescript
-import { PropertiesCache } from '@dxtmisha/scripts'
-
 // Retrieve data with automatic cache management
 const data = PropertiesCache.get(
   ['tokens', 'color'], 

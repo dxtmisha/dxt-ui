@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс DesignComponent
 
+> **Внутренний API.** `DesignComponent` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `DesignComponent` — это специализированная реализация `DesignCommand`, предназначенная для автоматизированного создания и обслуживания компонентов дизайн-системы. Он координирует генерацию множества типов файлов — от стилей и логики компонентов до документации и метаданных интеграции.
 
 ## Ключевые особенности
@@ -24,8 +26,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `options: Record<string, string>` — необязательные конфигурационные флаги.
 
 ```typescript
-import { DesignComponent } from '@dxtmisha/scripts'
-
 const generator = new DesignComponent('button')
 generator.make()
 ```

@@ -44,6 +44,7 @@ The system will automatically create the following files based on your metadata 
 - `index.ts`, `wiki.ts`, `stories.ts` — export, documentation, and stories files.
 
 
+### Configuring Dependencies in Vue
 In the generated `.vue` file, when initializing the `Design` class (e.g., `BarsDesign`), you can pass a `components` object. This allows you to connect child components required for the current one to function (e.g., icons or progress indicators).
 
 > Only connect the components that are actually used. If a dependent component (e.g., `ripple`) is not needed in your implementation, it can simply be omitted from the object.
@@ -65,6 +66,7 @@ const design = new BarsDesign('my.bars', props, {
     }
   }
 })
+```
 
 ### Working with Props and Defaults
 

@@ -1,0 +1,40 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/ChartMath - Hàm toán cho biểu đồ'/>
+
+# Lớp ChartMath
+
+Lớp `ChartMath` chứa các **hàm tĩnh thuần túy** cho tính toán biểu đồ: chuẩn hóa, giới hạn, làm tròn và quy tắc hiển thị.
+
+## Phương thức
+
+### Kiểm tra
+
+- `isDataPointNull(point) / isNullValue(value)` — điểm hoặc giá trị có phải khoảng trống.
+- `isSeriesList(data)` — đầu vào có phải danh sách chuỗi.
+- `isIndexVisible(index, length, visibilityMode) / isShowGridLine(item, forceShow?)` — quy tắc hiển thị.
+
+### Giới hạn và chuẩn hóa
+
+- `getMinValueByList / getMaxValueByList(axis, data)` — giới hạn của danh sách điểm.
+- `getMinValueBySeries / getMaxValueBySeries(axis, seriesList)` — giới hạn trên mọi chuỗi.
+- `getSumMaxValueBySeries(keyAxis, valueAxis, seriesList)` — tổng cộng dồn lớn nhất.
+- `getMinMax(value) / normalizeSeriesList(data, fallbackType?)` — dạng chuẩn của giá trị và chuỗi.
+- `getGridLinesX / getGridLinesY(list, forceShow?)` — đường lưới tùy chỉnh có tọa độ hợp lệ.
+
+### Làm tròn và hình học
+
+- `roundByStep(value, step?) / getRoundStep(value, roundDown?) / getRoundValue(range, segments)` — làm tròn theo bước gọn.
+- `getFractionDigits(step) / getPaddingFactor(padding) / sanitizeResolution(resolution?, fallback?)` — giá trị phục vụ định dạng và kích thước.
+- `getControlPoints(point, pointPrevious)` — điểm điều khiển Bezier bậc ba.
+- `getUniqueKey(baseKey, usedKeys)` — khóa VNode không trùng.
+
+## Ví dụ
+
+```typescript
+import { ChartMath } from '@dxtmisha/constructor'
+
+ChartMath.roundByStep(12.34) // 12.3
+ChartMath.getMinMax([4, 9])
+ChartMath.isNullValue(null) // true
+```

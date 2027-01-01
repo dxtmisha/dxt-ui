@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesWrap
 
+> **API nội bộ.** `PropertiesWrap` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesWrap` được thiết kế để tự động tối ưu hóa cấu trúc token trong hệ thống thiết kế. Nhiệm vụ chính của nó là tìm các giá trị thuộc tính lặp lại ở cùng một mức lồng nhau và đưa chúng lên mức cha. Điều này giúp giảm đáng kể kích thước của các tệp cấu hình JSON/JS và đơn giản hóa việc bảo trì chúng.
 
 ## Các tính năng chính
@@ -18,8 +20,6 @@ Lớp `PropertiesWrap` được thiết kế để tự động tối ưu hóa c
 Lớp này cung cấp các phương thức tĩnh và không yêu cầu khởi tạo thông qua `new`.
 
 ```typescript
-import { PropertiesWrap } from '@dxtmisha/scripts'
-
 // Tối ưu hóa cấu trúc thuộc tính (làm thay đổi đối tượng gốc)
 PropertiesWrap.to(myProperties)
 ```
@@ -74,8 +74,6 @@ Quá trình nén cấu trúc diễn ra qua các giai đoạn sau:
 
 ### Nén cấu trúc cấu hình chủ đề (Theme)
 ```typescript
-import { PropertiesWrap } from '@dxtmisha/scripts'
-
 const designData = {
   typography: {
     _wrap: true,

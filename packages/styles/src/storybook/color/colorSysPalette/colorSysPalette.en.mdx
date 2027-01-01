@@ -4,13 +4,11 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `colorSysPalette`
 
-The mixin sets a system color variable (e.g., `--sys-color`) by generating a search chain across the specified palette variables.
+The mixin sets `--sys-palette-<name>` from a palette color and, for custom variables and colors with alpha, `--sys-palette-<name>-opacity`.
 
 **Parameters:**
-- `$prop: String` — the property name (e.g., 'color', 'background').
-- `$palette: List | String` — list of palette variable names to search.
-- `$color: Color | String` — fallback color if no palette variables are defined.
-- `$important: Boolean` [false] — if `true`, adds `!important`.
+- `$name: String` — variable suffix (`'color'`, `'background'`, etc.).
+- `$color: Color | String` — a color value or the name of a palette CSS variable (for example `--d1-sys-palette-primary`).
 
 ## Example
 
@@ -18,6 +16,6 @@ The mixin sets a system color variable (e.g., `--sys-color`) by generating a sea
 @use '@dxtmisha/styles';
 
 .sys-themed {
-  @include styles.colorSysPalette('color', ('theme-primary', 'sys-primary'), #0000ff);
+  @include styles.colorSysPalette('color', '--d1-sys-palette-primary');
 }
 ```

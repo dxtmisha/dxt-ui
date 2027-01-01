@@ -53,3 +53,8 @@ await capturer.make()
 - `url?: string` — Обнаруженный адрес локального сервера разработки.
 - `listener(): Promise<boolean>` — Триггер безголового браузера, который захватывает скриншоты, HTML-тело и стили.
 - `makeServer(): this` — Запускает фоновый дочерний процесс `npm run dev`.
+
+### Описания
+
+- `getDescription(): DesignScreenshotDescription` — Возвращает экземпляр `DesignScreenshotDescription` для ИИ-анализа метаданных.
+

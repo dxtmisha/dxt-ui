@@ -1,0 +1,19 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/ChartProvideInclude - Providing the chart context'/>
+
+# ChartProvideInclude Class
+
+The `ChartProvideInclude` class **provides a `ChartContext`** to child chart parts through Vue `provide`. The callbacks of the context delegate lazily to the subsystems of the master chart.
+
+## Initialization
+
+`new ChartProvideInclude(context)` — `provide` is called synchronously, so create the object inside component `setup`. Children read the context with `ChartContextInclude`.
+
+## Example
+
+```typescript
+import { ChartProvideInclude, type ChartContext } from '@dxtmisha/constructor'
+
+const setupChart = (context: ChartContext) => new ChartProvideInclude(context)
+```

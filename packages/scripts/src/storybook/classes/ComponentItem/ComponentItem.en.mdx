@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # ComponentItem Class
 
+> **Internal API.** `ComponentItem` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `ComponentItem` class is responsible for generating and writing a complete set of boilerplate files for a specific component. It loads built-in templates (`componentDocTemplates`), performs contextual placeholder replacements, and saves files with proper system permissions.
 
 ## Key Features
@@ -22,8 +24,6 @@ The `ComponentItem` class is responsible for generating and writing a complete s
 Accepts the target component directory path:
 
 ```typescript
-import { ComponentItem } from '@dxtmisha/scripts'
-
 const component = new ComponentItem('Button')
 component.make()
 ```

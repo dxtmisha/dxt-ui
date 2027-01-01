@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # StylesToAbstract Class
 
+> **Internal API.** `StylesToAbstract` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `StylesToAbstract` class serves as the foundation for all style conversion mechanisms. It provides a standardized interface and a set of helper methods for translating design properties into CSS-compatible structures.
 
 ## Key Features
@@ -24,8 +26,6 @@ As an abstract class, `StylesToAbstract` cannot be instantiated directly. It ser
 - `first?: boolean` — indicates if this is the first element in the current list/tree level (optional, default: `true`).
 
 ```typescript
-import { StylesToAbstract } from '@dxtmisha/scripts'
-
 // Example: Creating a concrete implementation
 class StylesToCustom extends StylesToAbstract {
   protected treatment(): string[] {

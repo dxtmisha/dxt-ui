@@ -1,0 +1,38 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/PluginCode - Исходный код обрабатываемого файла'/>
+
+# Класс PluginCode
+
+Класс `PluginCode` оборачивает **исходный код одного файла** в Vite-плагине: хранит исходный и изменённый текст и даёт цепочку правок.
+
+## Инициализация
+
+`new PluginCode(id, code)`
+
+## Методы
+
+### Проверки
+
+- `isVue / isScss / isCss(): boolean` — тип файла.
+- `isModified(): boolean` — отличается ли код от исходного.
+- `has(pattern: string | RegExp, flags?: string): boolean` — ищет в коде.
+
+### Чтение и правка
+
+- `get() / getCode() / getId(): string` — изменённый код, исходный код, id файла.
+- `set(code): this` — заменяет изменённый код.
+- `addStart(code) / addStartIfNone(code, pattern?)` — добавляет код в начало.
+- `addAfterScript(code): this` — добавляет после `<script setup>`, а при его отсутствии — в начало.
+- `replace(pattern, replacement): this` — заменяет фрагменты.
+
+## Пример
+
+```typescript
+import { PluginCode } from '@dxtmisha/constructor'
+
+const code = new PluginCode('/src/App.vue', '<script setup>\n</script>')
+
+code.addAfterScript("import { ref } from 'vue'")
+code.isModified() // true
+```

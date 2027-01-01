@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `convectorShadow`
 
+> **API nội bộ.** `convectorShadow` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Hàm này chuyển đổi các cấu hình bóng (shadow) thô hoặc các mảng cấu hình bóng thành các giá trị chuỗi `box-shadow` CSS.
 
 **Tham số:**
@@ -23,8 +25,6 @@ Hàm kiểm tra xem `item.value` có phải là một đối tượng hay không
 ## Ví dụ
 
 ```typescript
-import { convectorShadow } from '@dxtmisha/scripts'
-
 const item = {
   value: {
     type: 'innerShadow',

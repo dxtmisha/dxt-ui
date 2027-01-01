@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesTypes
 
+> **API nội bộ.** `PropertiesTypes` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesTypes` đóng vai trò là một danh mục hệ thống và bộ phân tích cho các kiểu thuộc tính trong hệ thống thiết kế. Nhiệm vụ chính của nó là xác định danh mục thuộc tính (biến, bộ chọn, trạng thái, truy vấn truyền thông, v.v.) dựa trên các biểu tượng tiền tố đặc biệt hoặc các quy ước đặt tên khóa.
 
 ## Ánh xạ Biểu tượng và Kiểu
@@ -26,8 +28,6 @@ Hệ thống sử dụng các ánh xạ biểu tượng sang kiểu như sau:
 Lớp này chỉ chứa các phương thức tĩnh và không yêu cầu khởi tạo thông qua `new`.
 
 ```typescript
-import { PropertiesTypes } from '@dxtmisha/scripts'
-
 // Sử dụng các phương thức tĩnh
 const type = PropertiesTypes.getTypeInName('$primary-color')
 ```
@@ -119,8 +119,6 @@ Việc tìm kiếm biểu tượng trong `PropertiesTypes` được thực hiệ
 
 ### Xác định các kiểu trong quá trình phân tích Token
 ```typescript
-import { PropertiesTypes } from '@dxtmisha/scripts'
-
 const keys = ['$primary', ':hover', '@link'];
 
 keys.forEach(key => {

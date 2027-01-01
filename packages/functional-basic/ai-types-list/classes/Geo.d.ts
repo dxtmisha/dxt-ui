@@ -1,52 +1,69 @@
-// md5:a6fd1532875bf2d63b7fb95dbcb0c527 true
-/** Static class for managing geographical data, locales, countries, and time zones. @keywords geo, locale, country, timezone */
+// md5:f1962e5c3af22c32ffb3036194a577f9 true
+/**
+ * Static utility for geographical data: locale, country, time zone, seasons and hemisphere.
+ * @keywords geo, geography, locale, country, language, timezone, region, hemisphere, season
+ */
 export declare class Geo {
-    /** Returns information about the current country and language. @keywords current, locale, geo */
+    /** Prevents instantiation of this static utility class. @keywords geo constructor */
+    protected constructor();
+    /** Returns geo data for the current country and language. @keywords geo current get */
     static get(): GeoItemFull;
-    /** Sets the current geographical location and updates instance state. @keywords set, location, country, locale */
+    /** Sets the current geo location, optionally persisting it. @keywords geo set location code save */
     static set(code?: string, save?: boolean): void;
-    /** Retrieves geo data by country or language code from the global database. @keywords country_code, language_code, lookup */
+    /** Checks whether the current country lies in the Southern Hemisphere. @keywords geo southern hemisphere check */
+    static isSouthernHemisphere(): boolean;
+    /** Returns geo data by country or language code. @keywords geo lookup code country language */
     static getByCode(code?: string): GeoItemFull;
-    /** Retrieves exact geo data by matching a full locale string (e.g., 'en-US'). @keywords full_locale, match, lookup */
+    /** Returns geo data matching an exact full locale (e.g. 'en-US'). @keywords geo locale full exact match */
     static getByCodeFull(code?: string): GeoItem | undefined;
-    /** Retrieves geo data for a specific country by its code. @keywords country, code, lookup */
+    /** Returns geo data for a country code. @keywords geo country lookup */
     static getByCountry(country?: string): GeoItem | undefined;
-    /** Retrieves geo data for a specific language by its code. @keywords language, code, lookup */
+    /** Returns geo data for a language code. @keywords geo language lookup */
     static getByLanguage(language?: string): GeoItem | undefined;
-    /** Returns the 2-letter code of the current country. @keywords country_code, iso2 */
+    /** Returns the climatic belt of the current country. @keywords geo climate belt */
+    static getClimate(): GeoClimate;
+    /** Returns the 2-letter code of the current country. @keywords geo country code */
     static getCountry(): string;
-    /** Returns the code for the first day of the week for the current locale. @keywords first_day, week, start */
+    /** Returns the first day of week code for the current locale. @keywords geo first day week locale */
     static getFirstDay(): string;
-    /** Returns fully processed geo data updated with current language. Deprecated: use get(). @keywords geo_item, full */
+    /** Returns the Earth hemisphere ('north' or 'south') of the current country. @keywords geo hemisphere north south */
+    static getHemisphere(): GeoHemisphere;
+    /** Returns fully processed geo data for the current language. @keywords geo item current data */
     static getItem(): GeoItemFull;
-    /** Returns the 2-letter code of the current language. @keywords language_code, iso */
+    /** Returns the 2-letter code of the current language. @keywords geo language code */
     static getLanguage(): string;
-    /** Returns the complete list of available countries and regions. @keywords country_list, regions, database */
+    /** Returns the full list of available countries and regions. @keywords geo list countries regions */
     static getList(): GeoItem[];
-    /** Returns the current location string. @keywords location, current */
+    /** Returns the current location string. @keywords geo location string */
     static getLocation(): string;
-    /** Returns the country code extracted from the location string. @keywords location, country_code */
+    /** Returns the country code extracted from the location string. @keywords geo location country code */
+    static getLocationCountry(): string;
+    /** Returns the language code extracted from the location string. @keywords geo location language code */
     static getLocationLanguage(): string;
-    /** Returns the language code extracted from the location string. @keywords location, language_code */
-    static getLocationLanguage(): string;
-    /** Returns a request-isolated instance of GeoInstance. @keywords geo_instance, request_isolated */
+    /** Returns a request-isolated GeoInstance. @keywords geo instance object request isolated */
     static getObject(): GeoInstance;
-    /** Returns the combined locale string in standard format (e.g., 'en-US'). @keywords locale, standard_format, bcp47 */
+    /** Returns the world region of the current country. @keywords geo region world area */
+    static getRegion(): GeoRegion;
+    /** Returns the meteorological season for a date, accounting for hemisphere inversion. @keywords geo season meteorological date hemisphere */
+    static getSeason(date?: Date): GeoSeason;
+    /** Returns the standard combined locale string (e.g. 'en-US'). @keywords geo standard locale string */
     static getStandard(): string;
-    /** Returns the time zone offset in minutes for the current context. @keywords timezone, offset, minutes */
+    /** Returns the time zone offset in minutes for the current context. @keywords geo timezone offset minutes */
     static getTimezone(): number;
-    /** Returns the formatted time zone string (e.g., '+00:00') for the current context. @keywords timezone, formatted, offset */
+    /** Returns the time of day ('morning', 'day', 'evening', 'night') for a date. @keywords geo time of day morning evening night */
+    static getTimeOfDay(date?: Date): GeoTimeOfDay;
+    /** Returns the formatted time zone string (e.g. '+03:00'). @keywords geo timezone format string */
     static getTimezoneFormat(configuredOnly?: boolean): string;
-    /** Sets a custom time zone offset in minutes for the current context. @keywords set_timezone, offset */
+    /** Sets a custom time zone offset in minutes for the current context. @keywords geo timezone set offset */
     static setTimezone(timezone: number): void;
-    /** Sets the default value or resolver for the country code. @keywords default_country, fallback */
+    /** Sets the default country code value, optionally via a factory function. @keywords geo default country code */
     static setValueDefault(code?: string | (() => string | undefined)): void;
-    /** Adds or updates country geo data, merging with existing entries. @keywords add_country, update, geo_data */
+    /** Adds or updates country geo data, merging with an existing entry when present. @keywords geo add country update merge */
     static add(country: string, item?: Partial<GeoItem>): GeoInstance;
-    /** Adds or updates multiple countries in the geo list. @keywords add_list, bulk_update, countries */
+    /** Adds or updates multiple countries in the geo list. @keywords geo add list batch countries */
     static addList(list?: Record<string, Partial<GeoItem>>): GeoInstance;
-    /** Finds or determines geo data for a given code. Deprecated: use getByCode(). @keywords find, lookup, code */
+    /** Finds or resolves geo data for a code. @keywords geo find resolve code */
     static find(code?: string): GeoItemFull;
-    /** Returns a standard concatenated locale string for a geo item (e.g., 'en-US'). @keywords standard_string, format_locale */
+    /** Builds the standard concatenated string for a geo item (e.g. 'en-US'). @keywords geo standard string format language override */
     static toStandard(item?: GeoItem, language?: string, raw?: boolean): string;
 }

@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Functions/Types & Checks/isFilledOrNumber - Filled value or a number including zero'/>
+
+# `isFilledOrNumber`
+
+Checks whether a value is filled **or** represents a number, so `0` and `'0'` pass the check. Acts as a TypeScript type guard.
+
+**Parameters:**
+
+- `value?: T` — value to check.
+
+**Returns:**
+
+- `boolean` — `true` for filled values, `0` and `'0'`.
+
+## Example
+
+```typescript
+import { isFilledOrNumber } from '@dxtmisha/functional-basic'
+
+isFilledOrNumber(0) // true
+isFilledOrNumber('0') // true
+isFilledOrNumber('') // false
+isFilledOrNumber(undefined) // false
+```

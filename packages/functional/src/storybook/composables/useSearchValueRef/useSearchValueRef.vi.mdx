@@ -9,6 +9,7 @@ Composable cấp thấp để quản lý trạng thái truy vấn tìm kiếm, x
 **Tham số:**
 - `item: SearchList<T, K>` — một phiên bản đã được cấu hình của `SearchList`, dùng để quản lý các tùy chọn và giá trị.
 - `value?: Ref<string>` — tham chiếu phản hồi (Ref) tìm kiếm từ bên ngoài. Nếu không được cung cấp, một Ref nội bộ sẽ được tạo.
+- `getOptions?: () => SearchOptions | undefined` — Trả về tùy chọn tìm kiếm được áp dụng trước mỗi lần tìm mới.
 
 **Trả về:**
 - `search: Ref<string>` — giá trị tìm kiếm hiện tại (cập nhật ngay lập tức).

@@ -1,28 +1,24 @@
-// md5:2c3097c4454254b4ccdef102379f3f3d true
-import type { ConstrBind } from '@dxtmisha/functional';
-
-type CollageBarPropsToken = {
-  selected?: boolean;
-  position?: 'top' | 'bottom' | 'static';
-};
-
-/** Base properties for CollageBar component. @keywords collage-bar, props, basic */
+// md5:07799572995842f1a22abf5167900f86 true
+/** Base props for CollageBar with button, selection, tag, icon, label/description and click events. @keywords CollageBar props button icon selected tag */
 export type CollageBarPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Button extends ButtonPropsBasic = ButtonPropsBasic> = LabelProps & DescriptionProps & ButtonPropsInclude<Button> & EventClickProps & {
-  /** Button configuration or text */
-  button?: string | number | ConstrBind<Button>;
-  /** Selected state */
-  selected?: boolean;
-  /** HTML tag for the container */
-  tag?: string;
-  /** Icon for the button */
-  icon?: IconValue<Icon>;
+    /** Button configuration or text. @keywords button */
+    button?: string | number | ConstrBind<Button>;
+    /** Selected state. @keywords selected */
+    selected?: boolean;
+    /** Container HTML tag. @keywords tag */
+    tag?: string;
+    /** Button icon. @keywords icon */
+    icon?: IconValue<Icon>;
 };
-
-/** CollageBar component properties. @keywords collage-bar, props */
+type CollageBarPropsToken = {
+    selected?: boolean;
+    textAlign?: 'left' | 'center' | 'right';
+    position?: 'top' | 'bottom' | 'static';
+};
 export type CollageBarProps = CollageBarPropsBasic & CollageBarPropsToken;
-
-/** Default property values for CollageBar. @keywords collage-bar, defaults */
+/** Default values for CollageBar properties. @keywords CollageBar defaults textAlign position tag */
 export declare const defaultsCollageBar: {
-  position: string;
-  tag: string;
+    textAlign: string;
+    position: string;
+    tag: string;
 };

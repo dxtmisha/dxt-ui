@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp AiClaudeAgent
 
+> **API nội bộ.** `AiClaudeAgent` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `AiClaudeAgent` là một triển khai cụ thể của `AiClaudeAgentLite` tích hợp với các cấu hình môi trường của dự án. Nó tự động tải các cấu hình và API key bằng cách sử dụng `getConfigAi()` để khởi tạo Claude trong chế độ tác nhân (agent mode).
 
 ## Tính năng chính
@@ -16,8 +18,6 @@ Lớp `AiClaudeAgent` là một triển khai cụ thể của `AiClaudeAgentLite
 Lớp `AiClaudeAgent` có thể được khởi tạo trực tiếp mà không cần tham số trong constructor vì nó tự động lấy thông tin xác thực từ môi trường.
 
 ```typescript
-import { AiClaudeAgent } from '@dxtmisha/scripts'
-
 const agent = new AiClaudeAgent()
 
 // Tích lũy hướng dẫn/nội dung

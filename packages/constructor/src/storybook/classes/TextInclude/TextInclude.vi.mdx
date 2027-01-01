@@ -8,7 +8,7 @@ Lớp `TextInclude` trong `@dxtmisha/constructor` phân giải các văn bản U
 
 ## Các tính năng chính
 
-- **Hệ thống văn bản thống nhất** — cung cấp 44 getter có kiểu rõ ràng (`actions`, `cancel`, `close`, `loading`, `search`, `max`, `min`, v.v.) gắn với thuộc tính `text*` và giá trị mặc định toàn cục.
+- **Hệ thống văn bản thống nhất** — cung cấp 146 getter có kiểu rõ ràng (`actions`, `cancel`, `close`, `loading`, `search`, `max`, `min`, v.v.) gắn với thuộc tính `text*` và giá trị mặc định toàn cục.
 - **Cách ly yêu cầu SSR** — ủy quyền trạng thái toàn cục cho `TextIncludeInstance` qua `ServerStorage` (`__ui:text-include-instance__`), ngăn rò rỉ bản dịch giữa các yêu cầu SSR.
 - **Hỗ trợ linh hoạt `RefOrNormalOrFunction`** — chấp nhận đối tượng thuộc tính thường/phản hồi, Vue `Ref` hoặc hàm getter, cùng giá trị văn bản động `() => string`.
 - **Bộ nhớ đệm tra cứu thuộc tính riêng** — lưu đệm lười các hàm phân giải trong `this.texts` bằng kiểm tra thuộc tính riêng (`hasKey`), tránh xung đột chuỗi prototype.
@@ -56,9 +56,14 @@ const label = text.get('textCancel')
 
 ### Các getter văn bản tiêu chuẩn
 
-Toàn bộ 44 thuộc tính văn bản tiêu chuẩn được cung cấp dưới dạng getter chỉ đọc theo thứ tự bảng chữ cái (`text<Name>` -> `<name>`):
+Toàn bộ 146 thuộc tính văn bản tiêu chuẩn được cung cấp dưới dạng getter chỉ đọc theo thứ tự bảng chữ cái (`text<Name>` -> `<name>`):
 
-- `actions`, `am`, `breadcrumb`, `cancel`, `change`, `characterLimit`, `characterRemaining`, `characterWords`, `close`, `copiedClipboard`, `crop`, `decrement`, `delete`, `deleteConfirm`, `dropzone`, `edit`, `entriesMatch`, `error`, `first`, `hide`, `increment`, `info`, `invalidPhone`, `last`, `loading`, `loadingFile`, `max`, `min`, `more`, `morePrev`, `next`, `notFound`, `notifications`, `ok`, `page`, `pagination`, `pm`, `previous`, `retry`, `rowsPerPage`, `search`, `show`, `slide`, `symbol`, `uploadSuccess`
+- `actions`, `addToCart`, `allDay`, `am`, `attachFile`, `breadcrumb`, `calendar`, `cancel`, `carousel`, `change`, `characterLimit`, `characterRemaining`, `characterWords`, `chart`, `chartLegend`, `chat`, `chatInput`, `chatScrollBottom`, `chatThinking`, `chatTyping`, `clock`, `close`, `codeSample`, `completed`, `confirm`, `copiedClipboard`, `copy`, `crop`, `day`, `decrement`, `delete`, `deleteConfirm`, `dislike`, `download`, `dropzone`, `edit`, `endDate`, `enterAddress`, `enterDate`, `enterTime`, `entriesMatch`, `error`, `favorite`, `fileLimit`, `fileWords`, `first`, `gallery`, `galleryCounter`, `hide`, `hour`, `increment`, `info`, `invalidPhone`, `last`, `like`, `loading`, `loadingFile`, `map`, `mapControls`, `mapEmpty`, `mapError`, `mapFitMarkers`, `mapFullscreen`, `mapFullscreenExit`, `mapGeolocation`, `mapHybrid`, `mapRoadmap`, `mapSatellite`, `mapScale`, `mapSearch`, `mapTerrain`, `mapType`, `max`, `min`, `minute`, `month`, `more`, `moreEvents`, `morePrev`, `navigation`, `next`, `nextMonth`, `noData`, `noEvents`, `notFound`, `notifications`, `ok`, `page`, `pagination`, `pause`, `pdf`, `play`, `pm`, `previous`, `previousMonth`, `priceOld`, `quantity`, `quote`, `rating`, `regenerate`, `removeQuote`, `reply`, `retry`, `rowsPerPage`, `save`, `search`, `second`, `selectDate`, `selectItem`, `selectMonth`, `selectPlace`, `selectRange`, `selectTime`, `selectYear`, `send`, `show`, `slide`, `startDate`, `stop`, `symbol`, `thumbnails`, `today`, `unavailable`, `uploadSuccess`, `video`, `videoEmpty`, `videoError`, `videoFullscreen`, `videoFullscreenExit`, `videoLoop`, `videoMute`, `videoPictureInPicture`, `videoPlaybackRate`, `videoSeek`, `videoUnmute`, `videoVolume`, `week`, `widgetHint`, `widgetPosition`, `widgetResize`, `widgetResizeHint`, `year`, `zoomArea`, `zoomIn`, `zoomOut`, `zoomReset`
+
+### Mục constructorItems
+
+- `getPlural(value: number, name: keyof TextAllPropsInclude): string | undefined` — Trả về dạng số nhiều của văn bản theo số lượng cho trước.
+- `static getConstrItem(props, ...)` — Trả về mục `constructorItems` chỉ tạo `TextInclude` khi thành phần cần đến.
 
 ## Kiến trúc tích hợp với lớp điều phối
 

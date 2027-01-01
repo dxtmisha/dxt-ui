@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс DesignStructure
 
+> **Внутренний API.** `DesignStructure` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `DesignStructure` является фундаментальным разрешителем данных для компонентов дизайн-системы. Он координирует чтение, кэширование и обработку структурированных данных компонента, включая свойства, иерархии CSS-классов и токены стилей. Он выступает в качестве абстрактного слоя между сырыми файлами конфигурации и движками трансформации шаблонов.
 
 ## Ключевые особенности
@@ -22,8 +24,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `component?: string` — идентификатор компонента (например, `'button'`, `'list'`). По умолчанию: `'component'`.
 
 ```typescript
-import { DesignStructure } from '@dxtmisha/scripts'
-
 const structure = new DesignStructure('button')
 const properties = structure.get()
 ```

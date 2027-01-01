@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс Styles
 
+> **Внутренний API.** `Styles` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `Styles` является центральным оркестратором для создания всех системных файлов, связанных со стилями, внутри дизайн-системы. Он управляет инициализацией корневых переменных, базовых классов, SCSS-свойств и специфичных для дизайна настроек стилей.
 
 ## Ключевые возможности
@@ -20,8 +22,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 Инициализируйте оркестратор `Styles`. Он внутренне управляет экземпляром `Properties` для получения данных дизайна.
 
 ```typescript
-import { Styles } from '@dxtmisha/scripts'
-
 const orchestrator = new Styles()
 orchestrator.make()
 ```

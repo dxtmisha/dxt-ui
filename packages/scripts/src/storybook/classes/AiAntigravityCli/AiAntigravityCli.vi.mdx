@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp AiAntigravityCli
 
+> **API nội bộ.** `AiAntigravityCli` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Triển khai cấp cao để tương tác với Google Antigravity AI thông qua giao diện dòng lệnh (`agy`). Lớp `AiAntigravityCli` mở rộng từ `AiAntigravityCliLite` và đơn giản hóa quy trình bằng cách tự động tải khóa API và mã định danh mô hình từ cấu hình dự án (`getConfigAi()`).
 
 > Triển khai này yêu cầu tiện ích dòng lệnh `agy` đã được cài đặt và có thể truy cập trong biến môi trường PATH của hệ thống.
@@ -20,8 +22,6 @@ Triển khai cấp cao để tương tác với Google Antigravity AI thông qua
 Lớp `AiAntigravityCli` sẵn sàng sử dụng mà không cần bất kỳ tham số nào trong hàm dựng.
 
 ```typescript
-import { AiAntigravityCli } from '@dxtmisha/scripts'
-
 const ai = new AiAntigravityCli()
 
 // Tạo phản hồi bằng các cài đặt của dự án

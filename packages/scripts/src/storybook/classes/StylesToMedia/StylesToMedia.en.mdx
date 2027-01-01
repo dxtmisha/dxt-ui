@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # StylesToMedia Class
 
+> **Internal API.** `StylesToMedia` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `StylesToMedia` class is responsible for generating CSS `@media` queries from design properties. It implements the logic to wrap nested style rules within a media query block.
 
 ## Key Features
@@ -23,8 +25,6 @@ Initialize the `StylesToMedia` converter with the required property and a conten
 - `first?: boolean` — indicates if this is the first element in the current level (optional, default: `true`).
 
 ```typescript
-import { StylesToMedia } from '@dxtmisha/scripts'
-
 // Usage in conversion logic
 const converter = new StylesToMedia(property, '  ', contentCallable)
 const result = converter.make()

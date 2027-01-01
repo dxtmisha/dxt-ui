@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesTool Class
 
+> **Internal API.** `PropertiesTool` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesTool` class provides a set of static utilities for handling component naming, path resolution, and reading design system configuration files. It serves as an auxiliary tool for other classes, ensuring consistency in naming conventions and providing efficient access to file resources.
 
 ## Key Features
@@ -18,8 +20,6 @@ The `PropertiesTool` class provides a set of static utilities for handling compo
 The class provides only static methods, so creating an instance via `new` is not required.
 
 ```typescript
-import { PropertiesTool } from '@dxtmisha/scripts'
-
 // Direct call to static methods
 const isConst = PropertiesTool.isConstructor('basic')
 ```
@@ -102,8 +102,6 @@ const data = PropertiesTool.readFile('basic', ['src', 'theme', 'settings', 'butt
 
 ### Generating a CSS Class for a Dynamic Component
 ```typescript
-import { PropertiesTool } from '@dxtmisha/scripts'
-
 const design = 'basic'
 const component = 'input-field'
 

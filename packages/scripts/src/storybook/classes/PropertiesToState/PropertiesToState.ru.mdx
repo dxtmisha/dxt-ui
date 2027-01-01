@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс PropertiesToState
 
+> **Внутренний API.** `PropertiesToState` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PropertiesToState` обрабатывает состояния токенов дизайна (типа `PropertyType.state`) и преобразует их имена в SCSS-селекторы модификаторов (такие как `&--state` или `&.parent--state`). Он наследует класс `PropertiesToAbstract`.
 
 ## Ключевые особенности
@@ -15,8 +17,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ## Инициализация
 
 ```typescript
-import { PropertiesToState, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToState(items)
 transformer.to()
 ```

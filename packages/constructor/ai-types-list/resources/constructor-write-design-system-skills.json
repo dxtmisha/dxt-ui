@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-write-design-system-skills.md",
+  "md5": "26601d5352b6be9e5d9f6132d440ad0e",
+  "name": "Task: Write Skills for a Design-System Library",
+  "description": "Which `ai-resources` skills a design-system library built on @dxtmisha/constructor needs (tokens, utility classes, app setup, component catalog, as in @dxtmisha/d1) and how to write them. Use when creating, completing or rechecking the skills of such a library."
+}

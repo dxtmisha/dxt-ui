@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `getNameDirByPaths`
 
+> **API nội bộ.** `getNameDirByPaths` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Hàm trả về tên của thư mục cuối cùng từ mảng các đoạn đường dẫn được cung cấp.
 
 **Tham số:**
@@ -19,7 +21,5 @@ Hàm kết hợp các đoạn đường dẫn được cung cấp bằng cách s
 ## Ví dụ
 
 ```typescript
-import { getNameDirByPaths } from '@dxtmisha/scripts'
-
 getNameDirByPaths(['src', 'components', 'button']) // 'button'
 ```

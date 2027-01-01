@@ -1,0 +1,33 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/scripts/Classes/LibraryAiPromptScreenshot - Раздел скриншотов AI-промпта'/>
+
+# Класс LibraryAiPromptScreenshot
+
+Класс `LibraryAiPromptScreenshot` формирует **раздел визуальных референсов** AI-промпта: перечисляет скриншоты с описаниями из `screenshot.json` и копирует HTML- и CSS-файлы витрины в корневую директорию типов.
+
+## Инициализация
+
+`new LibraryAiPromptScreenshot(dir?, projectName?)`
+
+**Параметры:**
+
+- `dir: string[]` — сегменты пути директории пакета.
+- `projectName: string` — имя пакета для целевой папки, по умолчанию `'none'`.
+
+## Методы
+
+- `isScreenshot(): boolean` — существует ли директория скриншотов.
+- `make(): string | undefined` — возвращает markdown-раздел и копирует файлы витрины.
+
+## Пример
+
+```typescript
+import { LibraryAiPromptScreenshot } from '@dxtmisha/scripts'
+
+const screenshot = new LibraryAiPromptScreenshot(['packages', 'd1'], '@dxtmisha/d1')
+
+if (screenshot.isScreenshot()) {
+  const section = screenshot.make()
+}
+```

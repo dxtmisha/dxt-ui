@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # StylesToVar Class
 
+> **Internal API.** `StylesToVar` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `StylesToVar` class is used to convert design properties into CSS variables. It can handle individual variables or process all nested variables within a branch.
 
 ## Key Features
@@ -25,8 +27,6 @@ Initialize the `StylesToVar` converter with the required property branch.
 - `first?: boolean` — indicates if this is the first element (optional).
 
 ```typescript
-import { StylesToVar } from '@dxtmisha/scripts'
-
 const converter = new StylesToVar(property, '  ')
 const result = converter.make()
 ```

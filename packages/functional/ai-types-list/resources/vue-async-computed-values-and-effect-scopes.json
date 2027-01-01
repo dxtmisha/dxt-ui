@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/vue-async-computed-values-and-effect-scopes.md",
-  "md5": "7ba157c19d6a9704cf76733b95b772ee",
+  "md5": "da8b046d7ac66442b20e84306d24ffcb",
   "name": "Async Computed Helpers & Effect Scope (`computedAsync`, `computedEternity`, `computedByLanguage`, `EffectScopeGlobal`, `useScope`)",
   "description": "Async and scope helpers `computedAsync`, `computedEternity`, `computedByLanguage`, `EffectScopeGlobal`, and `useScope`. Use when resolving promises reactively in Vue 3, deriving locale-dependent values, or running effects safely across unmounts and SSR."
 }

@@ -49,12 +49,12 @@ const twitter = new MetaTwitter()
 ## Пример
 
 ```javascript
-import { MetaTwitter } from '@dxtmisha/functional-basic'
+import { MetaTwitter, MetaTwitterCard } from '@dxtmisha/functional-basic'
 
 const twitter = new MetaTwitter()
 
 twitter
-  .setCard('summary_large_image')
+  .setCard(MetaTwitterCard.summaryLargeImage)
   .setSite('@mycompany')
   .setCreator('@author')
   .setTitle('Заголовок поста')

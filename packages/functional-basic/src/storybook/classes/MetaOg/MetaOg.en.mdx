@@ -51,13 +51,13 @@ All setters update the corresponding tag in the DOM and return `this` for chaini
 ## Example
 
 ```javascript
-import { MetaOg } from '@dxtmisha/functional-basic'
+import { MetaOg, MetaOpenGraphType } from '@dxtmisha/functional-basic'
 
 const og = new MetaOg()
 
 og
   .setTitle('My Article')
-  .setType('article')
+  .setType(MetaOpenGraphType.article)
   .setUrl('https://example.com/article/1')
   .setImage('https://example.com/images/cover.jpg')
   .setDescription('Description of my article')

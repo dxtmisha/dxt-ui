@@ -1,0 +1,36 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/CaptionInclude - Trợ giúp kết xuất chú thích'/>
+
+# Lớp CaptionInclude
+
+Lớp `CaptionInclude` quản lý **phần tử chú thích của component**: kiểm tra nội dung trong props hoặc slot, tạo thuộc tính ARIA và kết xuất phần tử.
+
+## Khởi tạo
+
+`new CaptionInclude(props, naming, slots?, skeleton?, tag?)`
+
+**Tham số:**
+
+- `props: RefOrNormalOrFunction<CaptionProps & SkeletonPropsInclude>` — thuộc tính của component.
+- `naming: DesignName` — tạo tên class BEM.
+- `slots?: CaptionSlots` — slot của component.
+- `skeleton?: () => SkeletonInclude | undefined` — hàm lấy skeleton.
+- `tag?: RefOrNormal<string | undefined>` — thẻ của phần tử.
+
+## Phương thức
+
+- `static is(props?, slots?): boolean` — có nội dung chú thích hay không.
+- `get is(): boolean` — chú thích đã có nội dung hay chưa.
+- `get binds(): ConstrBind` — thuộc tính gắn cho phần tử chú thích.
+- `render(slotsChildren?: VNodeArrayChildren, props?: ConstrBind): VNode[]` — kết xuất nội dung từ props, slot và phần tử bổ sung.
+
+## Ví dụ
+
+```typescript
+import { CaptionInclude } from '@dxtmisha/constructor'
+
+const caption = new CaptionInclude(props, naming, slots)
+
+const nodes = caption.render()
+```

@@ -8,7 +8,7 @@ The `TextInclude` class in `@dxtmisha/constructor` resolves localized UI texts f
 
 ## Key Features
 
-- **Unified Component Text System** — exposes 44 typed getters (`actions`, `cancel`, `close`, `loading`, `search`, `max`, `min`, etc.) backed by `text*` component props and global defaults.
+- **Unified Component Text System** — exposes 146 typed getters (`actions`, `cancel`, `close`, `loading`, `search`, `max`, `min`, etc.) backed by `text*` component props and global defaults.
 - **Request-Isolated SSR Storage** — delegates global state to `TextIncludeInstance` via `ServerStorage` (`__ui:text-include-instance__`), preventing cross-request localization leaks in SSR.
 - **Flexible `RefOrNormalOrFunction` Props** — accepts plain/reactive props objects, Vue `Ref`, or getter functions, plus dynamic `() => string` text values.
 - **Cached Own-Property Lookup** — lazily caches per-property resolver closures inside `this.texts` using own-property checks (`hasKey`), preventing prototype-chain collisions.
@@ -56,9 +56,14 @@ const label = text.get('textCancel')
 
 ### Standard Text Getters
 
-All 44 standard text properties are exposed as readonly getters mapping `text<Name>` to `<name>` in alphabetical order:
+All 146 standard text properties are exposed as readonly getters mapping `text<Name>` to `<name>` in alphabetical order:
 
-- `actions`, `am`, `breadcrumb`, `cancel`, `change`, `characterLimit`, `characterRemaining`, `characterWords`, `close`, `copiedClipboard`, `crop`, `decrement`, `delete`, `deleteConfirm`, `dropzone`, `edit`, `entriesMatch`, `error`, `first`, `hide`, `increment`, `info`, `invalidPhone`, `last`, `loading`, `loadingFile`, `max`, `min`, `more`, `morePrev`, `next`, `notFound`, `notifications`, `ok`, `page`, `pagination`, `pm`, `previous`, `retry`, `rowsPerPage`, `search`, `show`, `slide`, `symbol`, `uploadSuccess`
+- `actions`, `addToCart`, `allDay`, `am`, `attachFile`, `breadcrumb`, `calendar`, `cancel`, `carousel`, `change`, `characterLimit`, `characterRemaining`, `characterWords`, `chart`, `chartLegend`, `chat`, `chatInput`, `chatScrollBottom`, `chatThinking`, `chatTyping`, `clock`, `close`, `codeSample`, `completed`, `confirm`, `copiedClipboard`, `copy`, `crop`, `day`, `decrement`, `delete`, `deleteConfirm`, `dislike`, `download`, `dropzone`, `edit`, `endDate`, `enterAddress`, `enterDate`, `enterTime`, `entriesMatch`, `error`, `favorite`, `fileLimit`, `fileWords`, `first`, `gallery`, `galleryCounter`, `hide`, `hour`, `increment`, `info`, `invalidPhone`, `last`, `like`, `loading`, `loadingFile`, `map`, `mapControls`, `mapEmpty`, `mapError`, `mapFitMarkers`, `mapFullscreen`, `mapFullscreenExit`, `mapGeolocation`, `mapHybrid`, `mapRoadmap`, `mapSatellite`, `mapScale`, `mapSearch`, `mapTerrain`, `mapType`, `max`, `min`, `minute`, `month`, `more`, `moreEvents`, `morePrev`, `navigation`, `next`, `nextMonth`, `noData`, `noEvents`, `notFound`, `notifications`, `ok`, `page`, `pagination`, `pause`, `pdf`, `play`, `pm`, `previous`, `previousMonth`, `priceOld`, `quantity`, `quote`, `rating`, `regenerate`, `removeQuote`, `reply`, `retry`, `rowsPerPage`, `save`, `search`, `second`, `selectDate`, `selectItem`, `selectMonth`, `selectPlace`, `selectRange`, `selectTime`, `selectYear`, `send`, `show`, `slide`, `startDate`, `stop`, `symbol`, `thumbnails`, `today`, `unavailable`, `uploadSuccess`, `video`, `videoEmpty`, `videoError`, `videoFullscreen`, `videoFullscreenExit`, `videoLoop`, `videoMute`, `videoPictureInPicture`, `videoPlaybackRate`, `videoSeek`, `videoUnmute`, `videoVolume`, `week`, `widgetHint`, `widgetPosition`, `widgetResize`, `widgetResizeHint`, `year`, `zoomArea`, `zoomIn`, `zoomOut`, `zoomReset`
+
+### Constructor Item
+
+- `getPlural(value: number, name: keyof TextAllPropsInclude): string | undefined` — Returns the plural form of the text for the given number.
+- `static getConstrItem(props, ...)` — Returns the `constructorItems` entry that creates `TextInclude` only when the component needs it.
 
 ## Orchestrator Integration Architecture
 

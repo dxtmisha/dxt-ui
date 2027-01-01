@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesItems
 
+> **API nội bộ.** `PropertiesItems` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesItems` đóng vai trò là bộ điều phối trung tâm để điều hướng và tìm kiếm qua các cây thuộc tính thiết kế phức tạp. Nó cung cấp một lớp trừu tượng cấp cao giúp ẩn đi các chi tiết phức tạp của việc duyệt cây, giải mã chỉ mục và lọc theo thiết kế cụ thể. Cho dù bạn cần tìm một token cụ thể theo đường dẫn dấu chấm, thực hiện tìm kiếm toàn cục theo danh mục hay thực thi các thao tác đệ quy sâu, `PropertiesItems` đóng vai trò là công cụ chính để khám phá thuộc tính.
 
 ## Các tính năng chính
@@ -22,8 +24,6 @@ Lớp `PropertiesItems` đóng vai trò là bộ điều phối trung tâm để
 - `properties: PropertyList` — danh sách đầy đủ các thuộc tính (cây token) cần quản lý.
 
 ```typescript
-import { PropertiesItems } from '@dxtmisha/scripts'
-
 // 1. Khởi tạo manager với cây token
 const manager = new PropertiesItems(allTokenData)
 

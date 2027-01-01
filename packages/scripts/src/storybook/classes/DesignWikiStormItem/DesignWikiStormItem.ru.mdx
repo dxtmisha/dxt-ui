@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс DesignWikiStormItem
 
+> **Внутренний API.** `DesignWikiStormItem` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `DesignWikiStormItem` — это гранулярный резолвер, отвечающий за извлечение, анализ и форматирование метаданных для отдельного UI-компонента. Он выступает в качестве моста между внутренней документацией, ориентированной на Storybook, и форматом `web-types.json`, гарантируя, что каждое свойство и описание правильно сопоставлены для IntelliSense в IDE.
 
 ## Ключевые особенности
@@ -24,8 +26,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `data: LibraryData` — основные метаданные компонента (имя, алиас, директория).
 
 ```typescript
-import { DesignWikiStormItem } from '@dxtmisha/scripts'
-
 const resolver = new DesignWikiStormItem(
   '@dxtmisha/ui',
   ['packages', 'core', 'src', 'components'],

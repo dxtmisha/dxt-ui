@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesValues
 
+> **API nội bộ.** `PropertiesValues` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesValues` cung cấp các phương thức hỗ trợ để xác thực và chuẩn hóa các giá trị thuộc tính (token). Nó chịu trách nhiệm nhận dạng các định dạng dữ liệu (màu sắc, giá trị đầy đủ) và đưa chúng về một tiêu chuẩn thống nhất trước khi sử dụng trong việc tạo kiểu.
 
 ## Các tính năng chính
@@ -18,8 +20,6 @@ Lớp `PropertiesValues` cung cấp các phương thức hỗ trợ để xác t
 Lớp này chỉ chứa các phương thức tĩnh, vì vậy không cần phải khởi tạo thông qua `new`.
 
 ```typescript
-import { PropertiesValues } from '@dxtmisha/scripts'
-
 // Truy cập các phương thức tĩnh
 const isFull = PropertiesValues.isFull('=someValue')
 ```
@@ -99,8 +99,6 @@ const regex = PropertiesValues.getExpFull();
 
 ### Xác thực và làm sạch dữ liệu đầu vào
 ```typescript
-import { PropertiesValues } from '@dxtmisha/scripts'
-
 const rawValue = '=rgba(0,0,0,0.5)'
 
 if (PropertiesValues.isFull(rawValue)) {

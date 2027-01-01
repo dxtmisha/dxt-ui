@@ -51,13 +51,13 @@ Tất cả setter cập nhật thẻ tương ứng trong DOM và trả về `thi
 ## Ví dụ
 
 ```javascript
-import { MetaOg } from '@dxtmisha/functional-basic'
+import { MetaOg, MetaOpenGraphType } from '@dxtmisha/functional-basic'
 
 const og = new MetaOg()
 
 og
   .setTitle('Bài viết của tôi')
-  .setType('article')
+  .setType(MetaOpenGraphType.article)
   .setUrl('https://example.com/article/1')
   .setImage('https://example.com/images/cover.jpg')
   .setDescription('Mô tả bài viết của tôi')

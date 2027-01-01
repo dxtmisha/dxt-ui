@@ -10,7 +10,6 @@ Resolves and validates the currently authenticated Admin UI user and active sess
 - `options: CmsAuthResolveOptions = {}` — Optional session resolution and touch settings:
   - `token?: string | null` — Optional explicit opaque session token overriding `CookieStorage`.
   - `skipTouch?: boolean` — Whether to skip extending sliding session expiration on this request (defaults to `false`).
-- `authConfig?: CmsAuthConfig` — Optional `CmsAuth` configuration overrides.
 - `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager.
 
 **Returns:** `Promise<CmsApiResponse<CmsAuthSessionData>>` — Discriminated union resolving to:

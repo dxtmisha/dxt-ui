@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesToProperty
 
+> **API nội bộ.** `PropertiesToProperty` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesToProperty` định dạng các token thiết kế đại diện cho các thuộc tính CSS tiêu chuẩn (như background, padding, margin) thành các bộ chọn thuộc tính ở dạng kebab-case chuẩn hóa. Lớp này kế thừa từ `PropertiesToVar`.
 
 ## Các tính năng chính
@@ -15,8 +17,6 @@ Lớp `PropertiesToProperty` định dạng các token thiết kế đại diệ
 ## Khởi tạo
 
 ```typescript
-import { PropertiesToProperty, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToProperty(items)
 transformer.to()
 ```

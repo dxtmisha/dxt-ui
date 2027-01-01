@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp DesignStructureRead
 
+> **API nội bộ.** `DesignStructureRead` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `DesignStructureRead` là trình phân tích cú pháp chính để phân giải các phụ thuộc và trạng thái giữa các thuộc tính của thành phần. Nó chuyển đổi các token hệ thống thiết kế thô thành một danh sách các thuộc tính có cấu trúc, xác định mục nào sẽ được hiển thị dưới dạng props công khai và mục nào đại diện cho các trạng thái tương tác nội bộ hoặc các phụ thuộc lớp CSS được liên kết.
 
 ## Các tính năng chính
@@ -22,8 +24,6 @@ Lớp `DesignStructureRead` là trình phân tích cú pháp chính để phân 
 - `component: string` — Mã định danh của thành phần cần phân tích (ví dụ: `'input'`).
 
 ```typescript
-import { DesignStructureRead } from '@dxtmisha/scripts'
-
 const reader = new DesignStructureRead('button')
 const structureList = reader.get()
 const states = reader.getStates()

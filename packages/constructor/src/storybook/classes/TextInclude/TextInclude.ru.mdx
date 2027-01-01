@@ -8,7 +8,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 ## Ключевые особенности
 
-- **Единая система текстов компонентов** — предоставляет 44 типизированных геттера (`actions`, `cancel`, `close`, `loading`, `search`, `max`, `min` и др.), связанных со свойствами `text*` и глобальными значениями по умолчанию.
+- **Единая система текстов компонентов** — предоставляет 146 типизированных геттера (`actions`, `cancel`, `close`, `loading`, `search`, `max`, `min` и др.), связанных со свойствами `text*` и глобальными значениями по умолчанию.
 - **Изоляция SSR-запросов** — хранит глобальное состояние в `TextIncludeInstance` через `ServerStorage` (`__ui:text-include-instance__`), исключая утечку переводов между запросами.
 - **Поддержка `RefOrNormalOrFunction`** — принимает обычные/реактивные объекты свойств, Vue `Ref` и функции-геттеры, а также динамические значения `() => string`.
 - **Безопасное кэширование резолверов** — лениво кэширует функции-геттеры в `this.texts` с проверкой собственных свойств через `hasKey`, предотвращая коллизии с цепочкой прототипов.
@@ -56,9 +56,14 @@ const label = text.get('textCancel')
 
 ### Стандартные геттеры текстов
 
-Все 44 стандартных текстовых свойства доступны как геттеры в алфавитном порядке (сопоставление `text<Name>` -> `<name>`):
+Все 146 стандартных текстовых свойства доступны как геттеры в алфавитном порядке (сопоставление `text<Name>` -> `<name>`):
 
-- `actions`, `am`, `breadcrumb`, `cancel`, `change`, `characterLimit`, `characterRemaining`, `characterWords`, `close`, `copiedClipboard`, `crop`, `decrement`, `delete`, `deleteConfirm`, `dropzone`, `edit`, `entriesMatch`, `error`, `first`, `hide`, `increment`, `info`, `invalidPhone`, `last`, `loading`, `loadingFile`, `max`, `min`, `more`, `morePrev`, `next`, `notFound`, `notifications`, `ok`, `page`, `pagination`, `pm`, `previous`, `retry`, `rowsPerPage`, `search`, `show`, `slide`, `symbol`, `uploadSuccess`
+- `actions`, `addToCart`, `allDay`, `am`, `attachFile`, `breadcrumb`, `calendar`, `cancel`, `carousel`, `change`, `characterLimit`, `characterRemaining`, `characterWords`, `chart`, `chartLegend`, `chat`, `chatInput`, `chatScrollBottom`, `chatThinking`, `chatTyping`, `clock`, `close`, `codeSample`, `completed`, `confirm`, `copiedClipboard`, `copy`, `crop`, `day`, `decrement`, `delete`, `deleteConfirm`, `dislike`, `download`, `dropzone`, `edit`, `endDate`, `enterAddress`, `enterDate`, `enterTime`, `entriesMatch`, `error`, `favorite`, `fileLimit`, `fileWords`, `first`, `gallery`, `galleryCounter`, `hide`, `hour`, `increment`, `info`, `invalidPhone`, `last`, `like`, `loading`, `loadingFile`, `map`, `mapControls`, `mapEmpty`, `mapError`, `mapFitMarkers`, `mapFullscreen`, `mapFullscreenExit`, `mapGeolocation`, `mapHybrid`, `mapRoadmap`, `mapSatellite`, `mapScale`, `mapSearch`, `mapTerrain`, `mapType`, `max`, `min`, `minute`, `month`, `more`, `moreEvents`, `morePrev`, `navigation`, `next`, `nextMonth`, `noData`, `noEvents`, `notFound`, `notifications`, `ok`, `page`, `pagination`, `pause`, `pdf`, `play`, `pm`, `previous`, `previousMonth`, `priceOld`, `quantity`, `quote`, `rating`, `regenerate`, `removeQuote`, `reply`, `retry`, `rowsPerPage`, `save`, `search`, `second`, `selectDate`, `selectItem`, `selectMonth`, `selectPlace`, `selectRange`, `selectTime`, `selectYear`, `send`, `show`, `slide`, `startDate`, `stop`, `symbol`, `thumbnails`, `today`, `unavailable`, `uploadSuccess`, `video`, `videoEmpty`, `videoError`, `videoFullscreen`, `videoFullscreenExit`, `videoLoop`, `videoMute`, `videoPictureInPicture`, `videoPlaybackRate`, `videoSeek`, `videoUnmute`, `videoVolume`, `week`, `widgetHint`, `widgetPosition`, `widgetResize`, `widgetResizeHint`, `year`, `zoomArea`, `zoomIn`, `zoomOut`, `zoomReset`
+
+### Элемент constructorItems
+
+- `getPlural(value: number, name: keyof TextAllPropsInclude): string | undefined` — Возвращает форму множественного числа текста для заданного числа.
+- `static getConstrItem(props, ...)` — Возвращает запись `constructorItems`, создающую `TextInclude` только когда он нужен компоненту.
 
 ## Архитектура интеграции с оркестратором
 

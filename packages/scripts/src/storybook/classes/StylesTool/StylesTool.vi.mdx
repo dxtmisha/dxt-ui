@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp StylesTool
 
+> **API nội bộ.** `StylesTool` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `StylesTool` là một container tiện ích tĩnh cấp cao cung cấp các chức năng thiết yếu cho quy trình tạo style của hệ thống thiết kế. Nó đóng gói logic quản lý thư mục, kiểm soát thụt lề, xây dựng các chỉ thị SCSS và các chuyển đổi tương thích với Sass.
 
 Bằng cách tập trung các thao tác chuỗi cấp thấp và tra cứu đường dẫn này, nó đảm bảo tính nhất quán trên tất cả các trình chuyển đổi `StylesTo*` và các lớp tạo mã.
@@ -108,8 +110,6 @@ Một tiện ích an toàn chuyển đổi các lời gọi `@function` tùy ch�
 ## Ví dụ sử dụng
 
 ```typescript
-import { StylesTool } from '@dxtmisha/scripts'
-
 // 1. Lấy một mức thụt lề
 const indent = StylesTool.addSpace(2) // "    "
 

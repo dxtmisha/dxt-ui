@@ -61,6 +61,7 @@ if (item.isFrame()) {
 ### Xuất và Hành động
 
 - `exportJpg(): Promise<Uint8Array>` — Xuất node dưới dạng hình ảnh JPG.
+- `exportSvg(svgIdAttribute: boolean = true): Promise<string | Uint8Array>` — Xuất nút dưới dạng SVG.
 - `exportJson(): Promise<any>` — Xuất dữ liệu node đầy đủ ở định dạng JSON.
 - `exportJsonCompact(): Promise<UiFigmaFrameStylesData | undefined>` — Xuất dữ liệu node ở định dạng JSON thu gọn.
 - `toSelection(): void` — Chọn node và tập trung khung nhìn vào nó.

@@ -1,0 +1,38 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/PluginCode - Source code of a processed file'/>
+
+# PluginCode Class
+
+The `PluginCode` class wraps the **source code of one file** in the Vite plugin: it keeps the original and the modified text and offers chainable edits.
+
+## Initialization
+
+`new PluginCode(id, code)`
+
+## Methods
+
+### Checks
+
+- `isVue / isScss / isCss(): boolean` — file type.
+- `isModified(): boolean` — whether the code differs from the original.
+- `has(pattern: string | RegExp, flags?: string): boolean` — searches the code.
+
+### Reading and editing
+
+- `get() / getCode() / getId(): string` — modified code, original code, file id.
+- `set(code): this` — replaces the modified code.
+- `addStart(code) / addStartIfNone(code, pattern?)` — adds code at the beginning.
+- `addAfterScript(code): this` — adds after `<script setup>`, or at the beginning when there is none.
+- `replace(pattern, replacement): this` — replaces fragments.
+
+## Example
+
+```typescript
+import { PluginCode } from '@dxtmisha/constructor'
+
+const code = new PluginCode('/src/App.vue', '<script setup>\n</script>')
+
+code.addAfterScript("import { ref } from 'vue'")
+code.isModified() // true
+```

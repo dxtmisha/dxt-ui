@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс AiGoogleCliLite
 
+> **Внутренний API.** `AiGoogleCliLite` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Специализированная реализация класса `AiAbstract`, которая взаимодействует с ИИ Google Gemini через интерфейс командной строки (CLI) системы. Этот подход полезен в средах, где прямое использование SDK нежелательно или где используются существующие инструменты CLI.
 
 > Для работы этой реализации требуется установленная утилита `gemini` CLI, доступная в переменной PATH вашей системы.
@@ -24,8 +26,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `model: string` — идентификатор модели для Gemini CLI.
 
 ```typescript
-import { AiGoogleCliLite } from '@dxtmisha/scripts'
-
 const ai = new AiGoogleCliLite('ВАШ_API_КЛЮЧ', 'gemini-1.5-flash')
 
 // Генерация ответа

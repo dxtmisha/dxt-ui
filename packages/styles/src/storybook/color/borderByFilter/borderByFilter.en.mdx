@@ -4,18 +4,18 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `borderByFilter`
 
-The mixin sets the `border-color` based on which filter is currently active in the design system.
+The mixin draws a 1px outline around the visible shape of an element with four `drop-shadow` filters.
 
 **Parameters:**
-- `$filter: String` — the search filter name.
-- `$important: Boolean` [false] — if `true`, adds `!important`.
+- `$color: Color | String` — outline color.
+- `$width: Length` [1px] — declared in the signature but not used: the offset is always 1px.
 
 ## Example
 
 ```scss
 @use '@dxtmisha/styles';
 
-.border-filtered {
-  @include styles.borderByFilter('search-active');
+.icon-outlined {
+  @include styles.borderByFilter(#ffffff);
 }
 ```

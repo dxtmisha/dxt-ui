@@ -43,6 +43,7 @@ const fromTs = new Datetime(1710460800000)
 - `getIntl(): GeoIntl` — Trả về đối tượng `GeoIntl` để làm việc với định dạng.
 - `getDate(): Date` — Trả về đối tượng `Date` nguyên bản.
 - `getType(): GeoDate` — Trả về kiểu đầu ra đã thiết lập (`date`, `datetime`, v.v.).
+- `getCode(): string` — Trả về mã quốc gia và ngôn ngữ.
 - `getHoursType(): GeoHours` — Xác định định dạng giờ (12 hoặc 24) cho địa phương hiện tại.
 - `getHour24(): boolean` — Trả về thiết lập hiện tại cho việc hiển thị định dạng 24 giờ.
 - `getTimeZoneOffset(): number` — Trả về độ lệch múi giờ tính bằng phút.
@@ -121,6 +122,10 @@ Tạo bản sao của dữ liệu.
 - `cloneDayLast(): Datetime` — Sao chép đến ngày cuối cùng của tháng hiện tại.
 - `cloneDayNext(): Datetime` — Sao chép với việc dịch chuyển một ngày về phía trước.
 - `cloneDayPrevious(): Datetime` — Sao chép với việc dịch chuyển một ngày về phía sau.
+
+### Các phần định dạng
+
+- `localeToParts(type?: GeoDate, styleOptions?: Intl.DateTimeFormatOptions['month'] | Intl.DateTimeFormatOptions): Intl.DateTimeFormatPart[]` — Trả về các phần định dạng ngày giờ đã bản địa hóa.
 
 ## Định dạng và Đầu ra
 

@@ -8,6 +8,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 **Параметры:**
 - `database: CmsDbExecutor` — типизированный экземпляр базы данных Drizzle или активная транзакция.
+- `customRoles?: readonly CmsRoleSeed[]` — Свои записи, дополняющие или переопределяющие значения по умолчанию.
 
 **Возвращает:** `Promise<CmsRole[]>` — список сохранённых записей ролей.
 

@@ -4,14 +4,10 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `paletteVar`
 
-The mixin sets a specified CSS variable by generating a search chain across the provided palette variables.
+The mixin writes the palette color into the `--sys-palette-var` variable for use in your own declarations.
 
 **Parameters:**
-- `$name: String` — the name of the CSS variable to set (e.g., '--local-color').
-- `$palette: List | String` — list of palette variable names to search.
-- `$color: Color | String` — fallback color if no palette variables are defined.
-- `$opacity: Number | null` [null] — optional opacity level [0..1].
-- `$important: Boolean` [false] — if `true`, adds `!important`.
+- `$color: Color | String` — a color value or the name of a palette CSS variable (for example `--d1-sys-palette-primary`).
 
 ## Example
 
@@ -19,6 +15,8 @@ The mixin sets a specified CSS variable by generating a search chain across the 
 @use '@dxtmisha/styles';
 
 .custom-component {
-  @include styles.paletteVar('--my-color', ('theme-primary', 'sys-primary'), #0000ff);
+  @include styles.paletteVar('--d1-sys-palette-primary');
+
+  box-shadow: 0 0 4px var(--sys-palette-var);
 }
 ```

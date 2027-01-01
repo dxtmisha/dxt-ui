@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesMain
 
+> **API nội bộ.** `PropertiesMain` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesMain` là bộ điều phối cấp cao chịu trách nhiệm tổng hợp cây token thiết kế toàn cầu. Nó quản lý toàn bộ vòng đời của các token "chính" (main) — từ việc khám phá hệ thống tệp và đọc dữ liệu thô đến việc chuyển đổi ngữ nghĩa nhiều giai đoạn và hợp nhất phân cấp. Bằng cách trừu tượng hóa các phức tạp của việc tải thuộc tính mô-đun, nó cung cấp một điểm nhập thống nhất để có được các cấu hình thiết kế đã được phân giải đầy đủ và chuẩn hóa.
 
 ## Các tính năng chính
@@ -22,8 +24,6 @@ Lớp `PropertiesMain` là bộ điều phối cấp cao chịu trách nhiệm t
 - `path: PropertiesPath` — một thực thể của lớp chịu trách nhiệm khám phá hệ thống tệp và phân giải đường dẫn.
 
 ```typescript
-import { PropertiesMain, PropertiesPath } from '@dxtmisha/scripts'
-
 // 1. Khởi tạo trình quản lý đường dẫn tiên quyết
 const pathManager = new PropertiesPath(['packages', 'tokens'])
 

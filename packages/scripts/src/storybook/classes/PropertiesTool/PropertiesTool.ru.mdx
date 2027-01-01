@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс PropertiesTool
 
+> **Внутренний API.** `PropertiesTool` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PropertiesTool` предоставляет набор статических утилит для работы с именованием компонентов, путями и чтением файлов конфигурации дизайн-системы. Он служит вспомогательным инструментом для других классов, обеспечивая единообразие в формировании имен и доступ к файловым ресурсам.
 
 ## Ключевые особенности
@@ -18,8 +20,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 Класс предоставляет только статические методы, поэтому создание экземпляра через `new` не требуется.
 
 ```typescript
-import { PropertiesTool } from '@dxtmisha/scripts'
-
 // Прямой вызов статических методов
 const isConst = PropertiesTool.isConstructor('basic')
 ```
@@ -102,8 +102,6 @@ const data = PropertiesTool.readFile('basic', ['src', 'theme', 'settings', 'butt
 
 ### Формирование CSS-класса для динамического компонента
 ```typescript
-import { PropertiesTool } from '@dxtmisha/scripts'
-
 const design = 'basic'
 const component = 'input-field'
 

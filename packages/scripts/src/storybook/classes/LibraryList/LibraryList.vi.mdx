@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp LibraryList
 
+> **API nội bộ.** `LibraryList` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `LibraryList` chịu trách nhiệm tạo tệp cấu hình cốt lõi cho hệ thống thiết kế. Tệp này hợp nhất siêu dữ liệu thư viện, các mẫu nhận dạng (regex) và danh sách đầy đủ các lần nhập thành phần cần thiết cho kiến trúc hệ thống thiết kế.
 
 ## Các tính năng chính
@@ -21,8 +23,6 @@ Lớp `LibraryList` chịu trách nhiệm tạo tệp cấu hình cốt lõi cho
 - `items: LibraryItems` — một đối tượng để làm việc với danh sách các thành phần và quản lý việc ghi tệp.
 
 ```typescript
-import { LibraryList, LibraryItems } from '@dxtmisha/scripts'
-
 // 1. Khởi tạo LibraryItems
 const items = new LibraryItems()
 

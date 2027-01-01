@@ -95,6 +95,10 @@ eventItem.onAndChange(changeEvent)
 - `onMounted(): void` — Dừng watcher trước đó (nếu có) và đăng ký theo dõi `value().itemByFull` qua `registerWatch()` để phát cập nhật model theo phản ứng.
 - `stopWatch(): this` — Kế thừa từ `DesignLifecycleAbstract`; dừng và giải phóng watcher `itemByFull` đang hoạt động (tự động được gọi bởi `DesignLogicAbstract` khi hủy gắn kết).
 
+### Mục constructorItems
+
+- `static getConstrItem(props, ...)` — Trả về mục `constructorItems` tạo `FieldEventInclude`.
+
 ## Kiểu dữ liệu
 
 ### FieldBasicEmits

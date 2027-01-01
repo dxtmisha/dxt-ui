@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # DesignReplace Class
 
+> **Internal API.** `DesignReplace` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `DesignReplace` class is the core engine for transforming raw file templates into project-ready source code. It uses a specialized marking system to identify sections of text that should be dynamically replaced with component names, property definitions, types, or styling logic derived from the component's `DesignStructure`.
 
 ## Key Features
@@ -25,8 +27,6 @@ To initialize a replacement engine, pass the component's data structure, the tar
 - `sample: string` — The text content of the template to be modified.
 
 ```typescript
-import { DesignReplace } from '@dxtmisha/scripts'
-
 const engine = new DesignReplace(structure, 'button', templateContent)
 engine.replaceName().replaceType()
 const output = engine.get()

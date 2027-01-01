@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PackageInitItem
 
+> **API nội bộ.** `PackageInitItem` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PackageInitItem` xử lý quá trình khởi tạo chi tiết của một thành phần riêng lẻ hoặc gói con. Nó quản lý vòng đời của tệp — từ việc áp dụng mẫu đến tích hợp với thư viện chính, `package.json` và Storybook.
 
 ## Các tính năng chính
@@ -25,8 +27,6 @@ Lớp `PackageInitItem` xử lý quá trình khởi tạo chi tiết của một
 - `templates?: string` — Danh sách các mẫu tùy chọn cần áp dụng (cách nhau bởi dấu phẩy).
 
 ```typescript
-import { PackageInitItem } from '@dxtmisha/scripts'
-
 const item = new PackageInitItem(
   'button',
   ['path', 'to', 'button'],

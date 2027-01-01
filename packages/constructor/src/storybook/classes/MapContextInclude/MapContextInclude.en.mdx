@@ -1,0 +1,43 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/MapContextInclude - Map parameter resolver'/>
+
+# MapContextInclude Class
+
+The `MapContextInclude` class reads map parameters with a strict precedence: **explicit prop** → **context of the parent `Map`** → **default**. It also removes slot-registered markers and overlays automatically.
+
+## Initialization
+
+`new MapContextInclude(props, options?)` — `props` is a function returning the properties; the parent context is captured during `setup`.
+
+## Methods
+
+### State
+
+- `isDisabled / isFullscreen / isLocating / isReady / hasContext / hasMarkers(): boolean` — state of the parent map.
+- `getBounds / getCenter / getZoom / getMinZoom / getMaxZoom / getLatitude()` — viewport values.
+- `getMapType / getMapView / getProvider / getProviderCountryCode()` — layer and provider.
+
+### Camera control
+
+- `setCenter(center) / setZoom(zoom) / setMapType(mapType)` — change the parent map.
+- `panTo(center) / flyTo(center, zoom?) / zoomIn(step?) / zoomOut(step?)` — camera movement.
+- `fitBounds(target, padding?) / fitMarkers(padding?)` — fit the viewport.
+- `locateUser(options?, resolvePlace?, moveMap?, zoom?): Promise<MapGeolocationEvent | undefined>` — current user position.
+- `toggleFullscreen(): Promise<void>` — toggles fullscreen.
+
+### Markers and overlays
+
+- `registerMarker(id, marker) / unregisterMarker()` — marker in the parent map.
+- `registerOverlay(overlay) / unregisterOverlay()` — overlay in the parent map.
+
+## Example
+
+```typescript
+import { MapContextInclude } from '@dxtmisha/constructor'
+
+const context = new MapContextInclude(() => props)
+
+context.zoomIn()
+context.fitMarkers()
+```

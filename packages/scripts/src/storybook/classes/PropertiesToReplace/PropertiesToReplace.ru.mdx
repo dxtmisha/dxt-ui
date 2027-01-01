@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс PropertiesToReplace
 
+> **Внутренний API.** `PropertiesToReplace` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PropertiesToReplace` преобразует строковые значения токенов дизайна с помощью регулярных выражений, заданных конфигурацией `replace`. Он наследует класс `PropertiesToAbstract`.
 
 ## Ключевые особенности
@@ -16,8 +18,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ## Инициализация
 
 ```typescript
-import { PropertiesToReplace, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToReplace(items)
 transformer.to()
 ```

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс LibraryMedia
 
+> **Внутренний API.** `LibraryMedia` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `LibraryMedia` отвечает за формирование файлов подключения медиа-данных (прежде всего иконок) и основной точки входа стилей для проекта дизайн-системы. Это обеспечивает индексацию ассетов и их оптимизацию для использования в библиотеке.
 
 ## Ключевые особенности
@@ -21,8 +23,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `items: LibraryItems` — объект для работы со списком компонентов и управления записью файлов.
 
 ```typescript
-import { LibraryMedia, LibraryItems } from '@dxtmisha/scripts'
-
 // 1. Инициализация LibraryItems
 const items = new LibraryItems()
 

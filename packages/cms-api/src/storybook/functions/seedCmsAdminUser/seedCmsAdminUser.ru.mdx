@@ -15,6 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 **Параметры:**
 - `database: CmsDbExecutor` — типизированный экземпляр базы данных Drizzle или активная транзакция.
+- `customAdminUser?: CmsAdminUserSeed | false` — Свой аккаунт администратора вместо `CMS_DEFAULT_ADMIN_USER`; `false` пропускает сидинг.
 
 **Возвращает:** `Promise<CmsUserPublic | undefined>` — публичную запись администратора без `passwordHash` или `undefined`, если запись не найдена.
 

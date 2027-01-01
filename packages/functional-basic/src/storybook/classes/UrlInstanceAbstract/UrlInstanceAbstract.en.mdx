@@ -1,0 +1,60 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Classes/UrlInstanceAbstract - Base class for URL state'/>
+
+# UrlInstanceAbstract Class
+
+The `UrlInstanceAbstract` class is the **base class for URL-based state**, shared by the hash and query implementations. It stores parsed data, notifies watchers about changed keys and writes updates back to the address.
+
+## Methods
+
+### Data
+
+- `get<T>(name: string, defaultValue?: T | (() => T)): T` — reads a value.
+- `set<T>(name: string, callback: T | (() => T)): this` — changes a value.
+- `addWatch<T>(name: string, callback: (value: T) => void): this` — subscribes to changes of a key.
+- `removeWatch<T>(name: string, callback: (value: T) => void): this` — removes the subscription.
+
+### Lifecycle
+
+- `reload(): this` — initializes on the first call, then refreshes data from the URL.
+- `destroy(): this` — clears timers and listeners.
+
+### Extension points
+
+- `protected abstract getLocation(): Record<string, unknown>` — parses data from the URL.
+- `protected abstract update(): this` — writes the data to the URL.
+- `protected abstract init(): this` — initializes data and listeners.
+- `protected abstract removeListener(): void` — removes window listeners.
+
+## Example
+
+Extend the class to keep state in another part of the address.
+
+```typescript
+import { UrlInstanceAbstract } from '@dxtmisha/functional-basic'
+
+class MemoryUrl extends UrlInstanceAbstract {
+  protected source: Record<string, unknown> = {}
+
+  protected getLocation(): Record<string, unknown> {
+    return { ...this.source }
+  }
+
+  protected removeListener(): void {}
+
+  protected update(): this {
+    this.source = { ...this.getData() }
+    return this
+  }
+
+  protected init(): this {
+    return this.initData()
+  }
+}
+
+const url = new MemoryUrl().reload()
+
+url.set('page', 2)
+url.get('page', 1) // 2
+```

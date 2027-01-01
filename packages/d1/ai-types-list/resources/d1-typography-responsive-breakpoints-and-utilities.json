@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/d1-typography-responsive-breakpoints-and-utilities.md",
-  "md5": "0cd802e111c4a3d67530c9277583b561",
+  "md5": "83c52963a22e3485e2767b1a997e7b2e",
   "name": "Typography, Responsive Breakpoints & Utility Classes (`@dxtmisha/d1`)",
   "description": "@dxtmisha/d1 typography tokens (--d1-sys-font-*, --d1-sys-lineHeight-*), .d1-font--* utility classes, and responsive breakpoints (sm, md, lg, xl, 2xl). Use when applying D1 fonts, line heights, or breakpoints. For generic mixins use `@dxtmisha/styles:scss-typography-text-overflow-and-wrapping-mixins.md`."
 }

@@ -1,14 +1,17 @@
-// md5:58418d51ad08c2ca9eedff99cdbe9cc0 true
-import { type ChartPropsBasic } from '@dxtmisha/constructor/Chart';
+// md5:1e84b56ada7e35b1a0dc3a6f409f799c true
+/** Available property values. @keywords propsValues, values, axisVisibility, size */
 export declare const propsValues: {
-    directionLabel: string[];
+    axisVisibility: string[];
+    size: string[];
 };
 type PropsToken = {
     compact?: boolean;
     disabled?: boolean;
-    directionLabel?: 'all' | 'x' | 'y' | 'none';
+    auto?: boolean;
+    axisVisibility?: 'all' | 'x' | 'y' | 'none';
+    size?: 'sm' | 'md' | 'lg';
 };
-/** Chart component properties combining base chart props with compact, disabled, and directionLabel token options. @keywords chart props properties direction label */
-export type ChartProps = ChartPropsBasic<ChartAxisProps, ChartGridProps, ChartLegendProps, ChartReferenceLineProps, ChartSeriesBarProps, ChartSeriesLineProps, ChartTooltipProps> & PropsToken;
-/** Default chart property values. @keywords chart defaults properties */
+/** Incoming properties for Chart component. @keywords ChartProps, props, incoming, properties, Chart */
+export type ChartProps = ChartPropsBasic<ChartAxisProps, ChartGridProps, ChartLegendProps, ChartReferenceLineProps, ChartSeriesBarProps, ChartSeriesLineProps, ChartTooltipProps, ChartSeriesScatterProps, ChartSeriesRangeProps, ChartSeriesHeatmapProps, ChartSeriesLollipopProps, ChartSeriesCandlestickProps, ChartSeriesBoxplotProps, ChartSeriesWaterfallProps> & PropsToken;
+/** Default values for Chart component properties. @keywords defaults, default, properties, Chart */
 export declare const defaults: Record<never, never>;

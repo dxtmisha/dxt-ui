@@ -18,7 +18,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 Создайте новый экземпляр `ComponentCreator`. Он автоматически использует стандартную директорию компонентов `src/components/`:
 
 ```typescript
-import { ComponentCreator } from '@dxtmisha/scripts'
+import { ComponentCreator } from '@dxtmisha/scripts/ui'
 
 const creator = new ComponentCreator()
 creator.make()
@@ -34,7 +34,7 @@ creator.make()
 ## Пример использования
 
 ```typescript
-import { ComponentCreator } from '@dxtmisha/scripts'
+import { ComponentCreator } from '@dxtmisha/scripts/ui'
 
 // Сканирование и создание шаблонов во всех пустых папках компонентов
 new ComponentCreator().make()

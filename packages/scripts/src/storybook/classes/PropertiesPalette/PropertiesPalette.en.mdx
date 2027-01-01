@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesPalette Class
 
+> **Internal API.** `PropertiesPalette` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesPalette` class is a specialized manager for handling color-related design tokens. It focuses on two primary areas: managing color saturation steps (shades) and tracking the actual usage of palette colors within functional variables. By analyzing how colors are referenced throughout the design system, it helps ensure that theme definitions remain consistent and that generated CSS variables correctly point to their corresponding palette entries.
 
 ## Key Features
@@ -21,8 +23,6 @@ To initialize the object, call the `PropertiesPalette(items)` constructor.
 - `items: PropertiesItems` — an instance of the coordinator class responsible for property tree traversal and searching.
 
 ```typescript
-import { PropertiesPalette, PropertiesItems } from '@dxtmisha/scripts'
-
 // 1. Prepare the dependency coordinator
 const manager = new PropertiesItems(allTokenData)
 
@@ -95,8 +95,6 @@ const source = palette.getFocusUsed(
 
 ### Extracting Shades and Usage
 ```typescript
-import { PropertiesPalette, PropertiesItems } from '@dxtmisha/scripts'
-
 const manager = new PropertiesItems(allTokenData)
 const palette = new PropertiesPalette(manager)
 

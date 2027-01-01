@@ -1,12 +1,15 @@
-// md5:0fe53f650c65c740ae010d9090035d03 true
+// md5:74bb2bb1c7df6fbe3643dab8dd1f9809 true
 import { type ChartReferenceLinePropsBasic } from '@dxtmisha/constructor/ChartReferenceLine';
+/** Available values for lineStyle and palette. @keywords propsValues lineStyle palette available values */
 export declare const propsValues: {
+    lineStyle: string[];
     palette: string[];
 };
 type PropsToken = {
+    lineStyle?: 'solid' | 'dashed' | 'dotted';
     palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black';
 };
-/** Incoming properties for the chart reference line component. @keywords chart reference line props palette tokens */
+/** Incoming properties for ChartReferenceLine. @keywords ChartReferenceLine props incoming properties type */
 export type ChartReferenceLineProps = ChartReferenceLinePropsBasic & PropsToken;
-/** Default values for the chart reference line properties. @keywords chart reference line defaults */
+/** Default values for ChartReferenceLine properties. @keywords ChartReferenceLine defaults default values */
 export declare const defaults: Record<never, never>;

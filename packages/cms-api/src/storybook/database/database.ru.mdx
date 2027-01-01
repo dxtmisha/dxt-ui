@@ -14,8 +14,13 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ```ts
 import { CmsDbInstance, useCmsDb } from '@dxtmisha/cms-api'
 
+// Standalone instance
 const dbInstance = new CmsDbInstance(process.env.DATABASE_URL)
-const db = useCmsDb(dbInstance)
+
+// Shared instance
+const { setCmsDbConnectionString, getCmsDb } = useCmsDb()
+setCmsDbConnectionString(process.env.DATABASE_URL)
+const db = getCmsDb()
 ```
 
 ## Построитель запросов (`CmsDbQuery` и `CmsDbRelation`)

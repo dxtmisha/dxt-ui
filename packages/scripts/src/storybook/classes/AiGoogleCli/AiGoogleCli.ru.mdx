@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс AiGoogleCli
 
+> **Внутренний API.** `AiGoogleCli` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Высокоуровневая реализация для взаимодействия с ИИ Google Gemini через интерфейс командной строки (CLI) системы. Класс `AiGoogleCli` расширяет `AiGoogleCliLite` и упрощает работу, автоматически загружая необходимые API-ключ и идентификатор модели из настроек конфигурации проекта (`getConfigAi()`).
 
 > Для работы этой реализации требуется установленная утилита `gemini` CLI, доступная в переменной PATH вашей системы.
@@ -20,8 +22,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 Класс `AiGoogleCli` готов к использованию без каких-либо аргументов конструктора.
 
 ```typescript
-import { AiGoogleCli } from '@dxtmisha/scripts'
-
 const ai = new AiGoogleCli()
 
 // Генерация ответа с использованием настроек проекта

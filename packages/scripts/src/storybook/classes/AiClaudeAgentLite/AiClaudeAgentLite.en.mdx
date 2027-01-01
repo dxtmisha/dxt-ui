@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # AiClaudeAgentLite Class
 
+> **Internal API.** `AiClaudeAgentLite` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `AiClaudeAgentLite` class is a lightweight implementation of `AiAbstract` that uses the `@anthropic-ai/claude-agent-sdk` to interact with Claude in **Agent Mode**. In agent mode, Claude can run tasks using an interactive tool-calling loop, handle local environments, and perform complex edits.
 
 ## Key Features
@@ -21,8 +23,6 @@ The `AiClaudeAgentLite` class is a lightweight implementation of `AiAbstract` th
 - `model: string` — The initial model identifier.
 
 ```typescript
-import { AiClaudeAgentLite } from '@dxtmisha/scripts'
-
 const agent = new AiClaudeAgentLite(process.env.ANTHROPIC_API_KEY, 'claude-3-5-sonnet-20241022')
 ```
 

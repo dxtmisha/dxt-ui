@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # DesignTypescript Class
 
+> **Internal API.** `DesignTypescript` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `DesignTypescript` class provides a high-level wrapper around the TypeScript Compiler API, allowing programmatic analysis of source code metadata. It specializes in extracting structured information from interfaces and type aliases, making it an essential tool for generating documentation, validation schemas, or optimized type definitions for AI assistants.
 
 ## Key Features
@@ -23,8 +25,6 @@ Initialize the analyzer by providing the path to a TypeScript source file. You c
 - `options: ts.CompilerOptions` — Optional TypeScript compiler configuration (default is `{}`).
 
 ```typescript
-import { DesignTypescript } from '@dxtmisha/scripts'
-
 const analyzer = new DesignTypescript('src/types/component.ts')
 const types = analyzer.getTypes()
 ```

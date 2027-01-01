@@ -10,7 +10,6 @@ Xác thực người dùng Admin UI và phiên đang hoạt động hiện tại
 - `options: CmsAuthResolveOptions = {}` — Thiết lập phân giải và gia hạn phiên tùy chọn:
   - `token?: string | null` — Mã phiên không minh bạch tường minh tùy chọn (ưu tiên hơn `CookieStorage`).
   - `skipTouch?: boolean` — Bỏ qua gia hạn trượt trong yêu cầu này (mặc định `false`).
-- `authConfig?: CmsAuthConfig` — Ghi đè cấu hình `CmsAuth` tùy chọn.
 - `databaseInstance?: CmsDbInstance` — Trình quản lý kết nối cơ sở dữ liệu CMS tùy chọn.
 
 **Trả về:** `Promise<CmsApiResponse<CmsAuthSessionData>>` — Kiểu hợp nhất phân biệt:

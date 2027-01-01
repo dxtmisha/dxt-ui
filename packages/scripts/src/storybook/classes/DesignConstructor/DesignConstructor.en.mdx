@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # DesignConstructor Class
 
+> **Internal API.** `DesignConstructor` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `DesignConstructor` class is a specialized implementation of `DesignCommand` focused on generating the internal logic and "constructors" for components. It automates the creation of property definitions, TypeScript types, and styling hooks that form the foundation of a component's behavioral layer.
 
 ## Key Features
@@ -23,8 +25,6 @@ To initialize a generator instance, use the constructor. It automatically resolv
 - `options: Record<string, string>` — Optional configuration key-value pairs.
 
 ```typescript
-import { DesignConstructor } from '@dxtmisha/scripts'
-
 const generator = new DesignConstructor('button')
 generator.make()
 ```

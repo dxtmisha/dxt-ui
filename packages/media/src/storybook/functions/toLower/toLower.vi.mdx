@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `toLower`
 
+> **API nội bộ.** `toLower` được dùng bên trong `@dxtmisha/media` và không được gói export, nên không thể import từ gói.
+
 Hàm tiện ích hỗ trợ chuẩn hóa chuỗi và địa chỉ URL, thực hiện chuyển đổi phần giao thức (protocol) và tên miền (domain) về chữ thường, đồng thời giữ nguyên tuyệt đối định dạng chữ hoa/chữ thường của các đoạn đường dẫn, tham số truy vấn, đoạn hash và tên người dùng.
 
 ## Tổng quan
@@ -30,8 +32,6 @@ Theo tiêu chuẩn **RFC 3986**, lược đồ định danh URI (`protocol`) và
 ## Ví dụ sử dụng
 
 ```typescript
-import { toLower } from '@dxtmisha/media'
-
 // Địa chỉ URL thông thường (giao thức và tên miền chữ thường, giữ nguyên đường dẫn)
 toLower('HTTPS://GITHUB.COM/DxTMiShA') // 'https://github.com/DxTMiShA'
 toLower('HTTP://VK.COM/MyProfile') // 'http://vk.com/MyProfile'
@@ -81,4 +81,3 @@ toLower('   ') // ''
 toLower(0) // '0'
 toLower(-42) // '-42'
 ```
-

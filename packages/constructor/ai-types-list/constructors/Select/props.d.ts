@@ -1,19 +1,19 @@
-// md5:8496f6e6b949e73c54644681127487f2 true
+// md5:40cde26cdfbda1d414fbf5e2dc74c84e true
 type SelectPropsToken = {};
-export type SelectPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Field extends FieldPropsBasic = FieldPropsBasic, FieldLabel extends FieldLabelPropsBasic = FieldLabelPropsBasic, FieldMessage extends FieldMessagePropsBasic = FieldMessagePropsBasic, FieldCounter extends FieldCounterPropsBasic = FieldCounterPropsBasic, Progress extends ProgressPropsBasic = ProgressPropsBasic, Menu extends MenuPropsBasic = MenuPropsBasic> = FieldPropsInclude<Icon, Field, FieldLabel, FieldMessage, FieldCounter, Progress> & FieldSelectProps & MenuPropsInclude<Menu> & {
-    /** Whether the value is editable. @keywords edit value editable input */
+/** Basic select component props and exposed slots @keywords select props basic dropdown */
+export type SelectPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Field extends FieldPropsBasic = FieldPropsBasic, FieldLabel extends FieldLabelPropsBasic = FieldLabelPropsBasic, FieldMessage extends FieldMessagePropsBasic = FieldMessagePropsBasic, FieldCounter extends FieldCounterPropsBasic = FieldCounterPropsBasic, Progress extends ProgressPropsBasic = ProgressPropsBasic, Menu extends MenuPropsBasic = MenuPropsBasic, SelectValue extends SelectValuePropsBasic = SelectValuePropsBasic> = FieldPropsInclude<Icon, Field, FieldLabel, FieldMessage, FieldCounter, Progress> & FieldSelectProps & MenuPropsInclude<Menu> & SelectValuePropsInclude<SelectValue> & {
+    /** Whether the value is editable @keywords edit value input */
     editValue?: boolean;
-    /** Whether to hide the list. @keywords hide list dropdown menu */
+    /** Whether to hide the list @keywords hide list dropdown */
     hideList?: boolean;
-    /** Whether to show the search input. @keywords show search input field */
+    /** Whether to show the search input @keywords show search input */
     showSearch?: boolean;
-    /** Whether to enable filtering mode. @keywords filter mode filtering search */
+    /** Whether to enable filter mode @keywords filter mode search */
     filterMode?: boolean;
-    /** Icon for the down arrow. @keywords icon arrow down dropdown */
+    /** Icon for the down arrow @keywords icon arrow down dropdown */
     iconArrowDown?: IconValue<Icon>;
 };
-/** Type describing incoming properties. @keywords select props properties */
+/** Incoming select component properties @keywords select props */
 export type SelectProps = SelectPropsBasic & SelectPropsToken;
-/** Default value for property. @keywords select defaults default */
+/** Default select component property values @keywords select defaults */
 export declare const defaultsSelect: {};
-export {};

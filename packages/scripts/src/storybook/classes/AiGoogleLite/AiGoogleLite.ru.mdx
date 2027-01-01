@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс AiGoogleLite
 
+> **Внутренний API.** `AiGoogleLite` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Конкретная реализация класса `AiAbstract` для работы с Google Gemini AI (через клиент `GoogleGenAI`). Этот класс предоставляет удобный способ взаимодействия с моделями Gemini, беря на себя аутентификацию, накопление контекста и генерацию контента.
 
 ## Ключевые особенности
@@ -22,8 +24,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `model: string` — идентификатор модели Gemini (например, `'gemini-1.5-flash'`).
 
 ```typescript
-import { AiGoogleLite } from '@dxtmisha/scripts'
-
 const ai = new AiGoogleLite('ВАШ_API_КЛЮЧ', 'gemini-1.5-flash')
 
 // Установка опционального префикса (системного промпта)

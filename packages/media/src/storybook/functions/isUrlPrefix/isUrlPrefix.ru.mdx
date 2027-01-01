@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `isUrlPrefix`
 
+> **Внутренний API.** `isUrlPrefix` используется внутри `@dxtmisha/media` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Вспомогательная функция, проверяющая, соответствует ли строка или URL указанному шаблону регулярного выражения префикса URL. Безопасно обрабатывает опциональные или неопределённые шаблоны, возвращая строго булево значение.
 
 ## Обзор
@@ -26,8 +28,6 @@ import { Meta } from '@storybook/addon-docs/blocks'
 ## Примеры использования
 
 ```typescript
-import { isUrlPrefix } from '@dxtmisha/media'
-
 // Проверка шаблонов доменных префиксов
 const githubPrefix = /^github\.com(?:\/|$)/i
 isUrlPrefix('github.com/dxtmisha', githubPrefix) // true
@@ -49,4 +49,3 @@ isUrlPrefix('github.com', undefined) // false
 const zaloPrefix = /^zalo\.me(?:\/|$)/i
 isUrlPrefix('zalo.me/tiếngviệt', zaloPrefix) // true
 ```
-

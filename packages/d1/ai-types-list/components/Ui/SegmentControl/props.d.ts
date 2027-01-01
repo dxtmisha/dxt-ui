@@ -1,10 +1,14 @@
-// md5:e234d8aa1cb8f98d11f8b7dff1c2ebf0 true
+// md5:2667216c000a34daa3e03c6b42a3b91a true
 import { type SegmentControlPropsBasic } from '@dxtmisha/constructor/SegmentControl';
-export declare const propsValues: {};
+export declare const propsValues: {
+    size: string[];
+};
 type PropsToken = {
     divider?: boolean;
+    size?: 'sm' | 'md' | 'lg';
 };
-/** Segment control component properties. @keywords segment, control, props */
+/** Incoming properties for SegmentControl, combining base props with token overrides. @keywords segment control props token divider size */
 export type SegmentControlProps = SegmentControlPropsBasic<SegmentControlItemProps, HorizontalScrollProps> & PropsToken;
-/** Default property values for SegmentControl. @keywords defaults */
+/** Default property values for SegmentControl. @keywords segment control defaults */
 export declare const defaults: Record<never, never>;
+export {};

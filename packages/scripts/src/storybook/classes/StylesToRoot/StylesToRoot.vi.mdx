@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp StylesToRoot
 
+> **API nội bộ.** `StylesToRoot` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `StylesToRoot` được sử dụng để bao bọc một khối các quy tắc lồng nhau bên trong một chỉ thị CSS `@at-root`. Điều này hữu ích cho việc đưa các quy tắc ra khỏi phạm vi hiện tại của chúng vào gốc của bảng kiểu.
 
 ## Các tính năng chính
@@ -23,8 +25,6 @@ Khởi tạo trình chuyển đổi `StylesToRoot` với thuộc tính bắt bu�
 - `first?: boolean` — cho biết đây có phải là phần tử đầu tiên hay không (tùy chọn).
 
 ```typescript
-import { StylesToRoot } from '@dxtmisha/scripts'
-
 const converter = new StylesToRoot(property, '  ', contentCallable)
 const result = converter.make()
 ```

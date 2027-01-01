@@ -1,73 +1,78 @@
-// md5:abec080d5d98aad051b17340893684b1 true
-import type { CmsAuthConfig, CmsDbInstance, CmsInitOptions, CmsSeedResult } from '@dxtmisha/cms-api';
-import type { NitroModule } from 'nitro/types';
-import type { Plugin } from 'vite';
+// md5:86e5b53c1d1d96570641cd6f6d29cb40 true
+/** Path matcher rule for Nitro CSRF middleware (`string` prefix or `RegExp`). @keywords CSRF path matcher Nitro */
 export type CmsNitroCsrfPathRule = string | RegExp;
-/** Nitro CSRF `Origin`/`Referer` protection options. @keywords csrf, nitro, security */
+/** Configuration for Nitro CSRF `Origin`/`Referer` protection. @keywords CSRF security options Nitro */
 export interface CmsNitroCsrfOptions {
-    /** Explicitly allowed request origins (e.g. `['https://admin.example.com']`). */
+    /** Allowed request origins. @keywords CSRF allowed origins */
     allowedOrigins?: readonly string[];
-    /** Allow matching `Host` / `X-Forwarded-Host` when `allowedOrigins` is omitted (defaults to `true`). */
+    /** Allow matching request `Host`/`X-Forwarded-Host` when `allowedOrigins` is omitted. @keywords CSRF same-host */
     allowSameHost?: boolean;
-    /** Block `Sec-Fetch-Site: cross-site` requests not in `allowedOrigins` (defaults to `true`). */
+    /** Block explicit `Sec-Fetch-Site: cross-site` requests when origin is not allowed. @keywords CSRF Sec-Fetch-Site */
     checkSecFetchSite?: boolean;
-    /** Pathnames to protect (defaults to `['/api']`; pass `[]` to check all paths). */
+    /** Pathnames to protect; defaults to `['/api']`. @keywords CSRF include paths */
     includePaths?: readonly CmsNitroCsrfPathRule[];
-    /** Pathnames exempt from CSRF validation (e.g. webhooks). */
+    /** Pathnames exempt from CSRF validation. @keywords CSRF exclude paths */
     excludePaths?: readonly CmsNitroCsrfPathRule[];
-    /** Custom HTTP 403 error message on CSRF mismatch. */
+    /** Custom HTTP 403 CSRF mismatch message. @keywords CSRF error message */
     message?: string;
 }
-/** Configuration options for initializing the CMS Nitro plugin. @keywords nitro, init, csrf */
-export interface CmsNitroOptions extends CmsInitOptions {
-    /** CSRF protection setup (`true` for defaults or custom `CmsNitroCsrfOptions`). */
+/** Options for initializing the CMS Nitro plugin. @keywords CMS Nitro plugin options */
+export interface CmsNitroOptions extends CmsApiInitOptions {
+    /** CSRF protection setup. @keywords CSRF option */
     csrf?: boolean | CmsNitroCsrfOptions;
 }
+/** Result of initializing CMS database records in Nitro. @keywords CMS Nitro init result */
 export type CmsNitroInitResult = CmsSeedResult;
+/** Shared base path configuration for CMS Nitro. @keywords CMS Nitro base path */
 export interface CmsNitroBasePathConfig {
-    /** Base URL path prefix for CMS routes (defaults to `'/api/cms'`). */
+    /** Base URL path prefix for CMS routes; defaults to `'/api/cms'`. @keywords base path CMS */
     basePath?: string | null;
 }
-/** Runtime configuration stored under `runtimeConfig.cms` in Nitro. @keywords nitro, runtimeConfig, cms */
+/** Runtime configuration stored under `runtimeConfig.cms`. @keywords CMS Nitro runtime config */
 export interface CmsNitroRuntimeConfig extends CmsNitroBasePathConfig {
-    /** PostgreSQL connection string (prefer `DATABASE_URL` or `NITRO_CMS_CONNECTION_STRING` at runtime). */
+    /** Optional public base URL for the CMS UI. @keywords CMS base URL */
+    baseUrl?: string;
+    /** Optional PostgreSQL connection string. @keywords database connection string */
     connectionString?: string;
-    /** CSRF protection setup (`true` for defaults or custom `CmsNitroCsrfOptions`). */
+    /** CSRF protection setup. @keywords CSRF option */
     csrf?: boolean | CmsNitroCsrfOptions;
 }
-/** Configuration options for the CMS Nitro Vite plugin. @keywords vite, nitro, plugin */
+/** Options for the CMS Nitro Vite plugin. @keywords CMS Nitro Vite plugin options */
 export interface CmsNitroVitePluginOptions extends CmsNitroRuntimeConfig {
-    /** Auto-register the CMS Nitro runtime plugin (defaults to `true`). */
+    /** Auto-register the CMS Nitro runtime plugin; defaults to `true`. @keywords Nitro plugin auto-register */
     plugin?: boolean;
 }
-/** Configuration options for CMS Nitro authentication route handlers. @keywords auth, nitro, handler */
-export interface CmsNitroAuthHandlerOptions {
-    /** `CmsAuth` configuration overrides. */
-    authConfig?: CmsAuthConfig;
-    /** CMS database instance manager. */
+/** Base options for CMS Nitro route handlers. @keywords CMS Nitro handler options */
+export interface CmsNitroHandlerOptions {
+    /** Optional CMS database instance manager. @keywords database instance handler */
     databaseInstance?: CmsDbInstance;
 }
-/** Configuration options for `CmsNitroRouter`. @keywords router, nitro, cms */
+/** Options for CMS Nitro auth route handlers. @keywords CMS Nitro auth handler options */
+export interface CmsNitroAuthHandlerOptions extends CmsNitroHandlerOptions {
+    /** Optional `CmsAuth` configuration overrides. @keywords auth config */
+    authConfig?: CmsAuthConfig;
+}
+/** Options for `CmsNitroRouter`. @keywords CMS Nitro router options */
 export interface CmsNitroRouterOptions extends CmsNitroRuntimeConfig, CmsNitroAuthHandlerOptions {
 }
-/** Vite plugin instance extended with a Nitro module configuration hook. @keywords vite, nitro, plugin */
+/** Vite plugin extended with Nitro module configuration. @keywords CMS Nitro Vite plugin */
 export interface CmsNitroVitePlugin extends Plugin {
-    /** Nitro module registration hook. */
+    /** Nitro module registration hook. @keywords Nitro module hook */
     nitro: NitroModule;
 }
-/** Package name for CMS Nitro integration. */
+/** Package name for CMS Nitro integration. @keywords package name CMS Nitro */
 export declare const CMS_NITRO_PACKAGE_NAME = "@dxtmisha/cms-nitro";
-/** Package subpath export for the catch-all Nitro handler. */
+/** Package subpath for the catch-all Nitro handler. @keywords handler export path */
 export declare const CMS_NITRO_HANDLER_ID = "@dxtmisha/cms-nitro/handler";
-/** Package subpath export for the Nitro runtime plugin. */
+/** Package subpath for the Nitro runtime plugin. @keywords plugin export path */
 export declare const CMS_NITRO_PLUGIN_ID = "@dxtmisha/cms-nitro/plugin";
-/** Vite plugin name for CMS Nitro integration. */
+/** Vite plugin name for CMS Nitro integration. @keywords Vite plugin name */
 export declare const CMS_NITRO_VITE_PLUGIN_NAME = "cms-ui-nitro-vite-plugin";
-/** Default base URL path prefix for CMS API routes. */
+/** Default base URL path prefix for CMS API routes. @keywords default base path CMS */
 export declare const CMS_NITRO_DEFAULT_BASE_PATH = "/api/cms";
 declare module 'nitro/types' {
     interface NitroRuntimeConfig {
-        /** CMS runtime configuration. */
+        /** CMS runtime configuration. @keywords CMS runtime config */
         cms?: CmsNitroRuntimeConfig;
     }
 }

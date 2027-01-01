@@ -141,6 +141,11 @@ sticky.onScroll()
 - `protected stop(): void` — Dừng toàn bộ trình lắng nghe cuộn/kích thước, xóa `scrollTimeout`, gỡ biến CSS nội tuyến cùng thuộc tính `dataset` và xóa `activeElement`.
 - `protected stopWatchers(): void` — Dừng và xóa toàn bộ các `WatchStopHandle` đã đăng ký.
 
+### Xác định vùng cuộn
+
+- `static isPage(target?: HTMLElement | Window): boolean` — Kiểm tra đối tượng có cuộn chính trang hay không.
+- `static getScrollport(element?: HTMLElement): HTMLElement | Window` — Trả về khối mà định vị CSS sticky của phần tử bám vào, bỏ qua các khối có `overflow-y: clip`.
+
 ## Kiểu dữ liệu
 
 ### StickyScrollBottomPropsInclude

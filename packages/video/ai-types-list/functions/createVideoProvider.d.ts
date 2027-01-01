@@ -1,0 +1,3 @@
+// md5:85e181427430197d9943a0616224fb38 true
+/** Creates a standardized `VideoProviderRegistration` descriptor from a concrete provider class. @keywords video provider registration descriptor factory create class */
+export declare function createVideoProvider(name: VideoProviderName, regions: readonly VideoRegion[], priority: number, ProviderClass: VideoProviderConstructor): VideoProviderRegistration;

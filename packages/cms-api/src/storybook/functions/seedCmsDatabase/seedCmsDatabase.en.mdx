@@ -8,6 +8,7 @@ Orchestrates idempotent initialization of all core CMS records in strict depende
 
 **Parameters:**
 - `database: CmsDbExecutor` — Typed Drizzle database instance or active transaction executor.
+- `options?: CmsSeedOptions` — Extends or overrides the defaults: `createdOrigins`, `permissions`, `roles`, `adminUser`.
 
 **Returns:** `Promise<CmsSeedResult>` — Structured object containing persisted `createdOrigins`, `permissions`, `roles`, and `adminUser` (without `passwordHash`).
 

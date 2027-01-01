@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # AiZAi Class
 
+> **Internal API.** `AiZAi` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `AiZAi` class is a concrete implementation of `AiZAiLite` that integrates with the project's environment settings. It automatically loads credentials using `getConfigAi()` to initialize the Zhipu AI client (Z.ai).
 
 ## Key Features
@@ -16,8 +18,6 @@ The `AiZAi` class is a concrete implementation of `AiZAiLite` that integrates wi
 The `AiZAi` class can be instantiated directly without constructor arguments since it automatically retrieves credentials from the environment.
 
 ```typescript
-import { AiZAi } from '@dxtmisha/scripts'
-
 const ai = new AiZAi()
 
 // Set model (optional, if default is not set or needs to be overridden)

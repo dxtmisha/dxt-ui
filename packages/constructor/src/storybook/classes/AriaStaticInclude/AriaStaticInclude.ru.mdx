@@ -49,6 +49,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `controls(controls?: string): AriaList` — Возвращает `{ 'aria-controls': controls }` для непустой строки или `{}` в противном случае.
 - `current(value?: AriaList['aria-current']): AriaList` — Возвращает `{ 'aria-current': value }` для непустых строковых токенов (`'page'`, `'step'` и др.) либо `'true'`/`'false'` для булевых значений и `undefined`.
 - `haspopup(haspopup?: AriaList['aria-haspopup']): AriaList` — Возвращает `{ 'aria-haspopup': 'true' | popupType }` при активном значении или `{}` при `false`, `'false'` и `undefined`.
+- `autocomplete(value?: AriaList['aria-autocomplete']): AriaList` — Возвращает `{ 'aria-autocomplete': value }` — появляются ли подсказки при вводе.
 - `live(live?: AriaList['aria-live']): AriaList` — Возвращает `{ 'aria-live': live }` (`'off' | 'polite' | 'assertive'`) при наличии значения или `{}` в противном случае.
 - `orientation(orientation?: AriaList['aria-orientation']): AriaList` — Возвращает `{ 'aria-orientation': orientation }` (`'horizontal' | 'vertical' | 'undefined'`) при наличии значения или `{}` в противном случае.
 - `sort(sortDir?: AriaList['aria-sort'] | (string & {})): AriaList` — Возвращает `{ 'aria-sort': sortDir }` для непустой строки или `{}` в противном случае.

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesSettings Class
 
+> **Internal API.** `PropertiesSettings` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesSettings` class is responsible for automatically searching for and loading component configuration files (settings) across all active designs. It scans specialized `settings` directories and merges the identified tokens into a unified registry, which is then used for stylesheet generation and typing.
 
 ## Key Features
@@ -21,8 +23,6 @@ To initialize the settings resolver, pass a `PropertiesPath` instance to the con
 - `path: PropertiesPath` — the object for working with design system paths.
 
 ```typescript
-import { PropertiesPath, PropertiesSettings } from '@dxtmisha/scripts'
-
 const pathHandler = new PropertiesPath()
 const settings = new PropertiesSettings(pathHandler)
 ```
@@ -54,8 +54,6 @@ const allSettings = settings.get();
 
 ### Collecting All System Settings
 ```typescript
-import { PropertiesSettings, PropertiesPath } from '@dxtmisha/scripts'
-
 const settingsManager = new PropertiesSettings(new PropertiesPath())
 const config = settingsManager.get()
 

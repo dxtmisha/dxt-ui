@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/ui-scrollbar-sticky-and-headroom-controllers.md",
-  "md5": "c768484f3c977b46b750cddd8e27db5b",
+  "md5": "850c77c5f6df037223df072b7c8668b0",
   "name": "Scroll, Sticky & Headroom Controllers",
-  "description": "Scroll and sticky controllers (`Scrollbar`, `HorizontalScroll`, `ScrollSticky`, `StickyInclude`, `Headroom`) in UI libraries on @dxtmisha/constructor. Use when adding custom scrollbars, wheel-assisted horizontal scrollers, sticky bottom scrollbars, or scroll-aware hiding headers."
+  "description": "Scroll and sticky controllers (`Scrollbar`, `HorizontalScroll`, `ScrollSticky`, `StickyInclude`, `Headroom`) in UI libraries on @dxtmisha/constructor. Use when adding custom scrollbars, horizontal scroll strips, sticky bottom scrollbars, or scroll-aware hiding headers."
 }

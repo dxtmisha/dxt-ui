@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional-basic/Functions/Типы и проверки/isFilledOrNumber - Заполненное значение или число, включая ноль'/>
+
+# `isFilledOrNumber`
+
+Проверяет, что значение заполнено **или** является числом, поэтому `0` и `'0'` проходят проверку. Работает как защитник типа TypeScript.
+
+**Параметры:**
+
+- `value?: T` — проверяемое значение.
+
+**Возвращает:**
+
+- `boolean` — `true` для заполненных значений, `0` и `'0'`.
+
+## Пример
+
+```typescript
+import { isFilledOrNumber } from '@dxtmisha/functional-basic'
+
+isFilledOrNumber(0) // true
+isFilledOrNumber('0') // true
+isFilledOrNumber('') // false
+isFilledOrNumber(undefined) // false
+```

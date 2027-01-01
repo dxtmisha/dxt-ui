@@ -1,0 +1,38 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/PluginCode - Mã nguồn của tệp đang xử lý'/>
+
+# Lớp PluginCode
+
+Lớp `PluginCode` bao **mã nguồn của một tệp** trong plugin Vite: giữ bản gốc, bản đã sửa và cho phép chỉnh sửa theo chuỗi.
+
+## Khởi tạo
+
+`new PluginCode(id, code)`
+
+## Phương thức
+
+### Kiểm tra
+
+- `isVue / isScss / isCss(): boolean` — loại tệp.
+- `isModified(): boolean` — mã có khác bản gốc hay không.
+- `has(pattern: string | RegExp, flags?: string): boolean` — tìm trong mã.
+
+### Đọc và sửa
+
+- `get() / getCode() / getId(): string` — mã đã sửa, mã gốc, id tệp.
+- `set(code): this` — đặt lại mã đã sửa.
+- `addStart(code) / addStartIfNone(code, pattern?)` — thêm mã vào đầu.
+- `addAfterScript(code): this` — thêm sau `<script setup>`, nếu không có thì thêm vào đầu.
+- `replace(pattern, replacement): this` — thay thế đoạn mã.
+
+## Ví dụ
+
+```typescript
+import { PluginCode } from '@dxtmisha/constructor'
+
+const code = new PluginCode('/src/App.vue', '<script setup>\n</script>')
+
+code.addAfterScript("import { ref } from 'vue'")
+code.isModified() // true
+```

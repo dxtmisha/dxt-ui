@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # StylesToRoot Class
 
+> **Internal API.** `StylesToRoot` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `StylesToRoot` class is used to wrap a block of nested rules within a CSS `@at-root` directive. This is useful for lifting rules out of their current scope to the root of the stylesheet.
 
 ## Key Features
@@ -23,8 +25,6 @@ Initialize the `StylesToRoot` converter with the required property and content c
 - `first?: boolean` — indicates if this is the first element (optional).
 
 ```typescript
-import { StylesToRoot } from '@dxtmisha/scripts'
-
 const converter = new StylesToRoot(property, '  ', contentCallable)
 const result = converter.make()
 ```

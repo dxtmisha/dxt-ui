@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # StylesToSelector Class
 
+> **Internal API.** `StylesToSelector` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `StylesToSelector` class is responsible for generating CSS selectors for sub-properties, such as pseudo-classes (`:hover`, `:active`) or targeted component states. It intelligently determines whether to use a direct pseudo-class or a mixin.
 
 ## Key Features
@@ -24,8 +26,6 @@ Initialize the `StylesToSelector` converter with the required property and conte
 - `first?: boolean` — indicates if this is the first element (optional).
 
 ```typescript
-import { StylesToSelector } from '@dxtmisha/scripts'
-
 const converter = new StylesToSelector(property, '  ', contentCallable)
 const result = converter.make()
 ```

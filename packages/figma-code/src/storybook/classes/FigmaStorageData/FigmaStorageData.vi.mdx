@@ -41,6 +41,8 @@ const dataContainer = new FigmaStorageData<string>('user-name', 3600)
 ### Các phương thức sửa đổi (Modifiers)
 
 - `set(value?: T, age?: number): this` — Thiết lập thủ công cả giá trị và thời gian.
+- `setAge(age?: number): this` — Đặt thời điểm cập nhật.
+- `setValue(value?: T): this` — Đặt giá trị.
 - `setByObject(value?: FigmaStorageDataValue<T>): this` — Thiết lập dữ liệu từ một đối tượng lưu trữ.
 - `update(value?: T): this` — Cập nhật giá trị và đặt thời gian thành mốc thời gian hiện tại.
 - `remove(): this` — Xóa giá trị và thời gian.

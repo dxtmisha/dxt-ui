@@ -60,6 +60,10 @@ const validation = new FieldValidationInclude(
 - `checkValidity(): boolean` — Trả về `!isError()`.
 - `expose(): Pick<FieldBasicExpose, 'checkValidity' | 'getValidationMessage' | 'isChanged'>` — Trả về các phương thức xác thực tiêu chuẩn cho `defineExpose` và `FieldFormInclude`.
 
+### Mục constructorItems
+
+- `static getConstrItem(props, ...)` — Trả về mục `constructorItems` tạo `FieldValidationInclude`.
+
 ## Kiểu dữ liệu
 
 ### FieldValidationItem

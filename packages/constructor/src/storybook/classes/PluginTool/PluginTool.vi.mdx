@@ -1,0 +1,22 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/PluginTool - Kiểm tra loại tệp của plugin'/>
+
+# Lớp PluginTool
+
+Lớp `PluginTool` là **tiện ích tĩnh** nhận biết loại tệp và chế độ build trong plugin Vite.
+
+## Phương thức
+
+- `isVue / isScss / isCss / isJs(id: string): boolean` — loại tệp của người dùng.
+- `isSrc(id: string): boolean` — tệp nguồn nằm ngoài `node_modules`.
+- `isDev(mode: string): boolean` — chế độ phát triển.
+
+## Ví dụ
+
+```typescript
+import { PluginTool } from '@dxtmisha/constructor'
+
+PluginTool.isVue('/project/src/App.vue') // true
+PluginTool.isDev('development') // true
+```

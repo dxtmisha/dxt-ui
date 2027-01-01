@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `convectorTypography`
 
+> **Внутренний API.** `convectorTypography` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Функция нормализует токены дизайна типографики, преобразуя простые строковые значения в стандартные базовые конфигурации шрифтов.
 
 **Параметры:**
@@ -19,8 +21,6 @@ import { Meta } from '@storybook/addon-docs/blocks'
 ## Пример
 
 ```typescript
-import { convectorTypography } from '@dxtmisha/scripts'
-
 const item = { value: '16px/1.5 Inter' }
 convectorTypography(item)
 

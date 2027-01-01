@@ -1,0 +1,19 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/scripts/Classes/PropertiesConstructor - Finding the project root'/>
+
+# PropertiesConstructor Class
+
+The `PropertiesConstructor` class is a **static utility** for resolving constructor package paths: it finds the project root that contains `@dxtmisha` modules.
+
+## Methods
+
+- `static getRootProject(rootProject?: string, maxDepth?: number): string | undefined` — walks up from `rootProject` (the current root by default), at most `maxDepth` levels (`10`), and returns the found path.
+
+## Example
+
+```typescript
+import { PropertiesConstructor } from '@dxtmisha/scripts'
+
+const root = PropertiesConstructor.getRootProject()
+```

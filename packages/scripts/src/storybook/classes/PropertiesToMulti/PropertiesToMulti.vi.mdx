@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesToMulti
 
+> **API nội bộ.** `PropertiesToMulti` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesToMulti` chuyển đổi các token thiết kế chứa nhiều thuộc tính hoặc trạng thái tùy chỉnh thành các cấu trúc chuẩn hóa, nơi các giá trị được gom nhóm phù hợp dưới tên khóa của chúng. Lớp này kế thừa từ `PropertiesToAbstract`.
 
 ## Các tính năng chính
@@ -15,8 +17,6 @@ Lớp `PropertiesToMulti` chuyển đổi các token thiết kế chứa nhiều
 ## Khởi tạo
 
 ```typescript
-import { PropertiesToMulti, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToMulti(items)
 transformer.to()
 ```

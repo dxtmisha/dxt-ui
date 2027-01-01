@@ -11,7 +11,6 @@ Xác thực người gọi (với `skipTouch: true`) và thu hồi một phiên 
   - `sessionId: number` — ID số nguyên dương của phiên cần thu hồi.
   - `token?: string | null` — Mã phiên không minh bạch tường minh tùy chọn (ưu tiên hơn `CookieStorage`).
   - `skipTouch?: boolean` — Tự động đặt thành `true` trước khi thu hồi.
-- `authConfig?: CmsAuthConfig` — Ghi đè cấu hình `CmsAuth` tùy chọn.
 - `databaseInstance?: CmsDbInstance` — Trình quản lý kết nối cơ sở dữ liệu CMS tùy chọn.
 
 **Trả về:** `Promise<CmsApiResponse<ApiCmsAuthSessionRevokeData>>` — Kiểu hợp nhất phân biệt:

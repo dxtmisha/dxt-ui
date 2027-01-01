@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # DesignComponent Class
 
+> **Internal API.** `DesignComponent` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `DesignComponent` class is a specialized implementation of `DesignCommand` dedicated to the automated creation and maintenance of design system components. It orchestrates the generation of diverse file types—from styles and component logic to documentation and integration metadata.
 
 ## Key Features
@@ -24,8 +26,6 @@ To initialize a generator instance, use the constructor. Note that it sets up th
 - `options: Record<string, string>` — Optional configuration flags.
 
 ```typescript
-import { DesignComponent } from '@dxtmisha/scripts'
-
 const generator = new DesignComponent('button')
 generator.make()
 ```

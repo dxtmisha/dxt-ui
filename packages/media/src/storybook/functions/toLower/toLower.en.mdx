@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `toLower`
 
+> **Internal API.** `toLower` is used inside `@dxtmisha/media` and is not exported by the package, so it cannot be imported from it.
+
 A string and URL normalization utility that converts the protocol and domain portion of a URL to lowercase while strictly preserving the casing of path segments, query parameters, hash fragments, and user handles.
 
 ## Overview
@@ -30,8 +32,6 @@ According to **RFC 3986**, the URI scheme (`protocol`) and host (`domain`) are c
 ## Usage Examples
 
 ```typescript
-import { toLower } from '@dxtmisha/media'
-
 // Standard web URLs (protocol and domain lowercased, path preserved)
 toLower('HTTPS://GITHUB.COM/DxTMiShA') // 'https://github.com/DxTMiShA'
 toLower('HTTP://VK.COM/MyProfile') // 'http://vk.com/MyProfile'
@@ -81,4 +81,3 @@ toLower('   ') // ''
 toLower(0) // '0'
 toLower(-42) // '-42'
 ```
-

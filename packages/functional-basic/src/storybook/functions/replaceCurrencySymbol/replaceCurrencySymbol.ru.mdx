@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional-basic/Functions/Строки и форматирование/replaceCurrencySymbol - Единые символы валют'/>
+
+# `replaceCurrencySymbol`
+
+Заменяет символы валют в отформатированной строке, чтобы результат `Intl` в браузере совпадал с серверным. Правила замены берутся из `currencySymbolList` пакета `@dxtmisha/media`; часть из них действует только для определённых локалей.
+
+**Параметры:**
+
+- `value?: string` — отформатированная строка или символ валюты.
+- `location?: string` — локаль, например `en-US`.
+
+**Возвращает:**
+
+- `string` — строка с заменёнными символами; пустая строка для пустого ввода.
+
+## Пример
+
+```typescript
+import { replaceCurrencySymbol } from '@dxtmisha/functional-basic'
+
+const price = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(10)
+
+replaceCurrencySymbol(price, 'en-US')
+replaceCurrencySymbol(undefined) // ''
+```

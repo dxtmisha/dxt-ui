@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/SchemaStaticInclude - Bộ dựng microdata schema.org'/>
+
+# Lớp SchemaStaticInclude
+
+Lớp `SchemaStaticInclude` tạo **microdata schema.org tĩnh**: thuộc tính và thẻ ẩn. Lớp không giữ trạng thái và an toàn với SSR.
+
+## Phương thức
+
+### Thuộc tính
+
+- `scope(type: SchemaType): SchemaList` — bắt đầu một item theo kiểu.
+- `property(name: string): SchemaList` — đánh dấu phần tử là thuộc tính.
+- `item(name: string, type: SchemaType): SchemaList` — thuộc tính chứa item lồng.
+- `meta(name, value?) / link(name, href?): SchemaList` — thuộc tính của thẻ `meta` và `link`.
+
+### Kết xuất
+
+- `renderMeta(name, value?) / renderLink(name, href?): VNode[]` — chỉ kết xuất thẻ khi có giá trị.
+- `url(term: string): string` — địa chỉ schema.org đầy đủ của thuật ngữ.
+
+## Ví dụ
+
+```typescript
+import { SchemaStaticInclude } from '@dxtmisha/constructor'
+
+SchemaStaticInclude.scope('Brand') // { itemscope: '', itemtype: 'https://schema.org/Brand' }
+SchemaStaticInclude.property('name') // { itemprop: 'name' }
+```

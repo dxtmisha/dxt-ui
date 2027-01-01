@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional/Composables/useMountedRef - Trạng thái mount của component'/>
+
+# `useMountedRef`
+
+Composable theo dõi việc **instance component Vue hiện tại** đã được mount trên client hay chưa. Giá trị là `false` khi SSR và lúc setup ban đầu, thành `true` sau khi mount và trở lại `false` khi unmount.
+
+**Trả về:**
+
+- `ShallowRef<boolean>` — `true` khi component đang được mount.
+
+## Ví dụ
+
+```typescript
+import { useMountedRef } from '@dxtmisha/functional'
+import { watch } from 'vue'
+
+const isMounted = useMountedRef()
+
+watch(isMounted, (value) => {
+  if (value) {
+    // có thể chạy mã chỉ dành cho trình duyệt
+  }
+})
+```

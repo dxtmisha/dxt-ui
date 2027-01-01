@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/ChartSeriesGeometryAbstract - Lớp cơ sở hình học của chuỗi'/>
+
+# Lớp ChartSeriesGeometryAbstract
+
+Lớp `ChartSeriesGeometryAbstract` cung cấp chung cho các lớp hình học chuỗi **context biểu đồ tải lười và kiểm tra viewport SVG**.
+
+## Khởi tạo
+
+`constructor(props, context: () => ChartContextInclude)` — chỉ lưu đầu vào, chưa phân giải context.
+
+## Phương thức
+
+- `get viewBox(): string` — giá trị `viewBox` của SVG.
+- `hasViewBox(): boolean` — viewport có kích thước dương hay không.
+
+## Ví dụ
+
+```typescript
+import { ChartSeriesGeometryAbstract } from '@dxtmisha/constructor'
+
+class DotsGeometry extends ChartSeriesGeometryAbstract<{ data: number[] }> {
+  get count(): number {
+    return this.hasViewBox() ? this.props.data.length : 0
+  }
+}
+```

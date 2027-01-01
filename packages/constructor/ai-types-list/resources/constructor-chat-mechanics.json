@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-chat-mechanics.md",
+  "md5": "57860547d117cf7b2727d08727a07ad2",
+  "name": "Chat Mechanics (`@dxtmisha/constructor`)",
+  "description": "Chat mechanics — messages, grouping, auto-scroll, composer state and keys, attachments, streaming, choices. Use when building on Chat constructors or debugging their behaviour. For the catalog use `ui-chat.md`."
+}

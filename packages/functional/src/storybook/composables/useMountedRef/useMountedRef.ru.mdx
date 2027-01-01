@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional/Composables/useMountedRef - Состояние монтирования компонента'/>
+
+# `useMountedRef`
+
+Composable, отслеживающий, смонтирован ли **текущий экземпляр Vue-компонента** на клиенте. Во время SSR и начального setup значение равно `false`, после монтирования становится `true`, а при размонтировании снова `false`.
+
+**Возвращает:**
+
+- `ShallowRef<boolean>` — `true`, пока компонент смонтирован.
+
+## Пример
+
+```typescript
+import { useMountedRef } from '@dxtmisha/functional'
+import { watch } from 'vue'
+
+const isMounted = useMountedRef()
+
+watch(isMounted, (value) => {
+  if (value) {
+    // здесь можно выполнять код только для браузера
+  }
+})
+```

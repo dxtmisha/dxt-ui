@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesCache
 
+> **API nội bộ.** `PropertiesCache` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesCache` là một tiện ích tĩnh hiệu suất cao được thiết kế để quản lý việc lưu trữ bộ nhớ đệm (caching) dựa trên tệp vĩnh viễn cho bộ công cụ hệ thống thiết kế. Nó đảm bảo rằng các biến đổi token phức tạp chỉ được thực hiện khi cần thiết, giúp giảm đáng kể thời gian xây dựng cho các dự án quy mô lớn bằng cách theo dõi các phụ thuộc tệp và duy trì một cấu trúc phân cấp bộ nhớ đệm chặt chẽ.
 
 ## Các tính năng chính
@@ -19,8 +21,6 @@ Lớp `PropertiesCache` là một tiện ích tĩnh hiệu suất cao được t
 Là một lớp tĩnh, `PropertiesCache` không yêu cầu khởi tạo instance. Các phương thức của nó được truy cập trực tiếp.
 
 ```typescript
-import { PropertiesCache } from '@dxtmisha/scripts'
-
 // Truy xuất dữ liệu với quản lý bộ nhớ đệm tự động
 const data = PropertiesCache.get(
   ['tokens', 'color'], 

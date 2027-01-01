@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс DesignTypescript
 
+> **Внутренний API.** `DesignTypescript` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `DesignTypescript` предоставляет высокоуровневую обертку вокруг TypeScript Compiler API, позволяя программно анализировать метаданные исходного кода. Он специализируется на извлечении структурированной информации из интерфейсов и псевдонимов типов, что делает его важным инструментом для генерации документации, схем валидации или оптимизированных определений типов для ИИ-помощников.
 
 ## Ключевые особенности
@@ -23,8 +25,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `options: ts.CompilerOptions` — необязательная конфигурация компилятора TypeScript (по умолчанию `{}`).
 
 ```typescript
-import { DesignTypescript } from '@dxtmisha/scripts'
-
 const analyzer = new DesignTypescript('src/types/component.ts')
 const types = analyzer.getTypes()
 ```

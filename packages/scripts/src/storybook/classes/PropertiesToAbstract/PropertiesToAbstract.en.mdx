@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesToAbstract Class
 
+> **Internal API.** `PropertiesToAbstract` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesToAbstract` class serves as the foundation for all property (token) transformation processes within the system. It defines a common transformation lifecycle, ranging from data initialization to cache persistence.
 
 ## Key Features
@@ -19,8 +21,6 @@ As an abstract class, it cannot be instantiated directly. It is intended to be e
 **Example subclass implementation:**
 
 ```typescript
-import { PropertiesToAbstract, PropertiesItems } from '@dxtmisha/scripts'
-
 class MyPropertiesTransformer extends PropertiesToAbstract {
   protected readonly FILE_CACHE = 'my-cache-file.json'
 
@@ -58,8 +58,6 @@ An abstract property defining the file path where the transformation results wil
 
 ### Creating a Custom Transformer
 ```typescript
-import { PropertiesToAbstract, PropertiesItems } from '@dxtmisha/scripts'
-
 export class PropertiesToCustom extends PropertiesToAbstract {
   protected readonly FILE_CACHE = 'custom-tokens.json'
 

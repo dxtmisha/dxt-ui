@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesToSort
 
+> **API nội bộ.** `PropertiesToSort` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesToSort` sắp xếp và thứ tự hóa các phần tử trong cây token thiết kế theo các quy tắc, danh mục, biến và tên được xác định trước. Lớp này kế thừa từ `PropertiesToAbstract`.
 
 ## Các tính năng chính
@@ -16,8 +18,6 @@ Lớp `PropertiesToSort` sắp xếp và thứ tự hóa các phần tử trong 
 ## Khởi tạo
 
 ```typescript
-import { PropertiesToSort, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToSort(items)
 transformer.to()
 ```

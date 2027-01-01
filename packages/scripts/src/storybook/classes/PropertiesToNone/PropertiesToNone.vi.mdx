@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesToNone
 
+> **API nội bộ.** `PropertiesToNone` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesToNone` dọn dẹp cây cấu hình thiết kế bằng cách loại bỏ các cấu hình trống và không sử dụng, từ đó tối ưu hóa bộ nhớ và kích thước đầu ra. Lớp này kế thừa từ `PropertiesToAbstract`.
 
 ## Các tính năng chính
@@ -15,8 +17,6 @@ Lớp `PropertiesToNone` dọn dẹp cây cấu hình thiết kế bằng cách 
 ## Khởi tạo
 
 ```typescript
-import { PropertiesToNone, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToNone(items)
 transformer.to()
 ```

@@ -49,6 +49,7 @@ The `AriaStaticInclude` class is a **Static Utility Class** in `@dxtmisha/constr
 - `controls(controls?: string): AriaList` — Returns `{ 'aria-controls': controls }` when non-empty, or `{}` otherwise.
 - `current(value?: AriaList['aria-current']): AriaList` — Returns `{ 'aria-current': value }` for non-empty token strings (`'page'`, `'step'`, etc.) or `'true'`/`'false'` for boolean/`undefined` values.
 - `haspopup(haspopup?: AriaList['aria-haspopup']): AriaList` — Returns `{ 'aria-haspopup': 'true' | popupType }` when active, or `{}` when `false`, `'false'`, or `undefined`.
+- `autocomplete(value?: AriaList['aria-autocomplete']): AriaList` — Returns `{ 'aria-autocomplete': value }`, describing whether typing triggers suggestions.
 - `live(live?: AriaList['aria-live']): AriaList` — Returns `{ 'aria-live': live }` (`'off' | 'polite' | 'assertive'`) when defined, or `{}` otherwise.
 - `orientation(orientation?: AriaList['aria-orientation']): AriaList` — Returns `{ 'aria-orientation': orientation }` (`'horizontal' | 'vertical' | 'undefined'`) when defined, or `{}` otherwise.
 - `sort(sortDir?: AriaList['aria-sort'] | (string & {})): AriaList` — Returns `{ 'aria-sort': sortDir }` when non-empty, or `{}` otherwise.

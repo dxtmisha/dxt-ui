@@ -61,6 +61,7 @@ if (item.isFrame()) {
 ### Экспорт и действия
 
 - `exportJpg(): Promise<Uint8Array>` — Экспортирует узел как изображение JPG.
+- `exportSvg(svgIdAttribute: boolean = true): Promise<string | Uint8Array>` — Экспортирует узел в SVG.
 - `exportJson(): Promise<any>` — Экспортирует полные данные узла в формате JSON.
 - `exportJsonCompact(): Promise<UiFigmaFrameStylesData | undefined>` — Экспортирует данные узла в компактном формате JSON.
 - `toSelection(): void` — Выделяет узел и фокусирует на нем вьюпорт.

@@ -1,0 +1,21 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/ChartSeriesPathAbstract - Base class of line and range paths'/>
+
+# ChartSeriesPathAbstract Class
+
+The `ChartSeriesPathAbstract` class extends `ChartSeriesGeometryAbstract`. It **groups line and range points** into continuous runs once per data change and builds their SVG curves.
+
+## Methods
+
+- `abstract readonly points: ComputedRef<ChartCoordinateList>` — points of the series.
+- `hasPoints(): boolean` — whether there is at least one non-null point.
+- `protected abstract getContiguousRuns(): Entry[][]` — entries of the series, including stacked baselines.
+- `protected abstract getUpperPoint(entry, isDirectionX): ChartPoint2D` — coordinate of the line or the upper band edge.
+- `protected splitRuns(entries, isGap): Entry[][]` — splits at gaps, or skips them when `connectNulls` is set.
+- `protected buildPathFromPoints(coordinates, isDirectionX, includeMoveTo): string` — path according to `curve`.
+- `protected buildAreaPath(upperPath, lowerPoints, isDirectionX): string` — closes the area along its lower edge.
+
+## Example
+
+See `ChartSeriesLine` and `ChartSeriesRange`: their geometry classes are built on this base.

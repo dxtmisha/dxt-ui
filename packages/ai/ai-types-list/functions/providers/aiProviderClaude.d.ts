@@ -1,3 +1,2 @@
-// md5:73b41b29b33a82ae8cbbce79bd306d19 true
-/** Lazy Anthropic (Claude) provider wrapper via `@ai-sdk/anthropic`; dynamically initializes `createAnthropic` with `AiConfigOptions`. @keywords anthropic claude ai-sdk provider factory lazy */
-export declare function aiProviderClaude(options?: AiConfigOptions): Promise<AiProviderFactory>;
+// md5:4ce7f8dc4c40d0b608129b6ea037f9a4 true
+/** Lazily loads `@ai-sdk/anthropic` and returns a Claude provider factory; throws if the package fails to load. @keywords anthropic claude ai provider lazy factory */ export declare function aiProviderClaude(options?: AiConfigOptions): Promise<AiProviderFactory>;

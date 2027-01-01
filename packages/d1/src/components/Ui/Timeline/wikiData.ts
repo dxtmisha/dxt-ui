@@ -15,7 +15,8 @@ const propsNames: StorybookProps = [
   { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'pending', type: 'string | boolean' },
   { name: 'reverse', type: 'boolean' },
-  { name: 'size', type: 'string', option: ['sm', 'md'] }
+  { name: 'size', type: 'string', option: ['sm', 'md'] },
+  { name: 'textLoading', type: 'TextValue' }
   // :propsList [!] System label / Системная метка
 ]
 

@@ -18,7 +18,7 @@ Lớp `ComponentCreator` là một tiện ích tự động hóa để phát hi�
 Khởi tạo một phiên bản của `ComponentCreator`. Lớp này tự động nhắm mục tiêu vào thư mục thành phần tiêu chuẩn `src/components/`:
 
 ```typescript
-import { ComponentCreator } from '@dxtmisha/scripts'
+import { ComponentCreator } from '@dxtmisha/scripts/ui'
 
 const creator = new ComponentCreator()
 creator.make()
@@ -34,7 +34,7 @@ creator.make()
 ## Ví dụ sử dụng
 
 ```typescript
-import { ComponentCreator } from '@dxtmisha/scripts'
+import { ComponentCreator } from '@dxtmisha/scripts/ui'
 
 // Quét và tạo khung sườn cho tất cả các thư mục thành phần trống
 new ComponentCreator().make()

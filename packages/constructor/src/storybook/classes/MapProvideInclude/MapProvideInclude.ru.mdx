@@ -1,0 +1,19 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/MapProvideInclude - Передача контекста карты'/>
+
+# Класс MapProvideInclude
+
+Класс `MapProvideInclude` **передаёт `MapContext`** дочерним частям карты через Vue `provide`; колбэки лениво обращаются к подсистемам главной карты.
+
+## Инициализация
+
+`new MapProvideInclude(context)` — создавайте внутри `setup` компонента. Дочерние части читают контекст через `MapContextInclude`.
+
+## Пример
+
+```typescript
+import { MapProvideInclude, type MapContext } from '@dxtmisha/constructor'
+
+const setupMap = (context: MapContext) => new MapProvideInclude(context)
+```

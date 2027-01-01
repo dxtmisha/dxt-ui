@@ -1,0 +1,29 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/ChartDownsample - Прореживание данных графика'/>
+
+# Класс ChartDownsample
+
+Класс `ChartDownsample` уменьшает большие наборы данных: **LTTB** для скалярных серий, **корзины min–max** для диапазонов и **OHLC-агрегация** для свечей. Разрывы с null сохраняются.
+
+## Инициализация
+
+`new ChartDownsample(props?)` — `props.maxPoints` задаёт лимит точек.
+
+## Методы
+
+- `static is(props?): boolean` — включено ли прореживание (`maxPoints >= 2`).
+- `getLimit(limitOverride?): number | undefined` — проверенный лимит точек.
+- `downsampleData(data, type?, direction?, limitOverride?)` — прореживает массив точек по стратегии типа серии.
+- `downsampleSeriesList(seriesList, defaultDirection?, limitOverride?): ChartSeriesItem[]` — обрабатывает подходящие серии; серии в пределах лимита сохраняют ссылку.
+- `downsampleSparkline(points, limitOverride?)` — LTTB для значений спарклайна с сохранением первого и последнего.
+
+## Пример
+
+```typescript
+import { ChartDownsample } from '@dxtmisha/constructor'
+
+const data = Array.from({ length: 10000 }, (_, index) => ({ x: index, y: Math.sin(index / 100) }))
+
+const short = new ChartDownsample().downsampleData(data, 'line', 'x', 200)
+```

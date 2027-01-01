@@ -4,20 +4,17 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `paletteBorder`
 
-The mixin sets the `border-color` by generating a search chain across the specified palette variables.
+The mixin writes the palette color into `--sys-palette-border` and applies it to `border-color`.
 
 **Parameters:**
-- `$palette: List | String` — list of palette variable names to search.
-- `$color: Color | String` — fallback color if no palette variables are defined.
-- `$opacity: Number | null` [null] — optional opacity level [0..1].
-- `$important: Boolean` [false] — if `true`, adds `!important`.
+- `$color: Color | String` — a color value or the name of a palette CSS variable (for example `--d1-sys-palette-primary`).
 
 ## Example
 
 ```scss
 @use '@dxtmisha/styles';
 
-.border-themed {
-  @include styles.paletteBorder(('theme-border', 'sys-border'), #cccccc);
+.themed {
+  @include styles.paletteBorder('--d1-sys-palette-primary');
 }
 ```

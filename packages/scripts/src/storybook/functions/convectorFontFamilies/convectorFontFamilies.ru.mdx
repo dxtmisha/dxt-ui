@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `convectorFontFamilies`
 
+> **Внутренний API.** `convectorFontFamilies` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Функция преобразует необработанные строки семейств шрифтов в стандартные списки шрифтов CSS, добавляя системные резервные шрифты по умолчанию.
 
 **Параметры:**
@@ -19,8 +21,6 @@ import { Meta } from '@storybook/addon-docs/blocks'
 ## Пример
 
 ```typescript
-import { convectorFontFamilies } from '@dxtmisha/scripts'
-
 const item = { value: 'Inter' }
 convectorFontFamilies(item)
 

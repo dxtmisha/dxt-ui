@@ -1,0 +1,41 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/ResizeObserverInstance - Общий наблюдатель размеров'/>
+
+# Класс ResizeObserverInstance
+
+Класс `ResizeObserverInstance` — **безопасный для SSR менеджер, разделяющий один `ResizeObserver`** между подписчиками. Обновления выполняются раз за кадр с раздельными фазами чтения и записи, чтобы не вызывать повторные пересчёты layout.
+
+## Методы
+
+- `static getInstance(): ResizeObserverInstance` — общий экземпляр.
+- `observe(target, subscriber) / unobserve(target, subscriber)` — подписка и отписка от элемента.
+- `sync(currentTargets, nextTargets, subscriber)` — приводит отслеживаемые элементы к новому набору.
+- `unobserveAll(currentTargets, subscriber)` — снимает подписчика со всех элементов.
+- `cancel(subscriber)` — убирает подписчика из очереди.
+- `disconnect()` — отключает наблюдатель и очищает очередь.
+
+### Подписчик
+
+`ResizeObserverBatchItem` содержит `measure(): boolean` для чтения DOM и `apply(): void` для записи результата.
+
+## Пример
+
+```typescript
+import { ResizeObserverInstance } from '@dxtmisha/constructor'
+
+let width = 0
+
+const subscriber = {
+  measure: () => {
+    width = element.clientWidth
+    return true
+  },
+  apply: () => element.style.setProperty('--width', `${width}px`)
+}
+
+const observer = ResizeObserverInstance.getInstance()
+
+observer.observe(element, subscriber)
+observer.unobserve(element, subscriber)
+```

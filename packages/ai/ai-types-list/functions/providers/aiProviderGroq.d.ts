@@ -1,3 +1,5 @@
-// md5:fcbaed7b3bfdad185caa4bccbe79d00a true
-/** Lazy Groq provider wrapper via `@ai-sdk/openai` Chat Completions API (defaults: `GROQ_API_KEY`, `https://api.groq.com/openai/v1`, `.chat(modelId)`) @keywords groq, ai, llm, openai, provider, chat */
+// md5:776c230ae2a57494e323058d98437cbb true
+/**
+ * Lazily loads `@ai-sdk/openai` and returns a Groq provider factory; defaults `baseURL` to `https://api.groq.com/openai/v1`, `name` to `'groq'`, and resolves `apiKey` from `GROQ_API_KEY`. Throws `ErrorCenterError` if the package cannot be loaded. @keywords groq provider openai lazy factory ai config chat completions
+ */
 export declare function aiProviderGroq(options?: AiConfigOptions): Promise<AiProviderFactory>;

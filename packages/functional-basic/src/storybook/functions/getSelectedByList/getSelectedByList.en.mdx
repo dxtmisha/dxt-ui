@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Functions/Arrays & Collections/getSelectedByList - Value limited to an allowed list'/>
+
+# `getSelectedByList`
+
+Takes a single candidate (the first element when an array is passed) and returns it only if it is present in the allowed list. Useful for validating query parameters and other external input.
+
+**Parameters:**
+
+- `value: unknown` — value or array of values.
+- `list: readonly T[]` — allowed values.
+
+**Returns:**
+
+- `T | undefined` — the candidate if allowed, otherwise `undefined`.
+
+## Example
+
+```typescript
+import { getSelectedByList } from '@dxtmisha/functional-basic'
+
+const sortList = ['name', 'date'] as const
+
+getSelectedByList('date', sortList) // 'date'
+getSelectedByList(['name', 'date'], sortList) // 'name'
+getSelectedByList('size', sortList) // undefined
+```

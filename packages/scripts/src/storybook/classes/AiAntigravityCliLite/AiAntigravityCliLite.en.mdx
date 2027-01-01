@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # AiAntigravityCliLite Class
 
+> **Internal API.** `AiAntigravityCliLite` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 A dedicated lightweight implementation of `AiAbstract` that interfaces with Google Antigravity AI via the `agy` command-line utility.
 
 > This implementation requires the `agy` CLI utility to be installed and accessible in your system PATH.
@@ -25,8 +27,6 @@ Instantiate `AiAntigravityCliLite` by passing the API key, model ID, and optiona
 - `config?: Record<string, any>` — Optional configuration record.
 
 ```typescript
-import { AiAntigravityCliLite } from '@dxtmisha/scripts'
-
 const ai = new AiAntigravityCliLite('YOUR_API_KEY', 'gemini-3.7-flash')
 
 // Generate output

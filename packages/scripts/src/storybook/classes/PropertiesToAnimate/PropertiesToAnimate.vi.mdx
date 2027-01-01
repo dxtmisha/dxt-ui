@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesToAnimate
 
+> **API nội bộ.** `PropertiesToAnimate` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesToAnimate` là một bộ chuyển đổi cụ thể được thiết kế để xử lý các cấu hình hoạt ảnh. Lớp này kế thừa từ `PropertiesToAbstract` và ánh xạ các khung hình (frames) cũng như các khung hình chính (keyframes) thành các cấu trúc chuẩn hóa, có thể lưu vào bộ nhớ đệm.
 
 ## Các tính năng chính
@@ -17,8 +19,6 @@ Lớp `PropertiesToAnimate` là một bộ chuyển đổi cụ thể được t
 Khởi tạo `PropertiesToAnimate` với một tập hợp `PropertiesItems`, sau đó gọi phương thức thực thi:
 
 ```typescript
-import { PropertiesToAnimate, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToAnimate(items)
 transformer.to() // Chạy init() và ghi vào bộ nhớ đệm
 ```

@@ -81,6 +81,13 @@ Handles keyboard activation on non-native interactive elements: returns early if
 eventClick.onKeydown(keyboardEvent)
 ```
 
+### Forwarding Child Events
+
+- `onClickTo(options: EventClickValue): void` — Re-emits route navigation performed by a child component as `clickTo`.
+- `static getForwardBinds(event): { onClick, onClickTo }` — Returns the handlers to bind to a child component so that its click and route navigation are re-emitted.
+- `static forward(emits, name: string, event: MouseEvent, options: EventClickValue): void` — Re-emits a child click as `<name>` and `<name>Lite`.
+- `static forwardTo(emits, name: string, options: EventClickValue): void` — Re-emits child route navigation as `<name>To`.
+
 ## Types
 
 ### EventClickProps

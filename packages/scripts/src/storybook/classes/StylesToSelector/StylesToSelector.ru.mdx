@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс StylesToSelector
 
+> **Внутренний API.** `StylesToSelector` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `StylesToSelector` отвечает за создание CSS-селекторов для под-свойств, таких как псевдоклассы (`:hover`, `:active`) или целевые состояния компонентов. Он интеллектуально определяет, использовать ли прямой псевдокласс или миксин.
 
 ## Ключевые возможности
@@ -24,8 +26,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `first?: boolean` — указывает, является ли элемент первым (необязательно).
 
 ```typescript
-import { StylesToSelector } from '@dxtmisha/scripts'
-
 const converter = new StylesToSelector(property, '  ', contentCallable)
 const result = converter.make()
 ```

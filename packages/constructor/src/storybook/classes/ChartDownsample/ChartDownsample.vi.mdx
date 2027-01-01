@@ -1,0 +1,29 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/ChartDownsample - Giảm mẫu dữ liệu biểu đồ'/>
+
+# Lớp ChartDownsample
+
+Lớp `ChartDownsample` thu gọn tập dữ liệu lớn: **LTTB** cho chuỗi vô hướng, **nhóm min–max** cho dải giá trị và **gộp OHLC** cho nến. Các khoảng trống null được giữ nguyên.
+
+## Khởi tạo
+
+`new ChartDownsample(props?)` — `props.maxPoints` đặt giới hạn số điểm.
+
+## Phương thức
+
+- `static is(props?): boolean` — có bật giảm mẫu hay không (`maxPoints >= 2`).
+- `getLimit(limitOverride?): number | undefined` — giới hạn điểm đã chuẩn hóa.
+- `downsampleData(data, type?, direction?, limitOverride?)` — giảm mẫu mảng điểm theo chiến lược của loại chuỗi.
+- `downsampleSeriesList(seriesList, defaultDirection?, limitOverride?): ChartSeriesItem[]` — xử lý các chuỗi phù hợp; chuỗi trong giới hạn giữ nguyên tham chiếu.
+- `downsampleSparkline(points, limitOverride?)` — LTTB cho sparkline, giữ giá trị đầu và cuối.
+
+## Ví dụ
+
+```typescript
+import { ChartDownsample } from '@dxtmisha/constructor'
+
+const data = Array.from({ length: 10000 }, (_, index) => ({ x: index, y: Math.sin(index / 100) }))
+
+const short = new ChartDownsample().downsampleData(data, 'line', 'x', 200)
+```

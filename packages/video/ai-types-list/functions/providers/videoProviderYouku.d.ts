@@ -1,0 +1,2 @@
+// md5:005538a68b1654d131853219beea1b9f true
+/** Provider registration descriptor for Youku. @keywords video provider youku registration descriptor */ export declare const videoProviderYouku: VideoProviderRegistration;

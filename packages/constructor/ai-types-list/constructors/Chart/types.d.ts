@@ -1,48 +1,53 @@
-// md5:40500f937364cbe8c8c66658513d7bcd true
-import type { ConstrClass } from '@dxtmisha/functional';
-/** Connected component mixins available on the chart. @keywords chart components include mixins */
-export type ChartComponents = ChartAxisComponentInclude & ChartGridComponentInclude & ChartLegendComponentInclude & ChartReferenceLineComponentInclude & ChartSeriesBarComponentInclude & ChartSeriesLineComponentInclude & ChartTooltipComponentInclude;
-/** Chart event signatures. @keywords chart events focus legendSelect */
+// md5:ced64fcb6c116c77a9f25d35feabd7e0 true
+/** Chart component connections. @keywords chart components */
+export type ChartComponents = ChartAxisComponentInclude & ChartGridComponentInclude & ChartLegendComponentInclude & ChartReferenceLineComponentInclude & ChartSeriesBarComponentInclude & ChartSeriesBoxplotComponentInclude & ChartSeriesCandlestickComponentInclude & ChartSeriesHeatmapComponentInclude & ChartSeriesLineComponentInclude & ChartSeriesLollipopComponentInclude & ChartSeriesRangeComponentInclude & ChartSeriesScatterComponentInclude & ChartSeriesWaterfallComponentInclude & ChartTooltipComponentInclude;
+/** Available chart events. @keywords chart events emits */
 export type ChartEmits = {
-    /** Fired when active focus point changes. @keywords chart focus change event */
-    focus: [item: ChartFocusItem | undefined];
-    /** Fired when a legend item is selected. @keywords chart legend select event */
+    /** Fires when the active focus point changes. @keywords focus change */
+    focusChange: [item: ChartFocusItem | undefined];
+    /** Fires when a legend item is selected. @keywords legend select */
     legendSelect: [item: ChartLegendItem];
+    /** Fires when a focused point or bar is clicked or activated via Enter/Space. @keywords select click activate */
+    select: [item: ChartFocusItem];
 };
-/** Public imperative chart API exposed to callers. @keywords chart expose api methods */
+/** Public chart API methods. @keywords chart expose api */
 export interface ChartExpose {
-    /** Forces immediate canvas size recalculation. @keywords chart update size resize */
+    /** Forces immediate canvas size recalculation. @keywords update size canvas */
     updateSize(): void;
-    /** Schedules label overlap collision recalculation. @keywords chart overlap collision recalc */
-    resetOverlap(): void;
-    /** Returns currently focused point metadata. @keywords chart focus get */
+    /** Schedules label overlap collision recalculation. @keywords overlap labels */
+    updateOverlap(): void;
+    /** Returns the currently focused point metadata. @keywords focus get */
     getFocus(): ChartFocusItem | undefined;
-    /** Clears active point focus. @keywords chart focus clear */
+    /** Clears the active point focus. @keywords clear focus */
     clearFocus(): void;
 }
-/** Chart content slot signatures. @keywords chart slots */
+/** Available chart slots. @keywords chart slots */
 export interface ChartSlots {
-    /** Custom series and overlays placed inside the chart canvas. @keywords chart slot series overlay */
+    /** Custom series and overlays inside the chart canvas. @keywords default slot series */
     default?(props: Record<string, never>): any;
-    /** Custom grid layer slot. @keywords chart slot grid */
+    /** Custom grid layer slot. @keywords grid slot */
     grid?(props: Record<string, never>): any;
-    /** Custom X-axis slot. @keywords chart slot axisX */
+    /** Custom X-axis slot. @keywords axis x slot */
     axisX?(props: Record<string, never>): any;
-    /** Custom Y-axis slot. @keywords chart slot axisY */
+    /** Custom Y-axis slot. @keywords axis y slot */
     axisY?(props: Record<string, never>): any;
-    /** Custom tooltip slot. @keywords chart slot tooltip */
+    /** Custom tooltip slot. @keywords tooltip slot */
     tooltip?(props: Record<string, never>): any;
-    /** Custom legend slot. @keywords chart slot legend */
+    /** Custom legend slot. @keywords legend slot */
     legend?(props: Record<string, never>): any;
+    /** Custom empty state slot rendered when all series have no data. @keywords empty slot */
+    empty?(props: Record<string, never>): any;
 }
-/** Chart element class name map. @keywords chart classes styles */
+/** Chart CSS class names. @keywords chart classes */
 export type ChartClasses = {
-    /** Root element classes. @keywords chart classes root main */
     main: ConstrClass;
     body: string;
     top: string;
     axisX: string;
     axisY: string;
     canvas: string;
+    empty: string;
+    emptyLine: string;
+    emptyLabel: string;
     legend: string;
 };

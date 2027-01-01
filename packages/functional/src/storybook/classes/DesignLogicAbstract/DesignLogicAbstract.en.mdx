@@ -86,3 +86,8 @@ const dependency = /* #__PURE__ */ logic?.getInstance('dependency')
 ### Shorthand access
 
 - `i<K extends keyof CONSTRUCTORS & string>(name: K): ConstrInstance<CONSTRUCTORS, K>` — Delegates to `getInstance()` with the same key and result.
+
+### State
+
+- `isMounted: Ref<boolean>` — Reactive flag showing whether the component is mounted.
+

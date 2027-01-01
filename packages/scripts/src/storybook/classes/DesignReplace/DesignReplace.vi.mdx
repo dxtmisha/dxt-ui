@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp DesignReplace
 
+> **API nội bộ.** `DesignReplace` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `DesignReplace` là động cơ cốt lõi để chuyển đổi các tệp mẫu (templates) thô thành mã nguồn sẵn sàng cho dự án. Nó sử dụng một hệ thống đánh dấu chuyên biệt để xác định các phần văn bản cần được thay thế linh hoạt bằng tên thành phần, định nghĩa thuộc tính, kiểu dữ liệu hoặc logic tạo kiểu dáng được lấy từ `DesignStructure` của thành phần.
 
 ## Các tính năng chính
@@ -25,8 +27,6 @@ Lớp `DesignReplace` là động cơ cốt lõi để chuyển đổi các tệ
 - `sample: string` — Nội dung văn bản của mẫu cần được sửa đổi.
 
 ```typescript
-import { DesignReplace } from '@dxtmisha/scripts'
-
 const engine = new DesignReplace(structure, 'button', templateContent)
 engine.replaceName().replaceType()
 const output = engine.get()

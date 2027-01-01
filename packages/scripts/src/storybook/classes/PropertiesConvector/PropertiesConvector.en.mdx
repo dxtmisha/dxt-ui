@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesConvector Class
 
+> **Internal API.** `PropertiesConvector` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesConvector` class is a specialized static utility designed to handle complex semantic transformations of design tokens. It acts as a dispatcher for the token processing engine, identifying specific property types (like colors, shadows, or typography) and applying specialized conversion logic to Ensure raw data is normalized into usable design system structures.
 
 ## Key Features
@@ -18,8 +20,6 @@ The `PropertiesConvector` class is a specialized static utility designed to hand
 As a static utility class, `PropertiesConvector` does not require instantiation. Its primary function is accessed directly.
 
 ```typescript
-import { PropertiesConvector } from '@dxtmisha/scripts'
-
 // Transform a set of raw properties
 PropertiesConvector.to(rawProperties)
 ```

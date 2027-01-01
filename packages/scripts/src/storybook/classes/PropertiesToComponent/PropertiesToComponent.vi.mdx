@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp PropertiesToComponent
 
+> **API nội bộ.** `PropertiesToComponent` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `PropertiesToComponent` chuyển đổi các thẻ cấu hình thiết kế (tokens) được chỉ định làm không gian tên của thành phần (component) hoặc chủ đề (theme) thành tên thuộc tính thành phần chuẩn hóa. Lớp này kế thừa từ `PropertiesToAbstract`.
 
 ## Các tính năng chính
@@ -15,8 +17,6 @@ Lớp `PropertiesToComponent` chuyển đổi các thẻ cấu hình thiết k�
 ## Khởi tạo
 
 ```typescript
-import { PropertiesToComponent, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToComponent(items)
 transformer.to()
 ```

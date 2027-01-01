@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/nitro-basic/Functions/getRequestHref - Полный URL запроса'/>
+
+# `getRequestHref`
+
+Возвращает полный адрес (`href`) входящего запроса, нормализованный через конструктор `URL`.
+
+**Параметры:**
+
+- `request: Request` — входящий запрос.
+
+**Возвращает:**
+
+- `string` — полный URL.
+
+## Пример
+
+```typescript
+import { getRequestHref } from '@dxtmisha/nitro-basic'
+
+const request = new Request('https://example.com/catalog?page=2')
+
+getRequestHref(request) // 'https://example.com/catalog?page=2'
+```

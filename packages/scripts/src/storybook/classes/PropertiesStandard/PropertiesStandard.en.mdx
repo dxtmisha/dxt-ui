@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesStandard Class
 
+> **Internal API.** `PropertiesStandard` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesStandard` class is the central mechanism for data normalization within the design system. Its primary task is to transform "raw" token input data (which may be represented as strings, numbers, or simplified objects) into a strictly typed `PropertyItem` structure that the rest of the system's tools can work with.
 
 ## Key Features
@@ -19,8 +21,6 @@ The `PropertiesStandard` class is the central mechanism for data normalization w
 The class provides static methods, so it does not need to be initialized via `new`.
 
 ```typescript
-import { PropertiesStandard } from '@dxtmisha/scripts'
-
 // Calling a static method
 const standardized = PropertiesStandard.to(rawInput)
 ```
@@ -73,8 +73,6 @@ When processing each element, the following steps are performed:
 
 ### Standardizing a Complex Structure
 ```typescript
-import { PropertiesStandard } from '@dxtmisha/scripts'
-
 const data = {
   header: {
     height: 60,

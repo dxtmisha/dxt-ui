@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс PropertiesToFull
 
+> **Внутренний API.** `PropertiesToFull` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PropertiesToFull` разрешает имена токенов дизайна и строковые значения в их полные, глобально уникальные переменные CSS и ссылки. Он наследует класс `PropertiesToAbstract`.
 
 ## Ключевые особенности
@@ -15,8 +17,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ## Инициализация
 
 ```typescript
-import { PropertiesToFull, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToFull(items)
 transformer.to()
 ```

@@ -94,7 +94,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 import { CookieStorage } from '@dxtmisha/functional-basic'
 
 // Получение значения с дефолтным значением
-const theme = CookieStorage.get<string>('theme', 'dark')
+const theme = CookieStorage.get<string, string>('theme', 'dark')
 
 // Сохранение значения
 CookieStorage.set('user', 'john', {

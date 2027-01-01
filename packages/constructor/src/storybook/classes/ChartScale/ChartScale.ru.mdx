@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/ChartScale - Масштаб и координаты графика'/>
+
+# Класс ChartScale
+
+Класс `ChartScale` — **реактивный движок масштабирования**: вычисляет границы осей, отступы, SVG viewBox и деления и переводит сырые точки в координаты отрисовки.
+
+## Инициализация
+
+`new ChartScale(props, options?)` — `props` — функция, возвращающая свойства масштаба.
+
+## Методы
+
+### Реактивные значения
+
+- `minX / maxX / minY / maxY: ComputedRef<number>` — границы осей.
+- `tickListX / tickListY` — сгенерированные деления, обновляются при смене языка.
+
+### Геттеры
+
+- `direction / resolution / width / height / viewBox` — направление оси и холст.
+- `paddingX / paddingTop / paddingY / paddingSizeX / paddingSizeY` — отступы.
+- `tickCountX / tickCountY / tickRounding / minByAxis / maxByAxis / stepX / stepY` — настройки делений и шагов.
+
+### Преобразование
+
+- `isStacked(): boolean` — включено ли накопление.
+- `getPercentX(value) / getPercentY(value): number` — значение в проценты.
+- `getValueX(percentX) / getValueY(percentY): number` — проценты в единицы viewBox.
+- `toCoordinateItem(item) / toCoordinates(list)` — сырые точки в элементы координат.
+
+## Пример
+
+```typescript
+import { ChartScale } from '@dxtmisha/constructor'
+
+const scale = new ChartScale(() => ({ minY: 0, maxY: 200 }))
+
+scale.getPercentY(50)
+scale.viewBox
+```

@@ -107,7 +107,7 @@ meta.htmlTitle() // "Trang chủ - Trang web của tôi"
 ## Ví dụ
 
 ```javascript
-import { Meta } from '@dxtmisha/functional-basic'
+import { Meta, MetaRobots } from '@dxtmisha/functional-basic'
 
 const meta = new Meta()
 meta.setSuffix('Trang web của tôi')
@@ -118,7 +118,7 @@ meta
   .setKeywords(['vue', 'javascript', 'typescript'])
   .setImage('https://example.com/images/vue.jpg')
   .setCanonical('https://example.com/articles/vue-3')
-  .setRobots('index, follow')
+  .setRobots(MetaRobots.indexFollow)
   .setAuthor('Nguyễn Văn An')
   .setSiteName('Trang web của tôi')
   .setLocale('vi_VN')

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # LibraryAiWiki Class
 
+> **Internal API.** `LibraryAiWiki` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `LibraryAiWiki` class is responsible for generating the necessary files to display a list of UI components within the AI Wiki. It identifies components that have an AI Wiki implementation and generates both a library data file and a Vue component to display them.
 
 ## Key Features
@@ -20,8 +22,6 @@ Initialize `LibraryAiWiki` by providing a `LibraryItems` instance.
 - `items: LibraryItems` — An object for working with the list of components and providing write functionality.
 
 ```typescript
-import { LibraryItems, LibraryAiWiki } from '@dxtmisha/scripts'
-
 const items = new LibraryItems()
 const aiWiki = new LibraryAiWiki(items)
 

@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-maps-mechanics.md",
+  "md5": "d9170d5ee96a14cab816c232622f5cf3",
+  "name": "Map Mechanics (`@dxtmisha/constructor`)",
+  "description": "Map mechanics — provider setup, when the view mounts, states, models, markers, overlays and controls. Use when building on Map constructors or debugging an empty or broken map. For the catalog use `ui-maps.md`."
+}

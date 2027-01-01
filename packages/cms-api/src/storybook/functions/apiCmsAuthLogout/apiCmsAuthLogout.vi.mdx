@@ -10,7 +10,6 @@ Thu hồi phiên phía máy chủ hiện tại của người dùng được l�
 - `options: CmsAuthResolveOptions = {}` — Thiết lập phân giải phiên tùy chọn:
   - `token?: string | null` — Mã phiên không minh bạch tường minh tùy chọn (ưu tiên hơn `CookieStorage`).
   - `skipTouch?: boolean` — Cờ tùy chọn (không dùng khi đăng xuất).
-- `authConfig?: CmsAuthConfig` — Ghi đè cấu hình `CmsAuth` tùy chọn.
 - `databaseInstance?: CmsDbInstance` — Trình quản lý kết nối cơ sở dữ liệu CMS tùy chọn.
 
 **Trả về:** `Promise<CmsApiResponse<ApiCmsAuthLogoutData>>` — Kiểu hợp nhất phân biệt:

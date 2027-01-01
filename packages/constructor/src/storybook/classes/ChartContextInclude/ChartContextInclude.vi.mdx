@@ -1,0 +1,51 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/ChartContextInclude - Bộ phân giải tham số biểu đồ'/>
+
+# Lớp ChartContextInclude
+
+Lớp `ChartContextInclude` đọc tham số biểu đồ theo thứ tự ưu tiên chặt chẽ: **prop khai báo rõ** (khác `undefined`) → **context của `Chart` cha** → **`ChartScale` cục bộ**. Nhờ vậy các thành phần biểu đồ hoạt động cả khi nằm trong biểu đồ lẫn khi đứng riêng.
+
+## Khởi tạo
+
+`new ChartContextInclude(props, options?)` — context cha được lấy đồng bộ qua `inject`, nên hãy tạo đối tượng trong `setup`.
+
+## Phương thức
+
+### Trạng thái
+
+- `isBaseline / isCompact / isDisabled / isShowTooltip / isStacked(): boolean` — các cờ sau khi phân giải.
+- `hasContext(): boolean` — có biểu đồ cha hay không.
+
+### Hình học và tỷ lệ
+
+- `getDirection / getWidth / getHeight / getViewBox / getResolution()` — hướng trục và kích thước vùng vẽ.
+- `getPaddingX / getPaddingY / getPaddingTop / getPaddingSizeX / getPaddingSizeY()` — khoảng đệm.
+- `getMinX / getMaxX / getMinY / getMaxY / getMinByAxis / getMaxByAxis()` — giới hạn giá trị.
+- `getTickListX / getTickListY / getTickRounding / getGridLines / getGridLineStyle / getGridVisibility()` — vạch chia và đường lưới.
+
+### Chuỗi dữ liệu và điểm
+
+- `getSeriesList / getSeriesByName(name) / getSeriesByType(type)` — các chuỗi kèm tọa độ.
+- `getSeriesPosition(name) / getSeriesPositionByType(type, name) / getPeerPointsAtAxis(point, type?)` — vị trí của chuỗi và các điểm cùng trục.
+- `toCoordinateItem(item) / toCoordinates(list, seriesType?)` — chuyển dữ liệu thô thành tọa độ, giảm mẫu khi `maxPoints >= 2`.
+- `getMaxPoints(): number | undefined` — giới hạn số điểm.
+- `registerSeries(registration) / unregisterSeries()` — đăng ký chuỗi khai báo qua slot vào biểu đồ cha; tự gỡ khi scope bị hủy.
+
+### Focus, nhãn và tooltip
+
+- `getFocus / getFocusIndex(name) / getTooltipPosition / getTooltipItems / getLegendItems()` — trạng thái tương tác của biểu đồ cha.
+- `getPointVisibility / getLabelVisibility / getDenseThreshold()` — thiết lập hiển thị.
+- `activateFocusByElement() / requestOverlapUpdate()` — yêu cầu biểu đồ cha cập nhật focus và chồng lấn nhãn.
+- `static getPaletteClasses(design: string, palette?: string): ConstrClassObject` — class bảng màu của phần tử biểu đồ.
+
+## Ví dụ
+
+```typescript
+import { ChartContextInclude } from '@dxtmisha/constructor'
+
+const context = new ChartContextInclude(() => props)
+
+const points = context.toCoordinates(props.data ?? [])
+const viewBox = context.getViewBox()
+```

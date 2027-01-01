@@ -1,0 +1,2 @@
+// md5:d388cc47faf195c97f23afbc95ca28ed true
+/** Rutube video provider descriptor. @keywords rutube video provider descriptor registration */ export declare const videoProviderRutube: VideoProviderRegistration;

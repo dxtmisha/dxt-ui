@@ -17,11 +17,12 @@ const chat = new AiChat({
   provider: 'claude',
   key: process.env.ANTHROPIC_API_KEY,
   model: 'claude-sonnet-4-5',
-  system: 'Bạn là trợ lý lập trình hữu ích.',
   maxMessages: 40,
   concurrency: 'queue',
   logger: false
 })
+
+chat.getPrompt().add('Bạn là trợ lý lập trình hữu ích.')
 
 const first = await chat.send('Xin chào! Tôi tên là Alex.')
 const second = await chat.send('Tôi tên là gì?') // Ghi nhớ "Alex"

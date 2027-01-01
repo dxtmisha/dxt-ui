@@ -53,7 +53,7 @@ const toggleTheme = () => {
 ```typescript
 import { useTranslateRef, useGeoIntlRef } from '@dxtmisha/functional'
 
-const title = useTranslateRef('main.title')
+const title = useTranslateRef(['main.title'] as const)
 const intl = useGeoIntlRef()
 
 // Giá đã định dạng sẽ tự cập nhật khi tiền tệ hoặc ngôn ngữ thay đổi

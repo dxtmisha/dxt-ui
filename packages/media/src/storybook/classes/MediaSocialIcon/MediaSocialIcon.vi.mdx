@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # Lớp MediaSocialIcon
 
+> **API nội bộ.** `MediaSocialIcon` được dùng bên trong `@dxtmisha/media` và không được gói export, nên không thể import từ gói. Hãy dùng `MediaSocial` thay thế.
+
 Lớp `MediaSocialIcon` là một **Lớp chính (Tĩnh)** được thiết kế để quản lý việc đăng ký, lưu trữ, giải quyết và áp dụng các biểu tượng véc-tơ SVG tùy chỉnh cho mạng xã hội. Lớp này đóng vai trò như một sổ đăng ký biểu tượng tập trung được `MediaSocials` và `MediaSocial` sử dụng để ghi đè các biểu tượng mặc định của nền tảng trong toàn bộ hệ thống thiết kế.
 
 ## Tính năng chính
@@ -57,7 +59,7 @@ Enum các mã mạng xã hội được hỗ trợ: `alipay`, `baidu`, `dingtalk
 ## Ví dụ sử dụng
 
 ```typescript
-import { MediaSocialIcon, InputSocialType } from '@dxtmisha/media'
+import { InputSocialType } from '@dxtmisha/media'
 
 // Đăng ký các biểu tượng tùy chỉnh với chuỗi phương thức
 MediaSocialIcon
@@ -84,4 +86,3 @@ MediaSocialIcon.remove(InputSocialType.github)
 // Đặt lại toàn bộ biểu tượng đã đăng ký
 MediaSocialIcon.reset()
 ```
-

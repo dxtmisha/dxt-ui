@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/ui-scss-color-palette-and-opacity.md",
-  "md5": "608503d869bb18d6f175636e8ad235cc",
+  "md5": "ad4bd2a7ad7b19711d68a02df26aaef8",
   "name": "UI Color, Palette & Opacity Styling Guide",
   "description": "Color, palette, and opacity rules for SCSS, Vue style blocks, and properties.json — `paletteBackground`, `paletteColor`, `paletteBorder`, `backgroundColor`, `color`, `*Opacity` mixins. Use when styling constructor-based UI components with palette or opacity tokens rather than hardcoded HEX/RGB."
 }

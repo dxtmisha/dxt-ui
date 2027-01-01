@@ -1,0 +1,29 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/ChartDownsample - Chart data downsampling'/>
+
+# ChartDownsample Class
+
+The `ChartDownsample` class reduces large data sets: **LTTB** for scalar series, **min–max buckets** for range bands and **OHLC aggregation** for candlesticks. Null gaps are preserved.
+
+## Initialization
+
+`new ChartDownsample(props?)` — `props.maxPoints` sets the point limit.
+
+## Methods
+
+- `static is(props?): boolean` — whether downsampling is enabled (`maxPoints >= 2`).
+- `getLimit(limitOverride?): number | undefined` — sanitized point limit.
+- `downsampleData(data, type?, direction?, limitOverride?)` — downsamples a point array by the strategy of its series type.
+- `downsampleSeriesList(seriesList, defaultDirection?, limitOverride?): ChartSeriesItem[]` — processes every eligible series; series within the limit keep their reference.
+- `downsampleSparkline(points, limitOverride?)` — LTTB for sparkline values, keeping the first and last one.
+
+## Example
+
+```typescript
+import { ChartDownsample } from '@dxtmisha/constructor'
+
+const data = Array.from({ length: 10000 }, (_, index) => ({ x: index, y: Math.sin(index / 100) }))
+
+const short = new ChartDownsample().downsampleData(data, 'line', 'x', 200)
+```

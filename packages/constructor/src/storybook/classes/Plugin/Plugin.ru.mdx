@@ -1,0 +1,43 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/Plugin - Vite-плагин дизайн-системы'/>
+
+# Класс Plugin
+
+Класс `Plugin` — **основа Vite-плагина**, автоматизирующего импорт компонентов, подстановку стилевых токенов и source map дизайн-системы. Также экспортируется из `@dxtmisha/constructor/plugin`.
+
+## Инициализация
+
+`new Plugin(design, packageName, componentsReg, styleVarsReg, componentsList, name?, options?)`
+
+**Параметры:**
+
+- `design: string` — название дизайна.
+- `packageName: string` — имя пакета.
+- `componentsReg: RegExp` — находит компоненты в коде.
+- `styleVarsReg: RegExp` — находит стилевые переменные.
+- `componentsList: PluginComponentImports` — компоненты, доступные для импорта.
+- `name?: string` — имя плагина, по умолчанию `'vite-plugin-design-ui'`.
+- `options?: PluginOptions` — `style`, `styleNamespace`, `styleMain`, `styleClean`, `styleCleanKeep`, `styleCleanRemove`, `component`, `map`.
+
+## Методы
+
+- `init(): VitePlugin` — возвращает Vite-плагин.
+
+## Пример
+
+```typescript
+import { Plugin } from '@dxtmisha/constructor/plugin'
+
+const plugin = new Plugin(
+  'd1',
+  '@dxtmisha/d1',
+  componentsReg,
+  styleVarsReg,
+  componentsList,
+  'vite-plugin-d1',
+  { styleClean: true }
+)
+
+export default { plugins: [plugin.init()] }
+```

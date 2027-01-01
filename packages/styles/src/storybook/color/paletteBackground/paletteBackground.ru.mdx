@@ -4,20 +4,17 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `paletteBackground`
 
-Миксин устанавливает `background-color`, генерируя цепочку поиска по указанным переменным палитры.
+Миксин записывает цвет палитры в `--sys-palette-background` и применяет его к `background-color`.
 
 **Параметры:**
-- `$palette: List | String` — список имен переменных палитры для поиска.
-- `$color: Color | String` — резервный цвет, если переменные палитры не определены.
-- `$opacity: Number | null` [null] — необязательный уровень прозрачности [0..1].
-- `$important: Boolean` [false] — если `true`, добавляет `!important`.
+- `$color: Color | String` — значение цвета или имя CSS-переменной палитры (например, `--d1-sys-palette-primary`).
 
 ## Пример
 
 ```scss
 @use '@dxtmisha/styles';
 
-.bg-themed {
-  @include styles.paletteBackground(('theme-surface', 'sys-surface'), #ffffff);
+.themed {
+  @include styles.paletteBackground('--d1-sys-palette-primary');
 }
 ```

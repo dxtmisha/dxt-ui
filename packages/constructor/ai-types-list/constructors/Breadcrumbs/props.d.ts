@@ -1,8 +1,7 @@
-// md5:96fac516278986f8abbae9756d767b3a true
+// md5:0a33bfc3f0517fd82115842e49a5552d true
 type BreadcrumbsPropsToken = {};
-/** Base properties for Breadcrumbs component. @keywords breadcrumbs base props */
-export type BreadcrumbsPropsBasic<BreadcrumbItem extends BreadcrumbItemProps = BreadcrumbItemProps> = TextBreadcrumbPropsInclude & SkeletonPropsInclude & BreadcrumbItemPropsInclude<BreadcrumbItem>;
-/** Incoming properties for Breadcrumbs component. @keywords breadcrumbs props */
+export type BreadcrumbsPropsBasic<BreadcrumbItem extends BreadcrumbItemProps = BreadcrumbItemProps> = TextBreadcrumbPropsInclude & SchemaPropsInclude & SkeletonPropsInclude & BreadcrumbItemPropsInclude<BreadcrumbItem>;
 export type BreadcrumbsProps = BreadcrumbsPropsBasic & BreadcrumbsPropsToken;
-/** Default property values for Breadcrumbs component. @keywords breadcrumbs defaults */
+/** Default property values. @keywords breadcrumbs defaults props */
 export declare const defaultsBreadcrumbs: BreadcrumbsProps;
+export {};

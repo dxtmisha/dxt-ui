@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `isUrlPrefix`
 
+> **API nội bộ.** `isUrlPrefix` được dùng bên trong `@dxtmisha/media` và không được gói export, nên không thể import từ gói.
+
 Hàm tiện ích hỗ trợ kiểm tra xem một chuỗi hoặc URL có khớp với mẫu biểu thức chính quy (RegExp) của tiền tố URL đã chỉ định hay không. Hàm xử lý an toàn các mẫu không bắt buộc hoặc chưa được xác định (`undefined`), trả về kiểu boolean nguyên thủy.
 
 ## Tổng quan
@@ -26,8 +28,6 @@ Hàm tiện ích hỗ trợ kiểm tra xem một chuỗi hoặc URL có khớp v
 ## Ví dụ sử dụng
 
 ```typescript
-import { isUrlPrefix } from '@dxtmisha/media'
-
 // Mẫu tiền tố tên miền
 const githubPrefix = /^github\.com(?:\/|$)/i
 isUrlPrefix('github.com/dxtmisha', githubPrefix) // true
@@ -49,4 +49,3 @@ isUrlPrefix('github.com', undefined) // false
 const zaloPrefix = /^zalo\.me(?:\/|$)/i
 isUrlPrefix('zalo.me/tiếngviệt', zaloPrefix) // true
 ```
-

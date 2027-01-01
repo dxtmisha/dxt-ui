@@ -144,6 +144,10 @@ await initCmsApi({
 - `protected toStorageKey(key: string, group?: string | null): string` — формирует полный безопасный ключ бэкенда (`<prefix>/g/<group>/<key>.json` или `<prefix>/root/<key>.json`) через `buildScopedKey()`.
 - *(Унаследованы от `CmsProviderAbstract`)*: `isNotFoundError()`, `getBasePrefix()`, `getRequiredConfigValue()`, `buildScopedKey()`, `encodeSegment()`, `handleError()`, `handleSdkError()`, `loadSdk()`, `normalizePrefix()`.
 
+### Одноразовое чтение
+
+- `consume<T>(key?: unknown, group?: string | null): Promise<T | undefined>` — Читает и удаляет запись через `consumeRaw()`. Бэкенды с атомарными операциями переопределяют `consumeRaw()` для строгой атомарности.
+
 ## Типы
 
 ### CmsStorageBaseOptions

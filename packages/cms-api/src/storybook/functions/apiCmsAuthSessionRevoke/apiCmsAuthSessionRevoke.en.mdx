@@ -11,7 +11,6 @@ Authenticates the caller (with `skipTouch: true`) and revokes a specific session
   - `sessionId: number` — Positive integer identifier of the session to revoke.
   - `token?: string | null` — Optional explicit opaque session token overriding `CookieStorage`.
   - `skipTouch?: boolean` — Overridden internally to `true` before revocation.
-- `authConfig?: CmsAuthConfig` — Optional `CmsAuth` configuration overrides.
 - `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager.
 
 **Returns:** `Promise<CmsApiResponse<ApiCmsAuthSessionRevokeData>>` — Discriminated union resolving to:

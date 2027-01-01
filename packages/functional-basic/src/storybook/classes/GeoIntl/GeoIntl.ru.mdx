@@ -67,6 +67,18 @@ GeoIntl.setMaxItems(64)
 - `getLocation(): string` — Возвращает нормализованную строку стандартной локали (например, `'ru-RU'`).
 - `getFirstDay(): string` — Возвращает спецификацию первого дня недели для локали (например, `'Mo'`, `'Su'`, `'Sa'`).
 
+### Дополнительные методы
+
+- `numberToParts(value, options?): Intl.NumberFormatPart[]` — Части локализованного форматирования числа.
+- `currencySymbol(currency: string, currencyDisplay = 'symbol'): string` — Символ валюты или её код, если символа нет.
+- `currencyFractionDigits(currency: string): number` — Максимальное количество дробных знаков валюты (ISO 4217).
+- `percent(value, options?): string` — Форматирует число как процент.
+- `percentBy100(value, options?): string` — Форматирует число как процент через единицу «percent».
+- `dateToParts(value, type?, styleOptions?, hour24?): Intl.DateTimeFormatPart[]` — Части локализованного форматирования даты и времени.
+- `relativeByValue(value, unit, styleOptions?): string` — Относительное время по готовому значению и единице измерения.
+- `weekday(value?, style?): string` — Локализованное название дня недели.
+- `static isItem(code?: string): boolean` — Проверяет, есть ли экземпляр для кода локали.
+
 ## Имена и регионы
 
 ### `display`

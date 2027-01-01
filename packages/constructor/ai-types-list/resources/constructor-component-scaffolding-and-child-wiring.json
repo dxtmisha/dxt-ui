@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/constructor-component-scaffolding-and-child-wiring.md",
-  "md5": "0d5fd83538acf5f617164ec4feaf1ece",
+  "md5": "dca99cb4c1cb543c2622ac348f34d270",
   "name": "Component Scaffolding & Child Wiring (`dxt-ui`, `@dxtmisha/constructor`)",
   "description": "Scaffolding UI components with `npm run ui` (`dxt-ui`), `PropsBasic` generics in props.ts, and wiring `DesignConstructorAbstract`, `ConstrOptions`, `defineRender`, `defineExpose` in <Prefix><Name>.vue. Use when creating, scaffolding, or integrating UI components with Design classes. For editing the constructor itself use `@dxtmisha/constructor:constructor-architecture-and-scaffolding.md`."
 }

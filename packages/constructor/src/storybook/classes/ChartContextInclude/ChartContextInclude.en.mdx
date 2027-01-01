@@ -1,0 +1,51 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/ChartContextInclude - Chart parameter resolver'/>
+
+# ChartContextInclude Class
+
+The `ChartContextInclude` class reads chart parameters with a strict precedence: **explicit prop** (not `undefined`) → **context of the parent `Chart`** → **local `ChartScale` fallback**. Chart parts therefore work both inside a chart and on their own.
+
+## Initialization
+
+`new ChartContextInclude(props, options?)` — the parent context is captured synchronously through `inject`, so create it during `setup`.
+
+## Methods
+
+### State
+
+- `isBaseline / isCompact / isDisabled / isShowTooltip / isStacked(): boolean` — resolved flags.
+- `hasContext(): boolean` — whether there is a parent chart.
+
+### Geometry and scale
+
+- `getDirection / getWidth / getHeight / getViewBox / getResolution()` — axis direction and canvas size.
+- `getPaddingX / getPaddingY / getPaddingTop / getPaddingSizeX / getPaddingSizeY()` — paddings.
+- `getMinX / getMaxX / getMinY / getMaxY / getMinByAxis / getMaxByAxis()` — value bounds.
+- `getTickListX / getTickListY / getTickRounding / getGridLines / getGridLineStyle / getGridVisibility()` — ticks and grid lines.
+
+### Series and points
+
+- `getSeriesList / getSeriesByName(name) / getSeriesByType(type)` — series with coordinates.
+- `getSeriesPosition(name) / getSeriesPositionByType(type, name) / getPeerPointsAtAxis(point, type?)` — position of a series and neighbouring points.
+- `toCoordinateItem(item) / toCoordinates(list, seriesType?)` — convert raw data into coordinates, downsampling when `maxPoints >= 2`.
+- `getMaxPoints(): number | undefined` — point limit.
+- `registerSeries(registration) / unregisterSeries()` — register a slot series in the parent; removed automatically when the scope is disposed.
+
+### Focus, labels and tooltip
+
+- `getFocus / getFocusIndex(name) / getTooltipPosition / getTooltipItems / getLegendItems()` — interaction state of the parent.
+- `getPointVisibility / getLabelVisibility / getDenseThreshold()` — visibility settings.
+- `activateFocusByElement() / requestOverlapUpdate()` — ask the parent to update focus and label overlap.
+- `static getPaletteClasses(design: string, palette?: string): ConstrClassObject` — palette classes of a chart element.
+
+## Example
+
+```typescript
+import { ChartContextInclude } from '@dxtmisha/constructor'
+
+const context = new ChartContextInclude(() => props)
+
+const points = context.toCoordinates(props.data ?? [])
+const viewBox = context.getViewBox()
+```

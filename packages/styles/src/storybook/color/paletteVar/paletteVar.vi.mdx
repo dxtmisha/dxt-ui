@@ -4,14 +4,10 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `paletteVar`
 
-Mixin thiết lập một biến CSS được chỉ định bằng cách tạo chuỗi tìm kiếm qua các biến bảng màu được cung cấp.
+Mixin ghi màu bảng màu vào biến `--sys-palette-var` để dùng trong khai báo của riêng bạn.
 
 **Tham số:**
-- `$name: String` — tên của biến CSS cần thiết lập (ví dụ: '--local-color').
-- `$palette: List | String` — danh sách tên biến bảng màu để tìm kiếm.
-- `$color: Color | String` — màu dự phòng nếu không có biến bảng màu nào được xác định.
-- `$opacity: Number | null` [null] — mức độ mờ tùy chọn [0..1].
-- `$important: Boolean` [false] — nếu `true`, thêm `!important`.
+- `$color: Color | String` — giá trị màu hoặc tên biến CSS của bảng màu (ví dụ `--d1-sys-palette-primary`).
 
 ## Ví dụ
 
@@ -19,6 +15,8 @@ Mixin thiết lập một biến CSS được chỉ định bằng cách tạo c
 @use '@dxtmisha/styles';
 
 .custom-component {
-  @include styles.paletteVar('--my-color', ('theme-primary', 'sys-primary'), #0000ff);
+  @include styles.paletteVar('--d1-sys-palette-primary');
+
+  box-shadow: 0 0 4px var(--sys-palette-var);
 }
 ```

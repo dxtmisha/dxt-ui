@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/PluginComponents - Автоматический импорт компонентов'/>
+
+# Класс PluginComponents
+
+Класс `PluginComponents` **добавляет импорты компонентов** в Vue SFC по используемым в них компонентам.
+
+## Инициализация
+
+`new PluginComponents(code, pluginData)`
+
+## Методы
+
+- `make(): void` — сканирует файл и добавляет недостающие импорты.
+
+## Пример
+
+```typescript
+import { PluginCode, PluginComponents } from '@dxtmisha/constructor'
+
+const code = new PluginCode(id, source)
+
+new PluginComponents(code, data).make()
+```

@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/PluginImport - Import style vào tệp entry'/>
+
+# Lớp PluginImport
+
+Lớp `PluginImport` **thêm câu lệnh import style của gói** vào tệp entry.
+
+## Khởi tạo
+
+`new PluginImport(packageName, code)`
+
+## Phương thức
+
+- `importStyle(): this` — chèn import `style.css` vào đầu nếu chưa có.
+- `get(): string` — nội dung kết quả.
+
+## Ví dụ
+
+```typescript
+import { PluginImport } from '@dxtmisha/constructor'
+
+const code = new PluginImport('@dxtmisha/d1', "console.log('start')").importStyle().get()
+```

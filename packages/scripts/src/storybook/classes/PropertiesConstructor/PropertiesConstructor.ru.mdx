@@ -1,0 +1,19 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/scripts/Classes/PropertiesConstructor - Поиск корня проекта'/>
+
+# Класс PropertiesConstructor
+
+Класс `PropertiesConstructor` — **статическая утилита** для путей пакетов конструкторов: находит корень проекта, содержащий модули `@dxtmisha`.
+
+## Методы
+
+- `static getRootProject(rootProject?: string, maxDepth?: number): string | undefined` — поднимается от `rootProject` (по умолчанию текущий корень) не более чем на `maxDepth` уровней (`10`) и возвращает найденный путь.
+
+## Пример
+
+```typescript
+import { PropertiesConstructor } from '@dxtmisha/scripts'
+
+const root = PropertiesConstructor.getRootProject()
+```

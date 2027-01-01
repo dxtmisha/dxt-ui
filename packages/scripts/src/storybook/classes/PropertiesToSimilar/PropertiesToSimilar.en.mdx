@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesToSimilar Class
 
+> **Internal API.** `PropertiesToSimilar` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesToSimilar` class searches parent levels of the design token tree to locate similar properties (having matching names) and inherits their type and renaming rules. It extends `PropertiesToAbstract`.
 
 ## Key Features
@@ -16,8 +18,6 @@ The `PropertiesToSimilar` class searches parent levels of the design token tree 
 ## Initialization
 
 ```typescript
-import { PropertiesToSimilar, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToSimilar(items)
 transformer.to()
 ```

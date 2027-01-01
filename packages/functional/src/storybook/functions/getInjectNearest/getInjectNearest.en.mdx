@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional/Functions/getInjectNearest - Nearest non-empty injected value'/>
+
+# `getInjectNearest`
+
+Searches up the Vue **provide/inject** chain for the nearest value that is not `null` or `undefined`, unwrapping `Ref` and `ComputedRef` at each level. Falsy values (`0`, `false`, `''`, `NaN`) are preserved.
+
+**Parameters:**
+
+- `key: InjectionKey<RefOrNormal<T>> | string` — injection key.
+- `defaultValue?: D | (() => D)` — value or factory returned when nothing is found.
+
+**Returns:**
+
+- `InjectedValue` — the found value, or `defaultValue`.
+
+## Example
+
+```typescript
+import { getInjectNearest } from '@dxtmisha/functional'
+
+// an ancestor provides 'theme', a nearer one provides undefined
+const theme = getInjectNearest<string, string>('theme', 'light')
+```

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс StylesToContainer
 
+> **Внутренний API.** `StylesToContainer` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `StylesToContainer` отвечает за создание CSS-запросов `@container` на основе свойств дизайна. Он реализует логику для обертывания вложенных правил стилей в блок container query.
 
 ## Ключевые возможности
@@ -23,8 +25,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `first?: boolean` — указывает, является ли этот элемент первым на текущем уровне (необязательно, по умолчанию: `true`).
 
 ```typescript
-import { StylesToContainer } from '@dxtmisha/scripts'
-
 // Использование в логике преобразования
 const converter = new StylesToContainer(property, '  ', contentCallable)
 const result = converter.make()

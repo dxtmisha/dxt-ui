@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/api-http-requests-interceptors-and-response-handling.md",
-  "md5": "4f16b3f36aa1027a76c81785523b61b9",
+  "md5": "01c1281f9ac3c60804786df15cba424f",
   "name": "Working with API Requests & Response Formats (`Api`)",
   "description": "HTTP requests and response handling via Api, ApiInstance, ApiCache, ApiError, toData unwrapping, and isApiSuccess(). Use when making HTTP or FormData calls, setting auth/refresh interceptors, caching public endpoints, or defining backend response and error formats."
 }

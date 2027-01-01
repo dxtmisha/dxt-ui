@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Hàm convectorColor
 
+> **API nội bộ.** `convectorColor` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Hàm `convectorColor` là một phần của hệ thống convector để xử lý các token thuộc tính. Vai trò chính của nó là trích xuất siêu dữ liệu màu sắc cụ thể từ các phần mở rộng 'studio.tokens' và áp dụng chúng vào đối tượng thuộc tính. Hiện tại, hàm chuyên về xử lý các sửa đổi độ mờ (alpha).
 
 ## Các tính năng chính
@@ -25,7 +27,7 @@ Hàm chấp nhận một đối số duy nhất:
 Nếu một token chứa thông tin sửa đổi màu sắc, `convectorColor` sẽ trích xuất thông tin đó:
 
 ```typescript
-import { convectorColor, PropertyKey } from '@dxtmisha/scripts'
+import { PropertyKey } from '@dxtmisha/scripts'
 
 const item = {
   value: '#ff0000',

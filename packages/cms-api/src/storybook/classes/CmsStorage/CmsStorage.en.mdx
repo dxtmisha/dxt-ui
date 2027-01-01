@@ -136,6 +136,10 @@ await CmsStorage.clear('auth:rate-limit')
 await CmsStorage.clear()
 ```
 
+### One-time Read
+
+- `CmsStorage.consume<T>(key?: unknown, group?: string | null): Promise<T | undefined>` — Reads a stored entry and deletes it in the same operation.
+
 ## Types
 
 ### `CmsStorageGetListener`

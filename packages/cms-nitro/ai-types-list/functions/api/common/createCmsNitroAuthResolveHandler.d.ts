@@ -1,0 +1,3 @@
+// md5:8c6f4eaabc736467527147e522dce882 true
+/** Creates a Nitro/H3 route handler that extracts `CmsAuthResolveOptions` from query params (`skipTouch`) and delegates to `callback`. @keywords createCmsNitroAuthResolveHandler nitro h3 auth route handler resolve */
+export declare function createCmsNitroAuthResolveHandler<TResponse>(callback: (resolveOptions: CmsAuthResolveOptions, databaseInstance?: CmsDbInstance) => Promise<CmsApiResponse<TResponse>>, options?: CmsNitroAuthHandlerOptions): EventHandlerWithFetch<EventHandlerRequest, Promise<CmsApiResponse<TResponse>>>;

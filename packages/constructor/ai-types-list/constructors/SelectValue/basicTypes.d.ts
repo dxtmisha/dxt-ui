@@ -1,11 +1,11 @@
-// md5:684dc74375920aa026e5ee2622d2d48a true
-import type { ConstrBind } from '@dxtmisha/functional';
-
+// md5:2fc4d78d3162d8a0ef94e688b54c5613 true
+import type { ConstrBind } from '@dxtmiha/functional';
 export type SelectValueComponentInclude = {
     selectValue?: object;
 };
-
-export interface SelectValuePropsInclude {
+/** Interface for selectValue include props @keywords selectValue include props */
+export interface SelectValuePropsInclude<SelectValue extends SelectValuePropsBasic = SelectValueProps> {
     disabled?: boolean;
-    selectValueAttrs?: ConstrBind<SelectValueProps>;
+    /** Additional attributes for the SelectValue component @keywords selectValue attrs attributes */
+    selectValueAttrs?: ConstrBind<SelectValue>;
 }

@@ -1,0 +1,21 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/SlotStaticInclude - Checking slot output'/>
+
+# SlotStaticInclude Class
+
+The `SlotStaticInclude` class provides **stateless checks of slot output**.
+
+## Methods
+
+- `static hasContent(nodes: unknown): boolean` — whether there is something to show; a slot with a false condition returns only comments.
+
+## Example
+
+```typescript
+import { SlotStaticInclude } from '@dxtmisha/constructor'
+
+if (SlotStaticInclude.hasContent(slots.default?.())) {
+  // render the wrapper
+}
+```

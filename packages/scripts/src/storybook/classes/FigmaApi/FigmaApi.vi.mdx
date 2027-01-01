@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp FigmaApi
 
+> **API nội bộ.** `FigmaApi` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `FigmaApi` là một lớp bọc hoàn chỉnh được thiết kế để tương tác trực tiếp với **Figma REST API**. Lớp này đơn giản hóa quy trình gửi yêu cầu HTTP để lấy thông tin tệp, các nút (layer) cụ thể trên canvas, xuất hình ảnh, kiểu dáng (styles) cũng như các tài nguyên thư mục dùng chung của nhóm.
 
 ## Tính năng chính
@@ -24,8 +26,6 @@ Lớp `FigmaApi` là một lớp bọc hoàn chỉnh được thiết kế để
 - `nodeId?: string` — (Tùy chọn) ID của lớp/nút canvas đích.
 
 ```typescript
-import { FigmaApi } from '@dxtmisha/scripts'
-
 const api = new FigmaApi(
   'figd_xxxxxxxxxxxxxxxxxxxxx',
   'abcde12345XYZ'

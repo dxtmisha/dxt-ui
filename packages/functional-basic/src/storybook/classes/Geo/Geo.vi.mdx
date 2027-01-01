@@ -72,6 +72,15 @@ console.log(Geo.getTimezoneFormat()) // ví dụ: '+07:00'
 
 - `toStandard(item: GeoItem): string` — Một phương thức tĩnh để tạo chuỗi `'ngôn ngữ-quốc gia'` tiêu chuẩn từ đối tượng `GeoItem`.
 
+### Khí hậu và mùa
+
+- `isSouthernHemisphere(): boolean` — Kiểm tra quốc gia hiện tại có ở Nam bán cầu không.
+- `getClimate(): GeoClimate` — Trả về đới khí hậu của quốc gia hiện tại.
+- `getHemisphere(): GeoHemisphere` — Trả về bán cầu (`'north'` hoặc `'south'`).
+- `getRegion(): GeoRegion` — Trả về khu vực địa lý trên thế giới.
+- `getSeason(date?: Date): GeoSeason` — Trả về mùa khí tượng, đảo ngược ở Nam bán cầu.
+- `getTimeOfDay(date?: Date): GeoTimeOfDay` — Trả về buổi trong ngày (`'morning'`, `'day'`, `'evening'`, `'night'`).
+
 ## Ví dụ
 
 ### Thiết lập địa phương thủ công khi khởi chạy ứng dụng

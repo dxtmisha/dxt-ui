@@ -1,44 +1,35 @@
-// md5:55c408f2a51e8ff604a8a203902d6207 true
+// md5:dfd9b794c9f08c41b1ab497d8554685b true
 import type { RouteLocationRaw } from 'vue-router';
-
-/** Value object for click events. @keywords click event value detail */
+import type { ConstrHrefProps } from '@dxtmisha/functional';
+export type EventClickTarget = '_blank' | '_self' | '_parent' | '_top' | (string & {});
+/** Resolved link bindings including target and rel attributes. @keywords href link target rel navigation */
+export type EventClickHrefProps = ConstrHrefProps & {
+    target?: EventClickTarget;
+    rel?: string;
+};
+/** Value object carrying click event metadata (type, value, detail). @keywords click event value detail */
 export type EventClickValue = {
-    /** Event type. */
     type: string;
-    /** Event value. */
     value: any;
-    /** Additional event details. */
     detail: Record<string, any> | undefined;
 };
-
-/** Emits for click event handling. @keywords emits click clickLite clickTo */
+/** Click event emit signatures for full, lightweight, and navigation clicks. @keywords click emits clickLite clickTo */
 export type EventClickEmits = {
-    /** Full click event with MouseEvent. */
     click: [event: MouseEvent, value: EventClickValue];
-    /** Lightweight click event. */
     clickLite: [value: EventClickValue];
-    /** Navigation via the `to` property requested. */
     clickTo: [value: EventClickValue];
 };
-
-/** Exposed properties for click functionality. @keywords expose getValue getDetail */
+/** Exposed methods to access click event value and detail. @keywords expose getValue getDetail click */
 export interface EventClickExpose {
-    /** Returns the click event value. @keywords getValue value */
     getValue: () => EventClickValue['value'] | undefined;
-    /** Returns the click event detail. @keywords getDetail detail */
     getDetail: () => EventClickValue['detail'] | undefined;
 }
-
-/** Props for click event handling. @keywords props click to href value detail index */
+/** Props configuring click navigation, href, target, and payload. @keywords props click to href target value detail index */
 export type EventClickProps = {
-    /** Navigation target (string or route object). */
     to?: string | RouteLocationRaw;
-    /** Click event href. */
     href?: string;
-    /** Click event value. */
+    target?: EventClickTarget;
     value?: EventClickValue['value'];
-    /** Additional click event details. */
     detail?: EventClickValue['detail'];
-    /** Item index. */
     index?: number | string;
 };

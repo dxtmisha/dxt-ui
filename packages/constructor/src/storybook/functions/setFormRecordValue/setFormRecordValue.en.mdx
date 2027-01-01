@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Functions/setFormRecordValue - Safe storing of a form field'/>
+
+# `setFormRecordValue`
+
+Stores a form field as an **own property** of a record without changing its prototype, so names such as `__proto__` stay ordinary fields.
+
+**Parameters:**
+
+- `record: Record<string, T>` — target record.
+- `name: string` — field name.
+- `value: T` — field value.
+
+## Example
+
+```typescript
+import { setFormRecordValue } from '@dxtmisha/constructor'
+
+const record: Record<string, string> = {}
+
+setFormRecordValue(record, '__proto__', 'text')
+Object.keys(record) // ['__proto__']
+```

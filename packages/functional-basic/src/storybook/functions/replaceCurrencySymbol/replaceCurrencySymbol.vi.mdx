@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional-basic/Functions/Chuỗi và Định dạng/replaceCurrencySymbol - Thống nhất ký hiệu tiền tệ'/>
+
+# `replaceCurrencySymbol`
+
+Thay ký hiệu tiền tệ trong chuỗi đã định dạng để kết quả `Intl` của trình duyệt khớp với máy chủ. Quy tắc thay thế lấy từ `currencySymbolList` của `@dxtmisha/media`; một số chỉ áp dụng cho locale nhất định.
+
+**Tham số:**
+
+- `value?: string` — chuỗi đã định dạng hoặc ký hiệu tiền tệ.
+- `location?: string` — locale, ví dụ `en-US`.
+
+**Trả về:**
+
+- `string` — chuỗi đã thay ký hiệu; chuỗi rỗng nếu đầu vào rỗng.
+
+## Ví dụ
+
+```typescript
+import { replaceCurrencySymbol } from '@dxtmisha/functional-basic'
+
+const price = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(10)
+
+replaceCurrencySymbol(price, 'en-US')
+replaceCurrencySymbol(undefined) // ''
+```

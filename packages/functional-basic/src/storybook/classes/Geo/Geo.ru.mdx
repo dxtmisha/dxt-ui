@@ -72,6 +72,15 @@ console.log(Geo.getTimezoneFormat()) // например, '+03:00'
 
 - `toStandard(item: GeoItem): string` — Статический метод для формирования стандартной строки `'язык-страна'` из объекта `GeoItem`.
 
+### Климат и сезоны
+
+- `isSouthernHemisphere(): boolean` — Проверяет, находится ли текущая страна в Южном полушарии.
+- `getClimate(): GeoClimate` — Возвращает климатический пояс текущей страны.
+- `getHemisphere(): GeoHemisphere` — Возвращает полушарие (`'north'` или `'south'`).
+- `getRegion(): GeoRegion` — Возвращает географический регион мира.
+- `getSeason(date?: Date): GeoSeason` — Возвращает метеорологический сезон (в Южном полушарии — инверсный).
+- `getTimeOfDay(date?: Date): GeoTimeOfDay` — Возвращает время суток (`'morning'`, `'day'`, `'evening'`, `'night'`).
+
 ## Примеры
 
 ### Ручная установка локали при запуске приложения

@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # AiAntigravityCli Class
 
+> **Internal API.** `AiAntigravityCli` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 A high-level implementation for interacting with Google Antigravity AI via the `agy` command-line interface. The `AiAntigravityCli` class extends `AiAntigravityCliLite` and simplifies workflow by automatically loading the required API key and model identifier from the project's configuration settings (`getConfigAi()`).
 
 > This implementation requires the `agy` CLI utility to be installed and accessible in the system path.
@@ -20,8 +22,6 @@ A high-level implementation for interacting with Google Antigravity AI via the `
 The `AiAntigravityCli` class is ready to use without constructor arguments.
 
 ```typescript
-import { AiAntigravityCli } from '@dxtmisha/scripts'
-
 const ai = new AiAntigravityCli()
 
 // Generate a response using project-defined settings

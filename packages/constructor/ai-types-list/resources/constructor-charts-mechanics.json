@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-charts-mechanics.md",
+  "md5": "e12ab32ca43c391e0ff57f5dc4d163d2",
+  "name": "Chart Mechanics (`@dxtmisha/constructor`)",
+  "description": "Chart mechanics — data and series registration, sizing, focus, tooltip, legend and select events, empty and skeleton states. Use when building on Chart constructors or debugging chart behaviour. For choosing a chart use `ui-charts-and-graphs.md`."
+}

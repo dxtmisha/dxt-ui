@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс AiGoogle
 
+> **Внутренний API.** `AiGoogle` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Высокоуровневая реализация интеграции с Google Gemini AI. Класс `AiGoogle` расширяет `AiGoogleLite` и автоматически инициализирует себя, используя API-ключ и идентификатор модели, указанные в файлах конфигурации проекта.
 
 ## Ключевые особенности
@@ -18,8 +20,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 В отличие от `AiGoogleLite`, класс `AiGoogle` не требует параметров конструктора, так как он получает настройки из `getConfigAi()`.
 
 ```typescript
-import { AiGoogle } from '@dxtmisha/scripts'
-
 const ai = new AiGoogle()
 
 // При необходимости можно переключить модель

@@ -1,0 +1,15 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/FormattedIntlAbstract - Base logic of locale formatting'/>
+
+# FormattedIntlAbstract Class
+
+The `FormattedIntlAbstract` class extends `DesignLogicAbstract` and resolves the **shared locale formatter** of components that accept an optional `language` prop. It is the base of `FormattedGeo`, `FormattedPlural` and similar classes.
+
+## Methods
+
+- `protected getIntl(): GeoIntl` — formatter of `props.language`, or of the reactive global locale.
+
+## Example
+
+Extend the class and call `getIntl()` inside a `computed` property, so the value updates when the locale changes.

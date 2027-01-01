@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp StylesToMedia
 
+> **API nội bộ.** `StylesToMedia` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `StylesToMedia` chịu trách nhiệm tạo các truy vấn CSS `@media` từ các thuộc tính thiết kế. Nó triển khai logic để bao bọc các quy tắc style lồng nhau bên trong một khối truy vấn media.
 
 ## Các tính năng chính
@@ -23,8 +25,6 @@ Khởi tạo trình chuyển đổi `StylesToMedia` với thuộc tính bắt bu
 - `first?: boolean` — cho biết đây có phải là phần tử đầu tiên trong cấp độ hiện tại hay không (tùy chọn, mặc định: `true`).
 
 ```typescript
-import { StylesToMedia } from '@dxtmisha/scripts'
-
 // Sử dụng trong logic chuyển đổi
 const converter = new StylesToMedia(property, '  ', contentCallable)
 const result = converter.make()

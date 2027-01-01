@@ -17,7 +17,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ```ts
 import { CmsFile, CmsFileLocal } from '@dxtmisha/cms-api'
 
-CmsFile.init(new CmsFileLocal({ baseDir: './uploads', publicUrl: '/uploads' }))
+CmsFile.init(new CmsFileLocal({ directory: './uploads', publicUrl: '/uploads' }))
 ```
 
 ## Key-Value хранилища (`CmsStorage`)

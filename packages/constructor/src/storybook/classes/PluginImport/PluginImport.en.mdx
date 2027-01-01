@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/PluginImport - Style import in the entry file'/>
+
+# PluginImport Class
+
+The `PluginImport` class **adds the package style import** to the entry file.
+
+## Initialization
+
+`new PluginImport(packageName, code)`
+
+## Methods
+
+- `importStyle(): this` — prepends the `style.css` import unless it is already there.
+- `get(): string` — resulting content.
+
+## Example
+
+```typescript
+import { PluginImport } from '@dxtmisha/constructor'
+
+const code = new PluginImport('@dxtmisha/d1', "console.log('start')").importStyle().get()
+```

@@ -1,0 +1,50 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/ComponentIncludeAbstract - Base class for nested components'/>
+
+# ComponentIncludeAbstract Class
+
+The `ComponentIncludeAbstract` class is the base for **including a sub-component inside a component**: it builds its bindings, proxies the exposed API and renders it.
+
+## Initialization
+
+`constructor(props, naming, components?, extra?, index?)`
+
+**Parameters:**
+
+- `props` — component properties.
+- `naming: DesignName` — builds class names.
+- `components?: DesignComponents` — registry used to render the sub-component.
+- `extra?` — additional attributes.
+- `index?: string` — component index.
+
+## Methods
+
+### Public
+
+- `binds: ComputedRef` — resolved attributes and classes.
+- `get expose` — proxy of the sub-component API; builds a new object on every access, so use it once in `setup`.
+- `get is(): boolean` — whether the component should be shown.
+- `getElement()` — reference to the element or instance.
+- `render(slotsChildren?, attrs?, isShow?, index?): VNode[]` — renders the sub-component.
+
+### Extension points
+
+- `protected abstract readonly name: string` — name of the sub-component.
+- `protected abstract readonly propsAttrsName?: string` — prop holding custom attributes.
+- `protected readonly exposeItems?` — methods proxied through `expose`.
+- `protected toBinds()` — builds the bindings.
+
+## Example
+
+```typescript
+import { ComponentIncludeAbstract } from '@dxtmisha/constructor'
+
+class BadgeInclude extends ComponentIncludeAbstract<
+  { badgeAttrs?: Record<string, unknown> },
+  Record<string, unknown>
+> {
+  protected readonly name = 'badge'
+  protected readonly propsAttrsName = 'badgeAttrs'
+}
+```

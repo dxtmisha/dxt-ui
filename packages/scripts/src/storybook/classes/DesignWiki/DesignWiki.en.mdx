@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # DesignWiki Class
 
+> **Internal API.** `DesignWiki` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `DesignWiki` class provides essential infrastructure for the project's documentation system. It automates the creation and initialization of the central wiki configuration file, ensuring that the documentation engine (Storybook) has a stable and typed registry to store component arguments and metadata.
 
 ## Key Features
@@ -18,8 +20,6 @@ The `DesignWiki` class provides essential infrastructure for the project's docum
 The class does not require any parameters for initialization. It uses global configurations from the environment.
 
 ```typescript
-import { DesignWiki } from '@dxtmisha/scripts'
-
 const wikiGenerator = new DesignWiki()
 wikiGenerator.make()
 ```

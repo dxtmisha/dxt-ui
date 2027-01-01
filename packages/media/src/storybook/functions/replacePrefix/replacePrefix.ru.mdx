@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `replacePrefix`
 
+> **Внутренний API.** `replacePrefix` используется внутри `@dxtmisha/media` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Заменяет распознанный шаблон префикса домена в строке на полный канонический префикс URL на основе конфигурации социальной сети (`InputSocialItem`). Автоматически удаляет избыточные начальные слэши (`/`) и символы никнейма (`@`) из остатка строки для формирования стандартизированной ссылки на профиль.
 
 ## Обзор
@@ -29,7 +31,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 ## Примеры использования
 
 ```typescript
-import { replacePrefix, InputSocialType, type InputSocialItem } from '@dxtmisha/media'
+import { InputSocialType, type InputSocialItem } from '@dxtmisha/media'
 
 const githubItem: InputSocialItem = {
   code: InputSocialType.github,
@@ -55,4 +57,3 @@ replacePrefix('github.com/dxtmisha/dxt-ui?tab=stars#readme', githubItem)
 replacePrefix('gitlab.com/dxtmisha', githubItem) // 'gitlab.com/dxtmisha'
 replacePrefix('dxtmisha', githubItem) // 'dxtmisha'
 ```
-

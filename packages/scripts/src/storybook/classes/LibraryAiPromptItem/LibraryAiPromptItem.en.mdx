@@ -62,13 +62,10 @@ All status checkers return `boolean`.
 - `getMcp(): Record<string, any>[] | undefined` — Reads and returns MCP server resources configuration.
 - `getPath(dirFile: string): string[]` — Returns complete path segment array for the specified file in the module folder.
 - `getPathString(): string` — Returns the module path segments joined by a slash.
-- `getPackageJson(): Record<string, any>` — Reads and caches `package.json` manifest content.
 - `readFile(dirFile: string): string` — Reads specified file content, updating references to match absolute module directory mapping.
 - `getDescription(): string | undefined` — Formats the module description section if present.
 - `getInfo(): string | undefined` — Formats the module core overview section if present.
 - `getTypes(): string | undefined` — Copies the module types file into the root `ai-types` folder using the project name and formats the link to the copy.
-- `getTypesFileName(): string` — Returns the copied types file name based on the project name.
+- `getTypesDirName(): string` — Returns the folder name for the copied types, based on the project name.
 - `getTypesPath(): string[]` — Returns the path to the copied types file in the root `ai-types` directory.
 - `copyTypes(targetPath: string[]): void` — Copies the module types file into the destination `ai-types` directory.
-- `getScreenshot(): string | undefined` — Formats visual reference links and screenshots list if present.
-- `getScreenshotList(): string[] | undefined` — Lists files inside the `ai-screenshot` subdirectory.

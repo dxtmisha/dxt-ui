@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # PropertiesToNone Class
 
+> **Internal API.** `PropertiesToNone` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `PropertiesToNone` class cleans up the design token tree by removing empty, unused configurations, thus optimizing memory and output size. It extends `PropertiesToAbstract`.
 
 ## Key Features
@@ -15,8 +17,6 @@ The `PropertiesToNone` class cleans up the design token tree by removing empty, 
 ## Initialization
 
 ```typescript
-import { PropertiesToNone, PropertiesItems } from '@dxtmisha/scripts'
-
 const transformer = new PropertiesToNone(items)
 transformer.to()
 ```

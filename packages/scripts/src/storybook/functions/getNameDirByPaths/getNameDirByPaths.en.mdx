@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `getNameDirByPaths`
 
+> **Internal API.** `getNameDirByPaths` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The function returns the name of the last directory from the given array of path segments.
 
 **Parameters:**
@@ -19,7 +21,5 @@ The function joins the provided path segments using `PropertiesFile.joinPath`, t
 ## Example
 
 ```typescript
-import { getNameDirByPaths } from '@dxtmisha/scripts'
-
 getNameDirByPaths(['src', 'components', 'button']) // 'button'
 ```

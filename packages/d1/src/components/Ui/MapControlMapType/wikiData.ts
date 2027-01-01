@@ -5,13 +5,13 @@ import { defaults } from './props'
 
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
-  { name: 'buttonAttrs', type: 'ConstrBind<ButtonPropsBasic>' },
+  { name: 'buttonAttrs', type: 'ConstrBind<ButtonProps>' },
   { name: 'direction', type: 'string', option: ['vertical', 'horizontal'] },
   { name: 'disabled', type: 'boolean' },
   { name: 'disableFocusReturn', type: 'boolean' },
   { name: 'iconMapType', type: 'IconValue' },
   { name: 'mapType', type: 'string', option: ['roadmap', 'satellite', 'hybrid', 'terrain'] },
-  { name: 'menuAttrs', type: 'ConstrBind<MenuPropsBasic>' },
+  { name: 'menuAttrs', type: 'ConstrBind<MenuProps>' },
   { name: 'mode', type: 'string', option: ['menu', 'buttons'] },
   { name: 'modelMapType', type: 'string', option: ['roadmap', 'satellite', 'hybrid', 'terrain'] },
   { name: 'onUpdate:mapType', type: 'ModelUpdateHandler<MapType>' },

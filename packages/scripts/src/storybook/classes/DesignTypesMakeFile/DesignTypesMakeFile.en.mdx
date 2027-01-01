@@ -1,0 +1,45 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/scripts/Classes/DesignTypesMakeFile - Files of type declaration generation'/>
+
+# DesignTypesMakeFile Class
+
+The `DesignTypesMakeFile` class handles the **file side of type generation**: it scans the temporary and distribution directories, keeps cached copies with an MD5 header and writes the result.
+
+## Initialization
+
+`new DesignTypesMakeFile(ai, dir?, dirDist?)`
+
+**Parameters:**
+
+- `ai: DesignTypesAi` — AI helper of the generation.
+- `dir: string` — temporary types directory, from `PropertiesConfig` by default.
+- `dirDist: string` — distribution directory, from `PropertiesConfig` by default.
+
+## Methods
+
+### Reading
+
+- `getListByFilter(): DesignTypesList` — `.d.ts` files.
+- `getListByFilterJs(): DesignTypesList` — `.js` files.
+- `getListCache(): DesignTypesList` — `.d.ts` files from the cache directory.
+- `getListAi(files: DesignTypesList): DesignTypesList` — files with cleaned content read from the cache.
+- `readFile(path: string, directory?: string): string | undefined` — reads one file.
+
+### Writing
+
+- `toOneFile(list: DesignTypesList): string` — joins files into one string with a path comment before each.
+- `save(content: string): void` — saves the generated content.
+- `saveFile(item: DesignTypesItem, isProcessed?: boolean): void` — caches one file with an MD5 header.
+- `saveList(files: DesignTypesList): DesignTypesList` — caches the files and returns those that are new, changed or not yet processed by AI.
+
+## Example
+
+```typescript
+import { DesignTypesMakeFile } from '@dxtmisha/scripts'
+
+const file = new DesignTypesMakeFile(ai)
+const changed = file.saveList(file.getListByFilter())
+
+file.save(file.toOneFile(file.getListAi(changed)))
+```

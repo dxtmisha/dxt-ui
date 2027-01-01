@@ -1,0 +1,22 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/PluginTool - Проверки типов файлов плагина'/>
+
+# Класс PluginTool
+
+Класс `PluginTool` — **статическая утилита**, определяющая типы файлов и режим сборки в Vite-плагине.
+
+## Методы
+
+- `isVue / isScss / isCss / isJs(id: string): boolean` — тип пользовательского файла.
+- `isSrc(id: string): boolean` — исходный файл вне `node_modules`.
+- `isDev(mode: string): boolean` — режим разработки.
+
+## Пример
+
+```typescript
+import { PluginTool } from '@dxtmisha/constructor'
+
+PluginTool.isVue('/project/src/App.vue') // true
+PluginTool.isDev('development') // true
+```

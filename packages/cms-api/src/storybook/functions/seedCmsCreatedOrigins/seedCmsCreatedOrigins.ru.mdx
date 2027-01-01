@@ -8,6 +8,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 **Параметры:**
 - `database: CmsDbExecutor` — типизированный экземпляр базы данных Drizzle или активная транзакция.
+- `customOrigins?: readonly CmsNewCreatedOrigin[]` — Свои записи, дополняющие или переопределяющие значения по умолчанию.
 
 **Возвращает:** `Promise<CmsCreatedOrigin[]>` — список сохранённых записей источников создания.
 

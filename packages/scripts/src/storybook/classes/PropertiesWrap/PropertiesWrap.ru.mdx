@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс PropertiesWrap
 
+> **Внутренний API.** `PropertiesWrap` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `PropertiesWrap` предназначен для автоматической оптимизации структуры токенов в дизайн-системе. Его основная задача — находить повторяющиеся значения свойств на одном уровне вложенности и выносить их на родительский уровень. Это позволяет существенно сократить объем JSON/JS конфигов и упростить их поддержку.
 
 ## Ключевые особенности
@@ -18,8 +20,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 Класс предоставляет статические методы и не требует создания экземпляра через `new`.
 
 ```typescript
-import { PropertiesWrap } from '@dxtmisha/scripts'
-
 // Оптимизация структуры свойств (мутирует исходный объект)
 PropertiesWrap.to(myProperties)
 ```
@@ -74,8 +74,6 @@ PropertiesWrap.to(tokens);
 
 ### Сжатие конфигурации темы
 ```typescript
-import { PropertiesWrap } from '@dxtmisha/scripts'
-
 const designData = {
   typography: {
     _wrap: true,

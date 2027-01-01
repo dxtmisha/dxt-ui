@@ -4,12 +4,13 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `colorSys`
 
-Mixin thiết lập một biến màu hệ thống (ví dụ: `--sys-color`, `--sys-background`) bằng cách chuyển đổi giá trị bằng `toCustomVarRgb`.
+Mixin đặt biến màu hệ thống (ví dụ `--sys-color`) dưới dạng các kênh RGB, và các biến độ mờ khi cần.
 
 **Tham số:**
-- `$prop: String` — tên thuộc tính (ví dụ: 'color', 'background').
-- `$color: Color | String` — giá trị màu cần thiết lập.
-- `$important: Boolean` [false] — nếu `true`, thêm `!important`.
+- `$name: String` — hậu tố của biến (`'color'`, `'background'`, v.v.).
+- `$color: Color | String` — giá trị màu cần đặt.
+- `$important: Boolean | Number` [false] — nếu là `true`, thêm `!important`; giá trị khác được coi là độ mờ.
+- `$opacity: Number | null` [null] — mức độ mờ.
 
 ## Ví dụ
 

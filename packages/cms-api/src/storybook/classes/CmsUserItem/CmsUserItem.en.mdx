@@ -162,6 +162,10 @@ Verifies a plain-text password candidate against the stored `passwordHash` in th
 const isValid = await user.verifyPassword('SecretPass123!')
 ```
 
+### Lookup by Phone
+
+- `loadByPhone(phone: string): Promise<this>` — Loads a user by normalized international phone number (E.164 digits without `+`) into the local snapshot.
+
 ## Inherited API
 
 - **Identity & Status**: `hasId()`, `getId()`, `getCreatedOrigin()`, `getCreatedOriginItem()`, `getCreatedOriginData()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `activate()`, `block()`, `softDelete()`, `reset()`.

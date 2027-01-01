@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp StylesToClass
 
+> **API nội bộ.** `StylesToClass` được dùng bên trong `@dxtmisha/scripts` và không được gói export, nên không thể import từ gói.
+
 Lớp `StylesToClass` được sử dụng để tạo các quy tắc CSS tiêu chuẩn (selector và nội dung của chúng) từ các thuộc tính thiết kế. Nó đảm bảo rằng các khối chỉ được tạo nếu chúng chứa các quy tắc lồng nhau.
 
 ## Các tính năng chính
@@ -23,8 +25,6 @@ Khởi tạo trình chuyển đổi `StylesToClass` với thuộc tính bắt bu
 - `first?: boolean` — cho biết đây có phải là phần tử đầu tiên trong cấp độ hiện tại hay không (tùy chọn, mặc định: `true`).
 
 ```typescript
-import { StylesToClass } from '@dxtmisha/scripts'
-
 // Sử dụng trong logic chuyển đổi
 const converter = new StylesToClass(property, '  ', contentCallable)
 const result = converter.make()

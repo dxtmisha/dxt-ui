@@ -1,24 +1,26 @@
-// md5:9c0172efa9e295cb797cb635e0fc779a true
+// md5:50d2e8f81d5940a99140e0c82009578e true
 import type { Component } from 'vue';
 import type { ItemList } from '@dxtmisha/functional-basic';
-import type { ConstrBind } from './constructorTypes';
-/** Stored component definition and default properties. @keywords component, storage, props */
+
+/** Vue component or lazy resolver function. @keywords component storage lazy resolver */
+export type ComponentStorageComponent<C extends Component = Component> = C | (() => C | undefined);
+
+/** Stored component and its default properties. @keywords component storage data props */
 export type ComponentStorageData<C extends Component = Component, P extends ItemList = ItemList> = {
-    /** Vue component definition. */
-    component: C;
-    /** Default component properties. */
+    component: ComponentStorageComponent<C>;
     props?: P;
 };
-/** Component registration item with identifier. @keywords component, registry, name */
+
+/** Component item registered in storage. @keywords component storage item name */
 export type ComponentStorageItem<C extends Component = Component, P extends ItemList = ItemList> = ComponentStorageData<C, P> & {
-    /** Component name identifier. */
     name: string;
 };
+
+/** List of components for storage registration. @keywords component storage list */
 export type ComponentStorageList = ComponentStorageItem[];
-/** Component with merged and bound properties retrieved from storage. @keywords component, return, props */
+
+/** Component and merged properties resolved from storage. @keywords component storage return merged props */
 export type ComponentStorageReturn<C extends Component = Component, P extends ItemList = ItemList> = {
-    /** Vue component definition. */
     component: C;
-    /** Merged component properties. */
     props: ConstrBind<P>;
 };

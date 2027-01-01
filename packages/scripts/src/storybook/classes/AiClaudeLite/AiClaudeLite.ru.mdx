@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс AiClaudeLite
 
+> **Внутренний API.** `AiClaudeLite` используется внутри `@dxtmisha/scripts` и не экспортируется пакетом, поэтому импортировать его оттуда нельзя.
+
 Класс `AiClaudeLite` представляет собой легковесную реализацию `AiAbstract`, которая оборачивает Anthropic SDK. Он обеспечивает поддержку накопления контекста промптов, мультимодального ввода (изображений) и надежной генерации текста с использованием моделей Claude.
 
 ## Ключевые особенности
@@ -21,8 +23,6 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `model: string` — начальный идентификатор модели (например, 'claude-3-5-sonnet-20241022').
 
 ```typescript
-import { AiClaudeLite } from '@dxtmisha/scripts'
-
 const ai = new AiClaudeLite(process.env.ANTHROPIC_API_KEY, 'claude-3-5-sonnet-20241022')
 ```
 

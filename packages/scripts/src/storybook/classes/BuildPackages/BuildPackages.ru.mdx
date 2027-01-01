@@ -21,7 +21,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 ## Конструктор
 
-Конструктор принимает путь к директории с пакетами (по умолчанию константа `UI_DIR_PACKAGES` = `'packages'`), опциональную команду сборки (`code`), опциональное имя или путь к файлу лога (`logFile`) и загружает существующий кэш версий:
+Конструктор принимает один необязательный объект `BuildPackagesOptions` — путь к директории с пакетами `path` (по умолчанию константа `UI_DIR_PACKAGES` = `'packages'`), команду сборки `code`, имя или путь к файлу лога `logFile` и флаг `date` — и загружает существующий кэш версий:
 
 ```typescript
 import { BuildPackages } from '@dxtmisha/scripts'
@@ -30,15 +30,22 @@ import { BuildPackages } from '@dxtmisha/scripts'
 const builder = new BuildPackages()
 
 // Или с указанием пользовательского пути к пакетам, команды сборки и лог-файла
-const customBuilder = new BuildPackages('custom-packages', 'npm run types', 'ui-types')
+const customBuilder = new BuildPackages({
+  path: 'custom-packages',
+  code: 'npm run types',
+  logFile: 'ui-types',
+  date: true
+})
 await customBuilder.make()
 ```
 
 ### Свойства класса
 
+- `protected readonly options: BuildPackagesOptions` — `{ path?, code?, logFile?, date? }`.
 - `protected readonly path: string` — путь к корневой директории пакетов монорепозитория (по умолчанию `'packages'`).
 - `protected readonly code?: string` — пользовательская команда сборки или имя npm-скрипта (например, `'types'` или `'npm run types'`).
 - `protected readonly logFile?: string` — пользовательское имя или путь к файлу лога сборки (например, `'ui-types'` или `'logs/ui-types.log.json'`).
+- `protected readonly date?: boolean` — Пересобирать пакет не только при смене версии, но и при изменении даты модификации.
 - `protected readonly log: Record<string, string>` — оперативная карта кэшированных версий пакетов вида `{ [packageName]: version }`.
 
 ## Методы

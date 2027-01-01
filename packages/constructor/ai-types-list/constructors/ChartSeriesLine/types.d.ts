@@ -1,11 +1,12 @@
-// md5:f11dca30154976ca24cf57d14fd294c6 true
-import type { ConstrClass } from '@dxtmisha/functional';
+// md5:6ae52e3657c9d0720a95468910913184 true
+import type { ConstrClass } from '@dxtmiga/functional';
 export type ChartSeriesLineComponents = {};
 export type ChartSeriesLineEmits = {};
 export interface ChartSeriesLineExpose {}
 export interface ChartSeriesLineSlots {}
-/** CSS class map for chart series line elements (root, svg, gradient, area, path, points, labels, empty state). @keywords chart series line classes styles */
+/** Class structure for chart series line component. @keywords chart series line classes */
 export type ChartSeriesLineClasses = {
+    /** Root element classes */
     main: ConstrClass;
     svg: string;
     gradient: string;
@@ -14,8 +15,6 @@ export type ChartSeriesLineClasses = {
     area: string;
     path: string;
     empty: string;
-    emptyBase: string;
-    emptyFade: string;
     pointsSvg: string;
     points: string;
     point: string;

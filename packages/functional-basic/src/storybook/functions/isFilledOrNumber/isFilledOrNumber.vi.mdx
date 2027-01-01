@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional-basic/Functions/Kiểu & Kiểm tra/isFilledOrNumber - Giá trị có dữ liệu hoặc số, kể cả số 0'/>
+
+# `isFilledOrNumber`
+
+Kiểm tra giá trị có dữ liệu **hoặc** là số, vì vậy `0` và `'0'` vẫn đạt. Hàm đồng thời là type guard của TypeScript.
+
+**Tham số:**
+
+- `value?: T` — giá trị cần kiểm tra.
+
+**Trả về:**
+
+- `boolean` — `true` với giá trị có dữ liệu, `0` và `'0'`.
+
+## Ví dụ
+
+```typescript
+import { isFilledOrNumber } from '@dxtmisha/functional-basic'
+
+isFilledOrNumber(0) // true
+isFilledOrNumber('0') // true
+isFilledOrNumber('') // false
+isFilledOrNumber(undefined) // false
+```

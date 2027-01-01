@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # ApiTmp Class
 
+> **Internal API.** `ApiTmp` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `ApiTmp` class is a helper utility designed to manage temporary prompt files on the filesystem under the `./ai-tmp` directory. It is primarily used by CLI-based AI services to dump large text inputs into text files to prevent terminal argument length violations.
 
 ## Key Features
@@ -17,8 +19,6 @@ The `ApiTmp` class is a helper utility designed to manage temporary prompt files
 The `ApiTmp` class can be instantiated directly.
 
 ```typescript
-import { ApiTmp } from '@dxtmisha/scripts'
-
 const tmp = new ApiTmp()
 ```
 

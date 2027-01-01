@@ -8,6 +8,7 @@ Khởi tạo bất biến các bản ghi nguồn tạo mặc định của CMS (
 
 **Tham số:**
 - `database: CmsDbExecutor` — Thực thể Drizzle database đã định kiểu hoặc transaction executor đang hoạt động.
+- `customOrigins?: readonly CmsNewCreatedOrigin[]` — Bản ghi tùy chỉnh để mở rộng hoặc ghi đè mặc định.
 
 **Trả về:** `Promise<CmsCreatedOrigin[]>` — Danh sách các bản ghi nguồn tạo đã được lưu.
 

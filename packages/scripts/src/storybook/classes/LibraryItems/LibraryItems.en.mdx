@@ -4,6 +4,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # LibraryItems Class
 
+> **Internal API.** `LibraryItems` is used inside `@dxtmisha/scripts` and is not exported by the package, so it cannot be imported from it.
+
 The `LibraryItems` class is responsible for managing the list of components within the design system. It provides utilities to retrieve component data, count components, determine component paths, and write data to the library directory.
 
 ## Key Features
@@ -18,8 +20,6 @@ The `LibraryItems` class is responsible for managing the list of components with
 Initialize the `LibraryItems` class without arguments.
 
 ```typescript
-import { LibraryItems } from '@dxtmisha/scripts'
-
 const items = new LibraryItems()
 ```
 

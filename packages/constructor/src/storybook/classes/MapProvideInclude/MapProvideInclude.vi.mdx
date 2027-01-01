@@ -1,0 +1,19 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/MapProvideInclude - Cung cấp context bản đồ'/>
+
+# Lớp MapProvideInclude
+
+Lớp `MapProvideInclude` **cung cấp `MapContext`** cho thành phần con của bản đồ qua `provide` của Vue; các callback ủy quyền lười cho hệ thống con của bản đồ chính.
+
+## Khởi tạo
+
+`new MapProvideInclude(context)` — tạo trong `setup` của component. Thành phần con đọc context bằng `MapContextInclude`.
+
+## Ví dụ
+
+```typescript
+import { MapProvideInclude, type MapContext } from '@dxtmisha/constructor'
+
+const setupMap = (context: MapContext) => new MapProvideInclude(context)
+```

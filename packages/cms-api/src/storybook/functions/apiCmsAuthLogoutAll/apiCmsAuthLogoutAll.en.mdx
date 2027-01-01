@@ -11,7 +11,6 @@ Authenticates the caller (with `skipTouch: true`) and revokes all active session
   - `keepCurrent?: boolean` — Whether to keep the caller's current session active (defaults to `false`).
   - `token?: string | null` — Optional explicit opaque session token overriding `CookieStorage`.
   - `skipTouch?: boolean` — Overridden internally to `true` before revocation.
-- `authConfig?: CmsAuthConfig` — Optional `CmsAuth` configuration overrides.
 - `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager.
 
 **Returns:** `Promise<CmsApiResponse<ApiCmsAuthLogoutAllData>>` — Discriminated union resolving to:

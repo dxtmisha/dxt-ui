@@ -4,6 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `isUrlPrefix`
 
+> **Internal API.** `isUrlPrefix` is used inside `@dxtmisha/media` and is not exported by the package, so it cannot be imported from it.
+
 A helper function that checks whether a string or URL matches a specified URL prefix regular expression pattern. It safely handles optional or undefined patterns, returning a strictly boolean primitive.
 
 ## Overview
@@ -26,8 +28,6 @@ A helper function that checks whether a string or URL matches a specified URL pr
 ## Usage Examples
 
 ```typescript
-import { isUrlPrefix } from '@dxtmisha/media'
-
 // Domain prefix patterns
 const githubPrefix = /^github\.com(?:\/|$)/i
 isUrlPrefix('github.com/dxtmisha', githubPrefix) // true
@@ -49,4 +49,3 @@ isUrlPrefix('github.com', undefined) // false
 const zaloPrefix = /^zalo\.me(?:\/|$)/i
 isUrlPrefix('zalo.me/tiếngviệt', zaloPrefix) // true
 ```
-

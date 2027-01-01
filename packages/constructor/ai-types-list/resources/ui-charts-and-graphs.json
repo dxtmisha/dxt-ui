@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/ui-charts-and-graphs.md",
+  "md5": "7bf3bd068b920c73cc9736994883f978",
+  "name": "Charts and Graphs",
+  "description": "Charts (`Chart`, `ChartSeries*`, `ChartAxis`, `ChartGrid`, `ChartLegend`, `ChartTooltip`, `ChartSparkline`, `Chart*Simple` pie, gauge, radar, bar, funnel, treemap). Use when building graphs, diagrams, dashboards, sparklines or KPI visuals."
+}

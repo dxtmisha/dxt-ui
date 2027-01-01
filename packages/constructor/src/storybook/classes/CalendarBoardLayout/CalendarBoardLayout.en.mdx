@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/CalendarBoardLayout - Calendar board layout engine'/>
+
+# CalendarBoardLayout Class
+
+The `CalendarBoardLayout` class is a **pure static layout engine** shared by the month, timeline and year calendar boards. It normalizes events, packs multi-day bars into lanes and resolves overlapping timed events into columns.
+
+## Methods
+
+- `normalizeEvents(events?: readonly CalendarBoardEventInput[]): CalendarBoardEventNormalized[]` — normalizes and sorts the input events.
+- `buildDayEventMap(events, rangeStart, rangeEnd): Map<CalendarDateString, CalendarBoardEventNormalized[]>` — lookup of the active events for every day of the range.
+- `buildRangeLanes(events, rangeStart, rangeEnd): CalendarBoardLaneSegment[]` — packs events of a row of days into non-overlapping lanes.
+- `buildTimedColumns(events, date): CalendarBoardTimedSegment[]` — side-by-side columns for timed events of one day.
+
+## Example
+
+```typescript
+import { CalendarBoardLayout } from '@dxtmisha/constructor'
+
+const events = CalendarBoardLayout.normalizeEvents([
+  { id: 1, title: 'Conference', start: '2026-03-02', end: '2026-03-04' },
+  { id: 2, title: 'Call', start: '2026-03-03T10:00', end: '2026-03-03T11:00' }
+])
+
+const lanes = CalendarBoardLayout.buildRangeLanes(events, '2026-03-02', '2026-03-08')
+const columns = CalendarBoardLayout.buildTimedColumns(events, '2026-03-03')
+```
