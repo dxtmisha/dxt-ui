@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+ <!-- 1. Sky & Atmosphere (muted pale-oat) -->
+ <rect width="1920" height="585" fill="#e9e3d5"/>
+ <path d="M0 0H1920V178Q1420 218 940 182Q460 148 0 182Z" fill="#e3dcd0" fill-opacity=".85"/>
+ <path d="M980 570Q1380 410 1920 430V575H980Z" fill="#efe9db" fill-opacity=".65"/>
+
+ <!-- 2. Low Pale Sun (far right, asymmetric) -->
+ <g id="sun">
+  <circle cx="1575" cy="422" r="146" fill="#f3ede0" fill-opacity=".45"/>
+  <circle cx="1575" cy="422" r="106" fill="#f7f3e8" fill-opacity=".68"/>
+  <circle cx="1575" cy="422" r="74" fill="#fcf9f0"/>
+ </g>
+
+ <!-- 3. Soft Organic Flat Clouds -->
+ <g id="clouds">
+  <path d="M175 196c0-18 21-28 39-24 12-26 48-32 70-16 18-28 68-28 86 0 24-8 52 6 56 28 20 0 36 8 38 18H162c2-4 8-6 13-6z" fill="#f4f0e6"/>
+  <path d="M168 202h294c-6 6-22 8-42 7H190c-12 0-20-3-22-7z" fill="#dfd8ca" fill-opacity=".7"/>
+  <path d="M1018 158c2-14 18-22 34-18 12-20 42-22 60-8 16-16 50-14 62 6 20-2 38 8 40 24H1010c2-2 5-3 8-4z" fill="#f4f0e6"/>
+  <path d="M1012 162h201c-5 5-19 6-35 6H1030c-10 0-16-2-18-6z" fill="#dfd8ca" fill-opacity=".65"/>
+  <path d="M1328 286c2-18 22-28 42-24 14-26 54-30 76-12 22-30 76-28 96 2 24-6 50 8 54 28 18 2 30 8 32 14h-312c2-4 7-6 12-8z" fill="#f5f1e7"/>
+  <path d="M1320 294h304c-6 6-22 7-42 7h-240c-14 0-20-3-22-7z" fill="#ded7c8" fill-opacity=".65"/>
+ </g>
+
+ <!-- 4. Gentle Layered Misty Hills (two-tone flat facets) -->
+ <g id="distant-hills">
+  <path d="M0 495q150-53 315-33 155 18 300-24 135-40 295 10 170 52 335 4 175-50 350 6 160 50 325 4V572H0Z" fill="#d1d7d6"/>
+  <path d="M615 438q135-40 295 10-65 30-130 67l-85 57H530q45-77 85-134z" fill="#dadfd9"/>
+  <path d="M1245 452q175-50 350 6l-85 114h-340q40-67 75-120z" fill="#dce1db"/>
+
+  <path d="M0 520q125-40 265-15 150 25 300-23 140-44 290 10 150 52 300 0 150-52 310-4 185 54 455-3v91H0Z" fill="#b9c6ca"/>
+  <path d="M0 520q125-40 265-15l-55 71H0Z" fill="#c3cfd1"/>
+  <path d="M565 482q140-44 290 10l-70 84H510q30-54 55-94z" fill="#c3cfd1"/>
+  <path d="M1155 492q150-52 310-4l-70 88h-300q35-48 60-84z" fill="#c5d0d2"/>
+  <path d="M1465 488q185 54 455-3v91h-285q-90-56-170-88z" fill="#aebcc2"/>
+
+  <path d="M0 538q165-34 335 2 150 30 305-18 130-40 275 8 155 48 310-2 160-50 335-4 175 44 360-6v64H0Z" fill="#99acb4"/>
+  <path d="M640 522q130-40 275 8l-65 52H585Z" fill="#a5b6bd"/>
+  <path d="M1225 528q160-50 335-4l-65 58h-320z" fill="#a7b8be"/>
+
+  <path d="M0 554q420-12 880 4 480 14 1040-10v30H0Z" fill="#e6e2d7" fill-opacity=".38"/>
+  <path d="M0 564q480-8 960 2 480 8 960-4v22H0Z" fill="#ebe7dc" fill-opacity=".28"/>
+ </g>
+
+ <!-- 5. Misty Slate-Blue Lake & Reflections -->
+ <g id="lake">
+  <rect y="568" width="1920" height="512" fill="#b5c5cc"/>
+  <path d="M0 634h1920v168H0Z" fill="#aec0c8"/>
+  <path d="M0 802h1920v278H0Z" fill="#a5b8c2"/>
+
+  <g fill="#ede7d8" fill-opacity=".45">
+   <path d="M1495 636h165v5h-165zm23 15h128v5h-128z"/>
+   <path d="M1485 666h178v5h-178zm41 17h110v4h-110z" fill-opacity=".32"/>
+   <path d="M1505 700h142v4h-142z" fill-opacity=".22"/>
+  </g>
+
+  <path d="M1110 622h780l-30 46-125-13-120 25-155-22-120 22-115-26-90 10z" fill="#7d8d94" fill-opacity=".26"/>
+  <path d="M1200 624h340l-30 35-135-11-100 16-60-16z" fill="#9a7b6c" fill-opacity=".22"/>
+
+  <path d="M640 622h130m50 32h95m-210 48h165m65 36h115m-290 50h190m-270 58h140m70 46h175m-325 60h150" stroke="#d1dce0" stroke-opacity=".52" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M590 676h120m280 14h105m-250 72h135m-355 58h110m230 48h125m-285 57h140" stroke="#90a4af" stroke-opacity=".42" stroke-width="2.5" stroke-linecap="round"/>
+ </g>
+
+ <!-- 6. Mid-Ground Shorelines & Distant Trees -->
+ <g id="midground-shores">
+  <path d="M0 572q190-8 365 10 115 12 180 16-105 10-280 8L0 608Z" fill="#82949b"/>
+  <path d="M42 574l10-30 10 30zm22 0l12-40 12 40zm26 0l10-28 10 28zm38 2l14-44 14 44zm40 1l10-29 10 29zm57 3l12-35 12 35zm73 4l10-28 10 28zm44 3l9-25 9 25z" fill="#61737a"/>
+  <path d="M192 578c0-11 12-16 22-11 8-5 18 1 18 12z" fill="#9a7968" fill-opacity=".82"/>
+  <path d="M254 582c0-10 12-15 21-10 7-4 16 1 16 11z" fill="#a88464" fill-opacity=".8"/>
+
+  <path d="M1010 612q105-24 235-28 170-6 350-16 165-10 325-18v82q-305-4-605-6-180-2-305-14z" fill="#677673"/>
+  <path d="M1115 595q225-13 480-27 165-10 325-18v28q-225 6-455 14-180 6-350 3z" fill="#75847e"/>
+  <path d="M1110 598l10-34 10 34zm22-2l13-48 13 48zm28 0l10-34 10 34zm78-4l12-46 12 46zm26 0l14-56 14 56zm30-1l12-39 12 39zm88-3l13-50 13 50zm30-2l12-38 12 38zm93-6l14-48 14 48zm35-2l16-60 16 60zm36-2l14-44 14 44zm42-2l12-38 12 38z" fill="#3f4e51"/>
+
+  <g id="midground-maples">
+   <path d="M1182 594c-2-18 14-30 30-24 10-12 30-8 36 6 12 0 20 9 18 19z" fill="#9c6850"/>
+   <path d="M1212 570c12-10 30-6 36 6 8 1 16 8 16 18h-44z" fill="#b0805b"/>
+   <path d="M1320 591c-2-21 16-35 34-29 12-16 38-10 44 8 14 2 22 12 20 21z" fill="#8e5d49"/>
+   <path d="M1354 562c14-14 36-8 44 8 10 2 18 11 17 21h-53z" fill="#aa7755"/>
+   <path d="M1440 586c-2-22 18-34 36-28 12-14 36-8 42 10 12 2 18 10 17 18z" fill="#a26c50"/>
+   <path d="M1476 558c14-12 34-6 42 10l-38 18z" fill="#b8885c"/>
+  </g>
+ </g>
+
+ <!-- 7. Hero Right Autumn Forest & Shoreline -->
+ <g id="right-shore-forest">
+  <path d="M1448 486l4 134h-8z" fill="#2c3739"/>
+  <path d="M1448 462l-18 42 12-3-22 36 16-4-24 38 22-5-26 42 40-9 40 9-26-42 22 5-24-38 16 4-22-36 12 3z" fill="#2d393b"/>
+
+  <!-- Lush Muted-Rust & Dusty-Ochre Maples -->
+  <g id="right-maples">
+   <path d="M1498 860l6-145m-2 50l-37-47m38 24l43-47m22 160l4-123m-1 44l31-36" stroke="#3e3430" stroke-width="7" stroke-linecap="round" fill="none"/>
+   <path d="M1465 718l-19-24m100 1l18-23" stroke="#3e3430" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+
+   <path d="M1368 742c-12-26 6-58 36-60 8-34 44-54 78-42 18-28 64-26 82 6 32-2 58 26 50 58 22 14 18 48-10 58-24 8-54 2-74-8-26 12-62 12-88 2-24 8-52 6-74-14z" fill="#7c4b3b"/>
+   <path d="M1392 736c-6-28 16-52 46-50 12-34 52-48 82-34 22-22 62-14 72 16 24 4 34 34 14 58-22 16-52 14-74 4-28 16-66 16-94 4-18 8-36 6-46 2z" fill="#9e6149"/>
+   <path d="M1458 672c18-28 56-30 76-10 24-20 62-8 66 22 18 8 18 34-2 46-24 10-54 8-76-4-26 6-52-2-64-16-10-12-10-26 0-38z" fill="#ba8656"/>
+   <path d="M1410 714c10-22 38-26 56-10 16 2 22 22 8 34-18 10-42 10-58-2-8-6-10-14-6-22z" fill="#b37f4f" fill-opacity=".9"/>
+
+   <path d="M1615 804c-7-28 11-58 41-60 16-30 56-32 76-6 30-10 64 10 66 42 20 10 16 42-10 50h-156c-14-6-17-16-17-26z" fill="#85513f"/>
+   <path d="M1648 782c4-30 36-48 66-38 24-18 62-6 70 24 18 10 18 38-2 50h-114c-18-8-22-22-20-36z" fill="#a86d50"/>
+   <path d="M1708 758c18-22 56-18 68 10 14 10 12 32-6 42-18 6-42 4-58-6-10-12-12-30-4-46z" fill="#be8c5a"/>
+
+   <path d="M1805 748c-7-36 19-72 57-74 22-28 58-24 58-24v175h-102c-16-25-16-55-13-77z" fill="#7c4b3b"/>
+   <path d="M1832 735c2-35 32-59 66-55l22 4v116h-75c-15-20-17-44-13-65z" fill="#9e6149"/>
+   <path d="M1866 718c8-26 32-36 54-26v80l-46-4z" fill="#b78355"/>
+  </g>
+
+  <!-- Hero Tall Northern Pine (right foreground) -->
+  <g id="hero-pine-right">
+   <path d="M1732 215h8l8 670h-24z" fill="#212a2c"/>
+   <path d="M1736 168l-14 36 8-2-18 30 24-6 24 6-18-30 8 2zm0 54l-34 40 18-2-28 32 44-12 46 12-28-32 18 2zm0 52l-50 48 24-4-38 38 64-16 64 16-36-38 22 4zm0 62l-68 52 32-4-46 40 82-20 82 20-44-40 30 4zm0 66l-82 54 36-6-50 46 96-24 98 24-50-46 34 6zm0 70l-90 60 40-6-54 48 104-28 106 28-54-48 40 6zm0 76l-94 64 42-6-56 48 108-28 110 28-56-48 40 6zm0 80l-82 64 40-6-46 44 88-26 90 26-44-44 38 6z" fill="#253032"/>
+   <path d="M1736 168l14 36-8-2 18 30-24-6zm0 54l36 40-18-2 28 32-46-12zm0 52l50 48-22-4 36 38-64-16zm0 62l68 52-30-4 44 40-82-20zm0 66l82 54-34-6 50 46-98-24zm0 70l92 60-40-6 54 48-106-28zm0 76l94 64-40-6 56 48-110-28zm0 80l84 64-38-6 44 44-90-26z" fill="#324042"/>
+  </g>
+
+  <!-- Delicate Bare-Branch Sapling & Drifting Leaves (right bank) -->
+  <g stroke="#3c4341" stroke-linecap="round" fill="none">
+   <path d="M1326 892c0-57-4-102-8-147-3-33-6-57-10-83" stroke-width="4.5"/>
+   <path d="M1320 778c-16-26-30-46-42-70m40 44c18-24 30-44 42-68m-47 24c-15-20-25-36-33-54m32 41c14-20 24-35 34-51" stroke-width="2.4"/>
+   <path d="M1292 732l-20-6m72-14l22-8m-70-20l-19-6m57-12l20-6" stroke-width="1.4"/>
+  </g>
+  <g fill="#a4654b">
+   <ellipse cx="1276" cy="706" rx="4.5" ry="2.8" transform="rotate(-25 1276 706)"/>
+   <ellipse cx="1362" cy="683" rx="4.5" ry="2.8" transform="rotate(20 1362 683)"/>
+   <ellipse cx="1348" cy="642" rx="4" ry="2.5" transform="rotate(15 1348 642)"/>
+   <ellipse cx="1392" cy="776" rx="4" ry="2.2" transform="rotate(32 1392 776)"/>
+   <ellipse cx="1434" cy="798" rx="3.8" ry="2.1" transform="rotate(-18 1434 798)"/>
+  </g>
+
+  <!-- Right Grassy Bank, Rocks & Reeds -->
+  <path d="M1165 925q120-57 280-77 185-24 475-70v302h-840q35-110 85-155z" fill="#46514a"/>
+  <path d="M1188 920q127-52 287-72 185-22 445-66v76q-255 38-475 62-150 16-277 34z" fill="#5b6759"/>
+  <path d="M1110 1080q180-95 435-125 195-23 375-50v175z" fill="#313a38"/>
+  <path d="M1194 932c4-16 24-22 42-16 14 4 22 14 20 22h-64z" fill="#5c6667"/>
+  <path d="M1222 915c16 1 28 9 32 23h-34z" fill="#495355"/>
+  <path d="M1508 866c6-20 34-28 56-20 14 6 20 16 16 26h-76z" fill="#545e5f"/>
+  <path d="M1260 912q-6-36-12-60 12 24 20 60 4-40 12-67-2 33-4 67 10-30 22-52-6 26-12 52z" fill="#384340"/>
+  <path d="M1588 856q-8-38-14-62 12 26 20 62 4-46 14-74-2 36-4 74 12-32 24-54-8 28-14 54z" fill="#333e3b"/>
+  <path d="M1802 820q-10-42-20-72 16 32 28 72 8-48 20-80-4 40-8 80 14-34 30-58-12 30-20 58z" fill="#2e3835"/>
+ </g>
+
+ <!-- 8. Foreground Left Shore, Weathered Wooden Dock & Moored Canoe -->
+ <g id="left-foreground">
+  <!-- Framing Pines (below top margin) -->
+  <path d="M68 525l6 305H62z" fill="#242e30"/>
+  <path d="M68 510l-22 48 12-2-24 46 18-4-26 52 24-6-30 56 48-12 48 12-30-56 24 6-26-52 18 4-24-46 12 2z" fill="#283335"/>
+  <path d="M68 510l22 48-12-2 24 46-18-4 26 52-24-6 30 56-48-12z" fill="#344143"/>
+  <path d="M124 595l4 240h-8z" fill="#242e30"/>
+  <path d="M124 575l-20 43 10-2-20 40 16-4-22 44 36-10 36 10-22-44 16 4-20-40 10 2z" fill="#2d393b"/>
+
+  <!-- Delicate Bare-Branch Sapling & Muted-Rust Shrub -->
+  <g stroke="#3c4341" stroke-linecap="round" fill="none">
+   <path d="M172 848c-1-38-4-74-8-110-2-20-5-36-8-54" stroke-width="3.8"/>
+   <path d="M168 780c-14-22-24-38-34-58m32 36c14-22 24-38 34-58m-40 24c-10-16-18-30-24-44" stroke-width="2"/>
+  </g>
+  <path d="M84 834c-6-21 8-43 30-43 12-18 40-16 50 4 16 2 22 22 10 40-26 6-64 6-90-1z" fill="#8b5542"/>
+  <path d="M110 806c12-20 40-20 50-2 12 4 16 20 6 31-20 4-42 3-58-2z" fill="#ad7a53"/>
+
+  <!-- Left Grassy Shoreline Bank (sloping clearly left of moored canoe) -->
+  <path d="M0 785q145 23 235 77 50 32 50 60-40 60-285 143Z" fill="#46514a"/>
+  <path d="M0 785q145 23 235 77 24 16 36 32-110 24-271 58Z" fill="#5a6558"/>
+  <path d="M0 918q155-12 272 22-92 78-272 140Z" fill="#303937"/>
+
+  <!-- Moored Canoe in calm open water -->
+  <g id="moored-canoe">
+   <path d="M388 844q123 20 240-4-57 32-144 30-63-2-96-26z" fill="#6b544c" fill-opacity=".24"/>
+   <g fill="none" stroke="#d5dfe3" stroke-opacity=".65" stroke-width="2" stroke-linecap="round">
+    <path d="M364 842q137 26 280-4"/>
+    <path d="M401 854q105 20 213-3" stroke-opacity=".45" stroke-width="1.5"/>
+    <path d="M634 832q20 0 36 4" stroke-opacity=".5" stroke-width="1.5"/>
+   </g>
+   <path d="M374 810q30 40 136 42 92 2 124-40-22 10-126 11-100 1-134-13z" fill="#925945"/>
+   <path d="M392 828q39 22 118 24 80 1 110-24-52 13-112 13-68 0-116-13z" fill="#6c4133"/>
+   <path d="M382 810q126-12 246 2-28 12-120 12-96 0-126-14z" fill="#46342d"/>
+   <path d="M434 810l6 12h12l-6-13zm120-1l-6 13h12l6-12z" fill="#7c6856"/>
+   <path d="M498 807l3 16h9l-2-16z" fill="#6e5c4c"/>
+   <path d="M458 818l106-12" stroke="#967d62" stroke-width="3.2" stroke-linecap="round"/>
+   <path d="M558 803l26-3 2 7-26 3z" fill="#8b7258"/>
+   <path d="M372 809q136 15 264 2" fill="none" stroke="#cfc6b5" stroke-width="3.6" stroke-linecap="round"/>
+   <path d="M378 809q130-12 252 2" fill="none" stroke="#b9b09f" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Quiet Weathered Wooden Dock -->
+  <g id="wooden-dock">
+   <path d="M274 925h12v32h-12zm84 7h12v36h-12zm86 8h13v40h-13z" fill="#5e6d74" fill-opacity=".32"/>
+   <g fill="none" stroke="#d5dfe3" stroke-opacity=".58" stroke-width="1.8">
+    <ellipse cx="280" cy="938" rx="18" ry="4"/>
+    <ellipse cx="364" cy="946" rx="20" ry="4.5"/>
+    <ellipse cx="450" cy="954" rx="22" ry="5"/>
+   </g>
+   <path d="M274 894h12v44h-12zm84 8h12v46h-12z" fill="#595048"/>
+   <path d="M281 894h5v44h-5zm84 8h5v46h-5z" fill="#6f655b"/>
+   <path d="M118 893l338 28v12l-338-27z" fill="#5b5149"/>
+   <path d="M118 886l74-26 26 2-72 27zm68 6l70-26 26 3-68 26zm136 12l62-22 26 3-60 22z" fill="#776c62"/>
+   <path d="M152 889l72-26 26 2-70 27zm68 6l68-25 26 3-66 25zm136 12l60-21 26 3-58 21z" fill="#897e73"/>
+   <path d="M254 898l66-24 26 3-64 24zm136 12l58-20 26 3-56 20z" fill="#7d7267"/>
+   <path d="M288 901l64-23 26 3-62 23zm136 12l56-19 24 3-52 19z" fill="#867a6f"/>
+   <rect x="444" y="866" width="14" height="88" rx="2" fill="#595048"/>
+   <rect x="452" y="866" width="6" height="88" rx="1" fill="#70665c"/>
+   <ellipse cx="451" cy="866" rx="7" ry="2.5" fill="#857a6e"/>
+   <path d="M448 880q-38 24-70-68" fill="none" stroke="#756a5e" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Left Reeds, Cattails & Shoreline Stones -->
+  <path d="M36 936q-8-44-14-72 14 30 22 72 4-50 14-82-2 38-4 82 12-38 24-62-8 32-14 62z" fill="#323d3a"/>
+  <path d="M128 962q-6-38-12-64 12 26 20 64 6-44 16-72-4 36-6 72z" fill="#2c3734"/>
+  <path d="M236 942q-6-40-10-68 12 30 18 68 6-48 16-80-4 40-6 80 12-34 24-58-10 30-16 58z" fill="#384340"/>
+  <rect x="224" y="878" width="4.5" height="17" rx="2.2" fill="#6f5f4b" transform="rotate(-6 226 886)"/>
+  <rect x="256" y="866" width="4.5" height="18" rx="2.2" fill="#6f5f4b" transform="rotate(8 258 875)"/>
+  <path d="M84 926c4-14 22-20 38-14 10 4 16 12 14 20H82z" fill="#576162"/>
+  <path d="M192 942c4-14 22-20 38-14 10 4 14 12 12 20h-52z" fill="#4b5556"/>
+ </g>
+
+ <!-- 9. Distant Autumn Waterfowl -->
+ <g id="birds" fill="none" stroke="#5c686b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M1195 232q8-8 15-2 7-6 15 2m13-18q7-7 13-2 6-5 13 2m4 28q6-6 12-1 6-5 12 1m10-20q5-5 10-1 5-4 10 1m14 32q5-5 10-1 5-4 10 1"/>
+ </g>
+</svg>

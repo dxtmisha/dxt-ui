@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";var t;function e(){return(e=n((()=>{t=`/dxt-ui/assets/polar-summer-6g0sKj7t.svg`})))()}e();export{t as default};

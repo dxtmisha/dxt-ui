@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";var t;function e(){return(e=n((()=>{t=`/dxt-ui/assets/africa-savanna-spring-Dg_RVH7Z.svg`})))()}e();export{t as default};

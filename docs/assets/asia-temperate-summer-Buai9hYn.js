@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";var t;function e(){return(e=n((()=>{t=`/dxt-ui/assets/asia-temperate-summer-CvdG3QGy.svg`})))()}e();export{t as default};

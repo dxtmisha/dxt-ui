@@ -1,0 +1,30 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{i,r,t}from"./jsx-runtime-wrd1nktq.js";import{f,n as T,s}from"./blocks-umuVUz35.js";import{n as b,r as e,t as _}from"./storybook-CgyWwr21.js";import{a,c,d,f as x,g,h,i as v,l,m,n as y,o,p,r as S,s as C,t as w,u}from"./D1Gallery.stories-DLigKdIg.js";function E(n){let r={h2:`h2`,...i(),...n.components},{Controls:t,Story:f}=r;return t||O(`Controls`,!0),f||O(`Story`,!0),k.jsxs(k.Fragment,{children:[k.jsx(s,{of:w}),`
+`,k.jsx(_,{name:h.getName(),description:h.getDescription(),story:y}),`
+`,k.jsx(f,{of:y}),`
+`,k.jsx(t,{}),`
+`,k.jsx(e,{componentName:`Gallery`,type:`gallery`}),`
+`,k.jsx(e,{componentName:`Gallery`,type:`vModelSelected`}),`
+`,k.jsx(T,{of:p}),`
+`,k.jsx(e,{componentName:`Gallery`,type:`loop`}),`
+`,k.jsx(T,{of:u}),`
+`,k.jsx(e,{componentName:`Gallery`,type:`minimal`}),`
+`,k.jsx(T,{of:d}),`
+`,k.jsx(e,{componentName:`Gallery`,type:`interface`}),`
+`,k.jsx(T,{of:l}),`
+`,k.jsx(e,{componentName:`Gallery`,type:`download`}),`
+`,k.jsx(T,{of:S}),`
+`,k.jsx(e,{componentName:`Gallery`,type:`files`}),`
+`,k.jsx(T,{of:c}),`
+`,k.jsx(r.h2,{id:`events`,children:`Events`}),`
+`,k.jsx(e,{componentName:`Gallery`,type:`event.change`}),`
+`,k.jsx(T,{of:v}),`
+`,k.jsx(e,{componentName:`Gallery`,type:`event.window`}),`
+`,k.jsx(T,{of:a}),`
+`,k.jsx(e,{componentName:`Gallery`,type:`event.zoom`}),`
+`,k.jsx(T,{of:o}),`
+`,k.jsx(r.h2,{id:`expose`,children:`Expose`}),`
+`,k.jsx(e,{componentName:`Gallery`,type:`expose`}),`
+`,k.jsx(T,{of:C}),`
+`,k.jsx(r.h2,{id:`slots`,children:`Slots`}),`
+`,k.jsx(e,{componentName:`Gallery`,type:`slots`}),`
+`,k.jsx(T,{of:x})]})}function D(n={}){let{wrapper:r}={...i(),...n.components};return r?k.jsx(r,{...n,children:k.jsx(E,{...n})}):E(n)}function O(n,i){throw Error(`Expected `+(i?`component`:`object`)+" `"+n+"` to be defined: you likely forgot to import, pass, or provide it.")}var k;function A(){return(A=n((()=>{k=t(),r(),f(),b(),m(),g()})))()}A();export{D as default};

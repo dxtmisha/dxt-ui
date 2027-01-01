@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";var t;function e(){return(e=n((()=>{t=`/dxt-ui/assets/middle-east-arid-summer-C_sYl0HM.svg`})))()}e();export{t as default};

@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";var t;function e(){return(e=n((()=>{t=class{props;context;constructor(n,t){this.props=n,this.context=t}get viewBox(){return this.context().getViewBox()}hasViewBox(){let n=this.context();return n.getWidth()>0&&n.getHeight()>0}}})))()}export{e as n,t};

@@ -1,0 +1,28 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{i,r as n,t}from"./jsx-runtime-wrd1nktq.js";import{f as r,s}from"./blocks-umuVUz35.js";function o(e){let n={code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...i(),...e.components};return c.jsxs(c.Fragment,{children:[c.jsx(s,{title:`@dxtmisha/ru/cms-api/Functions/apiCmsRoleDelete - Удаление роли CMS`}),`
+`,c.jsx(n.h1,{id:`apicmsroledelete`,children:c.jsx(n.code,{children:`apiCmsRoleDelete`})}),`
+`,c.jsxs(n.p,{children:[`Проверяет идентификатор `,c.jsx(n.code,{children:`id`}),`, загружает и удаляет соответствующую роль CMS через `,c.jsx(n.code,{children:`CmsRoleItem`}),`, оборачивая результат в стандартный ответ `,c.jsx(n.code,{children:`CmsApiResponse`}),` через `,c.jsx(n.code,{children:`executeCmsApiDelete()`}),`. Защищает системные роли от удаления и преобразует ошибки валидации или отсутствия записи в `,c.jsx(n.code,{children:`CmsApiErrorResponse`}),`.`]}),`
+`,c.jsx(n.p,{children:c.jsx(n.strong,{children:`Параметры:`})}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`options: ApiCmsRoleDeleteOptions`}),` — параметры удаляемой записи:`,`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`id: number`}),` — уникальный идентификатор записи роли.`]}),`
+`]}),`
+`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`databaseInstance?: CmsDbInstance`}),` — необязательный менеджер экземпляра базы данных CMS (если не указан, используется глобальный `,c.jsx(n.code,{children:`useCmsDb().cmsDbInstance`}),`).`]}),`
+`]}),`
+`,c.jsxs(n.p,{children:[c.jsx(n.strong,{children:`Возвращает:`}),` `,c.jsx(n.code,{children:`Promise<CmsApiResponse<void>>`}),` — размеченное объединение:`]}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`CmsApiSuccessResponse<undefined>`}),` (`,c.jsx(n.code,{children:`{ status: 'success' }`}),`) при успешном удалении записи.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`CmsApiErrorResponse`}),` (`,c.jsx(n.code,{children:`{ status: 'error', code, message }`}),`), если `,c.jsx(n.code,{children:`id`}),` невалиден, запись не найдена, удаление системной роли запрещено или возникла ошибка БД.`]}),`
+`]}),`
+`,c.jsx(n.h2,{id:`примеры`,children:`Примеры`}),`
+`,c.jsx(n.pre,{children:c.jsx(n.code,{className:`language-typescript`,children:`import { apiCmsRoleDelete } from '@dxtmisha/cms-api'
+
+const result = await apiCmsRoleDelete({
+  id: 8
+})
+
+if (result.status === 'success') {
+  console.log('Роль удалена')
+}
+`})})]})}function a(e={}){let{wrapper:n}={...i(),...e.components};return n?c.jsx(n,{...e,children:c.jsx(o,{...e})}):o(e)}var c;function l(){return(l=e((()=>{c=t(),n(),r()})))()}l();export{a as default};

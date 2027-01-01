@@ -1,0 +1,1 @@
+@keyframes chatMessageTypingDot{0%,80%,to{opacity:.3;transform:scale(.85)}40%{opacity:1;transform:scale(1)}}@keyframes chatMessageCursorBlink{to{opacity:0}}.d1-bleed{--d1-bleed-marginX:var(--d1-layout-bleed);margin-inline-start:calc(var(--d1-bleed-marginX) * -1);margin-inline-end:calc(var(--d1-bleed-marginX) * -1)}

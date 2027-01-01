@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";function t(n){return String(n).replace(/\\/g,`\\\\`).replace(/"/g,`\\"`).replace(/\n/g,`\\a `).replace(/\r/g,`\\d `)}function e(){return(e=n((()=>{})))()}export{e as n,t};

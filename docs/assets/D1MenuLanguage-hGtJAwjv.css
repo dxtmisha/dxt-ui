@@ -1,0 +1,1 @@
+@keyframes chatMessageTypingDot{0%,80%,to{opacity:.3;transform:scale(.85)}40%{opacity:1;transform:scale(1)}}@keyframes chatMessageCursorBlink{to{opacity:0}}.d1-menuLanguage .d1-listItem__caption,.d1-menuLanguage .d1-listGroup__list .d1-listItem__label{direction:ltr;unicode-bidi:isolate}.d1-menuLanguage{--d1-menuLanguage-main:var(--d-menuLanguage)}

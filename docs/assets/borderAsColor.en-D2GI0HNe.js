@@ -1,0 +1,14 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{i,r,t}from"./jsx-runtime-wrd1nktq.js";import{f as e,s}from"./blocks-umuVUz35.js";function o(n){let r={code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...i(),...n.components};return c.jsxs(c.Fragment,{children:[c.jsx(s,{title:`@dxtmisha/en/styles/color/borderAsColor - Border using color`}),`
+`,c.jsx(r.h1,{id:`borderascolor`,children:c.jsx(r.code,{children:`borderAsColor`})}),`
+`,c.jsxs(r.p,{children:[`The mixin sets the `,c.jsx(r.code,{children:`border-color`}),` to match the current system text color (`,c.jsx(r.code,{children:`--sys-color`}),`).`]}),`
+`,c.jsx(r.p,{children:c.jsx(r.strong,{children:`Parameters:`})}),`
+`,c.jsxs(r.ul,{children:[`
+`,c.jsx(r.li,{children:`None.`}),`
+`]}),`
+`,c.jsx(r.h2,{id:`example`,children:`Example`}),`
+`,c.jsx(r.pre,{children:c.jsx(r.code,{className:`language-scss`,children:`@use '@dxtmisha/styles';
+
+.border-follows-text {
+  @include styles.borderAsColor;
+}
+`})})]})}function a(n={}){let{wrapper:r}={...i(),...n.components};return r?c.jsx(r,{...n,children:c.jsx(o,{...n})}):o(n)}var c;function l(){return(l=n((()=>{c=t(),r(),e()})))()}l();export{a as default};

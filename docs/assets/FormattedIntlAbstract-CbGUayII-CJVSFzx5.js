@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{B as t,Gt as e,b as r,i,n as a}from"./iframe-BzIxgMt0.js";var o;function s(){return(s=n((()=>{r(),o=class extends i{getIntl(){return t.getInstance(e(this.props.language)?this.props.language:a.getLocation().value)}}})))()}export{s as n,o as t};

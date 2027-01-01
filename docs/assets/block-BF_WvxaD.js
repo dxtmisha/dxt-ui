@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{n as t}from"./BlockDesign-BWeoQdXl-DVkC4FxN.js";var e;function r(){return(r=n((()=>{t(),e={area:`block`,tag:`div`,tagHeader:`h3`}})))()}export{r as n,e as t};
