@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-charts-properties.md",
+  "md5": "790efdc6fb08c8d02839453707688fa6",
+  "name": "Charts: `properties.json`",
+  "description": "Per-component properties.json setup for Chart, ChartSeries*, ChartAxis, ChartGrid, ChartLegend, ChartTooltip, Chart*Simple, ChartSparkline. Use when configuring graphs, dashboards or KPI visuals in a UI library; for JSON syntax use `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md`."
+}

@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-actions-properties.md",
+  "md5": "ca3f23e8e7e182cfb6fb90d5dfecb58a",
+  "name": "Actions, Feedback, Content and Media: `properties.json`",
+  "description": "Per-component properties.json setup for Button, Chip, Alert, Progress, ProductCard, Image, Gallery, SocialList, Formatted*. Use when configuring buttons, alerts, cards, media or formatted values in a UI library; for JSON syntax use `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md`."
+}

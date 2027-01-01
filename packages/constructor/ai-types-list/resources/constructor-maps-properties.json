@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-maps-properties.md",
+  "md5": "f8c3897b76102bb9a2c9bbfc2b405f5b",
+  "name": "Maps: `properties.json`",
+  "description": "Per-component properties.json setup for Map, MapControls, MapControl*, MapMarker, MapOverlay. Use when configuring map screens in a UI library; for JSON syntax use `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md`."
+}

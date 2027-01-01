@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-overlays-properties.md",
+  "md5": "9bba32c24c457c72986faa5ea49aac65",
+  "name": "Overlays, Menus and Lists: `properties.json`",
+  "description": "Per-component properties.json setup for Window, Modal, Dialog, Drawer, ActionSheet, Tooltip, Snackbar, MotionTransform, List, Menu. Use when configuring overlays, menus or lists in a UI library; for JSON syntax use `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md`."
+}

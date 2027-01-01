@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-data-tables-properties.md",
+  "md5": "152e9b75ba0d51a28fff018042c14e92",
+  "name": "Data Tables and Rows: `properties.json`",
+  "description": "Per-component properties.json setup for Table, TableFlex, Cell and table subcomponents. Use when configuring tables or list rows in a UI library; for JSON syntax use `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md`."
+}

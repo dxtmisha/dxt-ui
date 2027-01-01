@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-chat-properties.md",
+  "md5": "70e0aacce11394063d4d38453795bfca",
+  "name": "Chat: `properties.json`",
+  "description": "Per-component properties.json setup for Chat, ChatComposer, ChatChoices, ChatList, ChatMessage, ChatQuote, ChatReactions, ChatDivider. Use when configuring messengers, support or AI chat screens in a UI library; for JSON syntax use `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md`."
+}

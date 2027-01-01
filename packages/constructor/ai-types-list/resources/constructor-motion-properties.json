@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-motion-properties.md",
+  "md5": "0d0ca8036408ccd50429507ae489738c",
+  "name": "Motion, Drag, Selection and Environment Wrappers: `properties.json`",
+  "description": "Per-component properties.json setup for MotionAxis, MotionFade, MotionFlip, MotionScroll, DraggableWrapper, SelectableArea, ClientOnly, ComponentOutlet. Use when configuring transitions, drag-and-drop or selection in a UI library; for JSON syntax use `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md`."
+}

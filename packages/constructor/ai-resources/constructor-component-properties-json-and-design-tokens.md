@@ -7,6 +7,8 @@ description: Authoring properties.json for abstract constructors and inheriting 
 
 Specification for structuring `properties.json` in abstract constructors and any UI library component inheriting a constructor.
 
+> **Per-component setup:** hooks and variables of every constructor are listed by group in `constructor-<group>-properties.md` (`actions`, `calendar`, `charts`, `chat`, `data-tables`, `forms`, `maps`, `motion`, `overlays`, `page-layout`, `scroll`, `tabs-navigation`, `text`).
+
 > **Two Layers:** A constructor `properties.json` defines the **design-agnostic structural contract** (variables, BEM subclasses, abstract states, media groups). A UI library component `properties.json` includes `"main": "{d.<component>}"` to inherit that contract and apply **design tokens, themes, visual variants, and defaults**.
 
 ---

@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-calendar-properties.md",
+  "md5": "2ac1e81e3266fd5ab38ac3c0d3cfa6d8",
+  "name": "Calendar, Date and Time: `properties.json`",
+  "description": "Per-component properties.json setup for Calendar*, CalendarBoard*, DatePicker, TimePicker, InputDate, InputTime, Clock*. Use when configuring date pickers, calendars or event boards in a UI library; for JSON syntax use `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md`."
+}

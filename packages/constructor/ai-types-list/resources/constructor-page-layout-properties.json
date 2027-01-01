@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-page-layout-properties.md",
+  "md5": "eb389a103fdbeda5ea3d50379935d132",
+  "name": "Page Layout, Grids and Galleries: `properties.json`",
+  "description": "Per-component properties.json setup for Page, Section, Block, Group, Grid, Container, Panel, WidgetGrid, Collage and others. Use when configuring page structure, grids or galleries in a UI library; for JSON syntax use `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md`."
+}

@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-forms-properties.md",
+  "md5": "fa3bd98660608554a9eab5103d18a401",
+  "name": "Forms and Inputs: `properties.json`",
+  "description": "Per-component properties.json setup for Form, Input, Select, Checkbox, Radio, Switch, Slider, InputFile, Field and other inputs. Use when configuring fields, toggles, sliders or file inputs in a UI library; for JSON syntax use `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md`."
+}

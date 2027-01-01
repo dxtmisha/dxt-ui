@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-tabs-navigation-properties.md",
+  "md5": "f3b0f63b85a12da09855606172f2e217",
+  "name": "Tabs, Navigation and Carousels: `properties.json`",
+  "description": "Per-component properties.json setup for Tabs, Accordion, Steps, Breadcrumbs, NavigationRail, NavigationPanel, Sidebar, Pagination, Carousel, Bars. Use when configuring navigation or carousels in a UI library; for JSON syntax use `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md`."
+}

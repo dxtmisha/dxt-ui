@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-scroll-properties.md",
+  "md5": "b32f58a9900ca8f4cfc6840ace8cae54",
+  "name": "Scrollbar, Sticky and Headroom: `properties.json`",
+  "description": "Per-component properties.json setup for Scrollbar, HorizontalScroll, ScrollSticky, Headroom, MotionSticky. Use when configuring custom scrollbars, horizontal strips or sticky headers in a UI library; for JSON syntax use `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md`."
+}

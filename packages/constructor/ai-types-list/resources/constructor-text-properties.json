@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-text-properties.md",
+  "md5": "b9c046827ae804e97eca7dc71e89c8c0",
+  "name": "Standalone Text: `properties.json`",
+  "description": "Per-component properties.json setup for TextLabel, TextDescription. Use when configuring label or description text in a UI library; for JSON syntax use `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md`."
+}
