@@ -240,9 +240,6 @@ await expect(canvasElement.querySelectorAll('[data-testid="empty"] .design-compo
   ],
   documentation: {
     body: `
-<Story of={Component.GalleryThumbnails}/>
-<Controls />
-
 <StorybookDescriptions componentName={'GalleryThumbnails'} type={'galleryThumbnails'}/>
 
 <StorybookDescriptions componentName={'GalleryThumbnails'} type={'vModelSelected'}/>

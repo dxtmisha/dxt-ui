@@ -115,9 +115,6 @@ await expect(canvasElement.querySelector('[data-testid="editing"] .design-compon
   ],
   documentation: {
     body: `
-<Story of={Component.Widget}/>
-<Controls />
-
 <StorybookDescriptions componentName={'Widget'} type={'widget'}/>
 
 <StorybookDescriptions componentName={'Widget'} type={'placement'}/>

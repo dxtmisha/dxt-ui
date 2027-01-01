@@ -217,8 +217,6 @@ await step('Backdrop closes the panel', async () => {
   ],
   documentation: {
     body: `
-<Story of={Component.Sidebar}/>
-<Controls />
 ${documentation}`,
     events: `
 <StorybookDescriptions componentName={'Sidebar'} type={'event.open'}/>

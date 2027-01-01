@@ -29,7 +29,7 @@ export const wikiDescriptionsCalendarEvent: StorybookComponentsDescriptionItem =
     'import { ref, type Ref } from \'vue\''
   ],
   render: `
-    <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 240px;">
+    <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 240px;">
       <DesignComponent
         v-bind="args"
         :label="args.label ?? 'Weekly Planning'"
@@ -58,24 +58,26 @@ await expect(eventElement?.querySelector('.design-component__label')).toBeInTheD
       propsName: ['dot', 'icon', 'allDay', 'card', 'compact'],
       template: `
         <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 220px;">
-            <div class="wiki-storybook-item__label">default (dot)</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 220px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">default (dot)</div>
             <DesignComponent time="09:30" label="Weekly Planning"/>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 220px;">
-            <div class="wiki-storybook-item__label">icon</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 220px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">icon</div>
             <DesignComponent icon="event" time="11:00" label="Frontend Summit"/>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 220px;">
-            <div class="wiki-storybook-item__label">allDay</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 220px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">allDay</div>
             <DesignComponent all-day label="Winter Offsite Retreat"/>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 220px;">
-            <div class="wiki-storybook-item__label">card</div>
-            <DesignComponent card time="14:00 – 15:30" label="UI Architecture Review" description="Room 4B · Design System"/>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 220px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">card</div>
+            <div>
+              <DesignComponent card time="14:00 – 15:30" label="UI Architecture Review" description="Room 4B · Design System"/>
+            </div>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 220px;">
-            <div class="wiki-storybook-item__label">compact</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 220px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">compact</div>
             <DesignComponent compact time="16:00" label="Quick Sync"/>
           </div>
         </div>
@@ -102,16 +104,16 @@ await expect(items[4]).toHaveClass('design-component--compact')
       propsName: ['allDay', 'continuedStart', 'continuedEnd'],
       template: `
         <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 200px;">
-            <div class="wiki-storybook-item__label">continuedEnd</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 200px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">continuedEnd</div>
             <DesignComponent all-day continued-end label="Design Sprint (Week 1)"/>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 200px;">
-            <div class="wiki-storybook-item__label">continuedStart + continuedEnd</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 200px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">continuedStart + continuedEnd</div>
             <DesignComponent all-day continued-start continued-end label="Design Sprint (Week 2)"/>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 200px;">
-            <div class="wiki-storybook-item__label">continuedStart</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 200px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">continuedStart</div>
             <DesignComponent all-day continued-start label="Design Sprint (Week 3)"/>
           </div>
         </div>
@@ -135,20 +137,20 @@ await expect(items[2]).toHaveClass('design-component--continuedStart')
       propsName: ['selected', 'disabled', 'readonly', 'dot'],
       template: `
         <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 200px;">
-            <div class="wiki-storybook-item__label">selected</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 200px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">selected</div>
             <DesignComponent selected time="10:00" label="Selected Event"/>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 200px;">
-            <div class="wiki-storybook-item__label">disabled</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 200px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">disabled</div>
             <DesignComponent disabled time="11:00" label="Disabled Event"/>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 200px;">
-            <div class="wiki-storybook-item__label">readonly</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 200px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">readonly</div>
             <DesignComponent readonly time="12:00" label="Readonly Event"/>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 200px;">
-            <div class="wiki-storybook-item__label">dot = false</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 200px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">dot = false</div>
             <DesignComponent :dot="false" time="13:00" label="No Dot Event"/>
           </div>
         </div>
@@ -207,7 +209,7 @@ await expect(card).toHaveTextContent('Clicks: 1')
         ru: 'Слот default'
       },
       template: `
-        <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 260px;">
+        <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 260px;">
           <DesignComponent time="15:00">
             <strong>Custom</strong>&nbsp;<em>slot content</em>
             <template #description>Room 2A</template>

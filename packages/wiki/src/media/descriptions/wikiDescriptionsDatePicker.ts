@@ -34,6 +34,8 @@ export const wikiDescriptionsDatePicker: StorybookComponentsDescriptionItem = {
     <div style="max-width: 360px;">
       <DesignComponent
         v-bind="args"
+        :actions-list="undefined"
+        :actions-secondary="undefined"
         :today="args.today || '2026-05-14'"
         locale="en-GB"
       />

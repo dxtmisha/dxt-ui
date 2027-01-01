@@ -50,79 +50,76 @@ export const CollageVariants: Story = {
   name: 'Варианты макета',
   render: () => ({
     components: { D1Collage },
-    setup() {
-      return { image1, image2 }
-    },
     template: `
         
         <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--rectangle wiki-storybook-item--overflowAuto wiki-storybook-item--borderNone">
-            <div class="wiki-storybook-item__label">variant: standard</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--borderNone">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">variant: standard</div>
             <D1Collage
               variant="standard"
               columns="4"
               :images="[
-                { image: image1, label: 'Item 1' },
-                { image: image2, label: 'Item 2' },
-                { image: image1, label: 'Item 3' },
-                { image: image2, label: 'Item 4' }
+                { image: 'https://picsum.photos/800/600?random=1', label: 'Item 1' },
+                { image: 'https://picsum.photos/800/600?random=2', label: 'Item 2' },
+                { image: 'https://picsum.photos/800/600?random=3', label: 'Item 3' },
+                { image: 'https://picsum.photos/800/600?random=4', label: 'Item 4' }
               ]"
             />
           </div>
 
-          <div class="wiki-storybook-item wiki-storybook-item--rectangle wiki-storybook-item--overflowAuto wiki-storybook-item--borderNone">
-            <div class="wiki-storybook-item__label">variant: quilted</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--borderNone">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">variant: quilted</div>
             <D1Collage
               variant="quilted"
               columns="4"
               :images="[
-                { image: image1, span: 'large', label: 'Large (2x2)' },
-                { image: image2, span: 'standard', label: 'Standard 1' },
-                { image: image1, span: 'tall', label: 'Tall (1x2)' },
-                { image: image2, span: 'wide', label: 'Wide (2x1)' }
+                { image: 'https://picsum.photos/800/600?random=1', span: 'large', label: 'Large (2x2)' },
+                { image: 'https://picsum.photos/800/600?random=2', span: 'standard', label: 'Standard 1' },
+                { image: 'https://picsum.photos/800/600?random=3', span: 'tall', label: 'Tall (1x2)' },
+                { image: 'https://picsum.photos/800/600?random=4', span: 'wide', label: 'Wide (2x1)' }
               ]"
             />
           </div>
 
-          <div class="wiki-storybook-item wiki-storybook-item--rectangle wiki-storybook-item--overflowAuto wiki-storybook-item--borderNone">
-            <div class="wiki-storybook-item__label">variant: woven</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--borderNone">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">variant: woven</div>
             <D1Collage
               variant="woven"
               columns="3"
               :images="[
-                { image: image1, label: 'Item 1' },
-                { image: image2, label: 'Item 2' },
-                { image: image1, label: 'Item 3' },
-                { image: image2, label: 'Item 4' },
-                { image: image1, label: 'Item 5' },
-                { image: image2, label: 'Item 6' }
+                { image: 'https://picsum.photos/800/600?random=1', label: 'Item 1' },
+                { image: 'https://picsum.photos/800/600?random=2', label: 'Item 2' },
+                { image: 'https://picsum.photos/800/600?random=3', label: 'Item 3' },
+                { image: 'https://picsum.photos/800/600?random=4', label: 'Item 4' },
+                { image: 'https://picsum.photos/800/600?random=5', label: 'Item 5' },
+                { image: 'https://picsum.photos/800/600?random=6', label: 'Item 6' }
               ]"
             />
           </div>
 
-          <div class="wiki-storybook-item wiki-storybook-item--rectangle wiki-storybook-item--overflowAuto wiki-storybook-item--borderNone">
-            <div class="wiki-storybook-item__label">variant: masonryHorizontal</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--borderNone">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">variant: masonryHorizontal</div>
             <D1Collage
               variant="masonryHorizontal"
               cell-size="140px"
               :images="[
-                { image: image1, label: 'Image 1' },
-                { image: image2, label: 'Image 2' },
-                { image: image1, label: 'Image 3' }
+                { image: 'https://picsum.photos/800/600?random=1', label: 'Image 1' },
+                { image: 'https://picsum.photos/800/600?random=2', label: 'Image 2' },
+                { image: 'https://picsum.photos/800/600?random=3', label: 'Image 3' }
               ]"
             />
           </div>
 
-          <div class="wiki-storybook-item wiki-storybook-item--rectangle wiki-storybook-item--overflowAuto wiki-storybook-item--borderNone">
-            <div class="wiki-storybook-item__label">variant: masonryVertical</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--borderNone">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">variant: masonryVertical</div>
             <D1Collage
               variant="masonryVertical"
               columns="3"
               :images="[
-                { image: image1, label: 'Pin 1' },
-                { image: image2, label: 'Pin 2' },
-                { image: image1, label: 'Pin 3' },
-                { image: image2, label: 'Pin 4' }
+                { image: 'https://picsum.photos/800/600?random=1', label: 'Pin 1' },
+                { image: 'https://picsum.photos/800/600?random=2', label: 'Pin 2' },
+                { image: 'https://picsum.photos/800/600?random=3', label: 'Pin 3' },
+                { image: 'https://picsum.photos/800/600?random=4', label: 'Pin 4' }
               ]"
             />
           </div>
@@ -147,10 +144,10 @@ export const CollageVModel: Story = {
     setup() {
       const selected = ref<string[]>(['select-1', 'select-3'])
       const images = [
-        { image: image1, label: 'Item 1', value: 'select-1' },
-        { image: image2, label: 'Item 2', value: 'select-2' },
-        { image: image1, label: 'Item 3', value: 'select-3' },
-        { image: image2, label: 'Item 4', value: 'select-4' }
+        { image: 'https://picsum.photos/800/600?random=1', label: 'Item 1', value: 'select-1' },
+        { image: 'https://picsum.photos/800/600?random=2', label: 'Item 2', value: 'select-2' },
+        { image: 'https://picsum.photos/800/600?random=3', label: 'Item 3', value: 'select-3' },
+        { image: 'https://picsum.photos/800/600?random=4', label: 'Item 4', value: 'select-4' }
       ]
       return { selected, images }
     },

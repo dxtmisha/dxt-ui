@@ -38,6 +38,8 @@ export const DatePicker: Story = {
       <div style="max-width: 360px;">
       <D1DatePicker
         v-bind="args"
+        :actions-list="undefined"
+        :actions-secondary="undefined"
         :today="args.today || '2026-05-14'"
         locale="en-GB"
       />

@@ -48,7 +48,7 @@ const vitePlugin = new CmsUiNitroVitePlugin({ basePath: '/api/cms' }).init()
 
 #### `setup`
 
-Cấu hình `nitro.options.runtimeConfig.cms`, đăng ký `{ route: `${basePath}/**`, handler: '@dxtmisha/cms-nitro/handler' }` vào `nitro.options.handlers` và thêm `'@dxtmisha/cms-nitro/plugin'` vào `nitro.options.plugins` (trừ khi `plugin: false`).
+Cấu hình `nitro.options.runtimeConfig.cms`, đăng ký ``{ route: `${basePath}/**`, handler: '@dxtmisha/cms-nitro/handler' }`` vào `nitro.options.handlers` và thêm `'@dxtmisha/cms-nitro/plugin'` vào `nitro.options.plugins` (trừ khi `plugin: false`).
 
 **Tham số:**
 - `nitro: Nitro` — Thực thể build Nitro.

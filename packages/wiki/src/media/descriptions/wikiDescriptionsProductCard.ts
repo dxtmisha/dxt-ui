@@ -32,7 +32,9 @@ export const wikiDescriptionsProductCard: StorybookComponentsDescriptionItem = {
     ]
   },
   render: `
-    <DesignComponent v-bind="args" :image="image1" :badges="['New']" brand="Acme" label="Wireless headphones" description="Noise cancelling" :rating="4.5" :rating-count="128" :price="75" :price-old="100" currency="USD" stock="In stock" :actions-list="[{ label: 'Buy', value: 'buy' }]"/>
+    <div style="max-width: 320px;">
+      <DesignComponent v-bind="args" :actions-secondary="undefined" image="https://picsum.photos/800/600?random=1" :badges="['New']" brand="Acme" label="Wireless headphones" description="Noise cancelling" :rating="4.5" :rating-count="128" :price="75" :price-old="100" currency="USD" stock="In stock" :actions-list="[{ label: 'Buy', value: 'buy' }]"/>
+    </div>
   `,
   play: `
 await expect(canvasElement.querySelector('.design-component__title')).toHaveTextContent('Wireless headphones')

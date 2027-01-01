@@ -26,7 +26,11 @@ export const wikiDescriptionsChatQuote: StorybookComponentsDescriptionItem = {
     ]
   },
   render: `
-    <DesignComponent v-bind="args"/>
+    <DesignComponent
+      v-bind="args"
+      :author="args.author ?? 'Assistant'"
+      :text="args.text ?? 'Your parcel is on the way and arrives tomorrow.'"
+    />
   `,
   play: `
 const component = canvasElement.querySelector('.design-component')

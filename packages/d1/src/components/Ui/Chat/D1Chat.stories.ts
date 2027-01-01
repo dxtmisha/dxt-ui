@@ -35,7 +35,18 @@ export const Chat: Story = {
     components: { D1Chat },
     setup: () => ({ args }),
     template: `
-      <D1Chat v-bind="args"/>
+      <D1Chat
+      style="height: 480px;"
+      v-bind="args"
+      show-composer
+      :messages="args.messages ?? [
+        { id: '1', role: 'system', content: 'Today' },
+        { id: '2', role: 'user', content: 'Hello! Where is my order?' },
+        { id: '3', role: 'operator', authorName: 'Anna', authorBadge: 'Operator', content: 'Hi! Let me check that for you.' },
+        { id: '4', role: 'operator', authorName: 'Anna', authorBadge: 'Operator', content: 'Your parcel is on the way and arrives tomorrow.' },
+        { id: '5', role: 'user', content: 'Great, thank you!' }
+      ]"
+    />
     `
   }),
   play: async ({ canvasElement }) => {
@@ -62,6 +73,7 @@ export const ChatEmpty: Story = {
     template: `
         
         <D1Chat
+          style="height: 360px;"
           empty-title="How can we help today?"
           empty-description="Ask our AI assistant or switch to a live operator anytime."
           :suggestions="suggestions"
@@ -94,6 +106,7 @@ export const ChatEventSuggestionSelect: Story = {
         
         <div class="wiki-storybook-flex-column">
           <D1Chat
+            style="height: 360px;"
             empty-title="Start with a quick prompt"
             :suggestions="suggestions"
             @suggestion-select="onSuggestionSelect"
@@ -126,6 +139,7 @@ export const ChatTestLayouts: Story = {
         
         <div class="wiki-storybook-flex-column">
           <D1Chat
+            style="height: 320px;"
             layout="bubbles"
             :messages="messages"
             typing
@@ -133,6 +147,7 @@ export const ChatTestLayouts: Story = {
             :unread-count="2"
           />
           <D1Chat
+            style="height: 320px;"
             layout="feed"
             compact
             :messages="messages"

@@ -347,9 +347,6 @@ await expect(widget.querySelector('[data-handle="resize"]')).toHaveAttribute('ar
   ],
   documentation: {
     body: `
-<Story of={Component.WidgetGrid}/>
-<Controls />
-
 <StorybookDescriptions componentName={'WidgetGrid'} type={'widgetGrid'}/>
 
 <StorybookDescriptions componentName={'WidgetGrid'} type={'vModel'}/>

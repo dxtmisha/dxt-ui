@@ -332,7 +332,8 @@ Keep story templates clean and structured using `.wiki-storybook-*` classes:
 - `.wiki-storybook-card` — informational output card (e.g., displaying emitted event payloads or exposed `ref` values).
 
 ### 2. Documentation Section (`documentation`) & `<StorybookDescriptions>` Links
-- **No Prose in `documentation`**: Explanatory text is never written inside `documentation`; it lives in MDX files. `documentation` only contains `<Story of=.../>`, `<Controls />`, `<StorybookDescriptions .../>` links, and `<Canvas of=.../>` stories.
+- **No Prose in `documentation`**: Explanatory text is never written inside `documentation`; it lives in MDX files. `documentation` only contains `<StorybookDescriptions .../>` links and `<Canvas of=.../>` stories.
+- **No `<Story />` or `<Controls />`**: The main story and the props table are already rendered by `<StorybookMain>`. The generated MDX does not import these two blocks, so adding them breaks the whole Docs page.
 - **Main Overview**: `<StorybookDescriptions componentName={'[Component]'} type={'[component]'}/>`.
 - **Feature Descriptions**: `<StorybookDescriptions componentName={'[Component]'} type={'<feature>'}/>` followed by the `<Canvas of={Component.[StoryId]}/>` of that feature (1 description = 1 story).
 - **Standard Slots**: Never create local MDX files for standard slots (`default`, `label`, `body`, `caption`, `description`, etc.). Link them using the global `'Slot'` component:
@@ -473,15 +474,13 @@ await waitFor(() => {
   documentation: {
     body: {
       en: `
-<Story of={Component.Component}/>
-<Controls />
+<StorybookDescriptions componentName={'Component'} type={'component'}/>
 
 <StorybookDescriptions componentName={'Component'} type={'basicFeature'}/>
 <Canvas of={Component.ComponentBasicFeature}/>
       `,
       ru: `
-<Story of={Component.Component}/>
-<Controls />
+<StorybookDescriptions componentName={'Component'} type={'component'}/>
 
 <StorybookDescriptions componentName={'Component'} type={'basicFeature'}/>
 <Canvas of={Component.ComponentBasicFeature}/>

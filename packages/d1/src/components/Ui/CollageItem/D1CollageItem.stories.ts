@@ -55,15 +55,12 @@ export const CollageItemSpans: Story = {
   name: 'Варианты Bento-охвата',
   render: () => ({
     components: { D1CollageItem },
-    setup() {
-      return { image1, image2 }
-    },
     template: `
         
         <div class="wiki-storybook-container">
           <div class="wiki-storybook-group wiki-storybook-group--col4 wiki-storybook-group--squared">
             <D1CollageItem
-              :image="image1"
+              image="https://picsum.photos/800/600?random=1"
               span="wide"
               collage-bar-position="static"
               label="Standard Position"
@@ -71,12 +68,12 @@ export const CollageItemSpans: Story = {
               :collage-bar-attrs="{ button: 'Explore' }"
             />
             <D1CollageItem
-              :image="image2"
+              image="https://picsum.photos/800/600?random=2"
               span="wide"
               selected
             />
             <D1CollageItem
-              :image="image1"
+              image="https://picsum.photos/800/600?random=3"
               span="tall"
               collage-bar-position="top"
               label="Vertical Panorama"
@@ -84,7 +81,7 @@ export const CollageItemSpans: Story = {
               :collage-bar-attrs="{ icon: 'bookmark' }"
             />
             <D1CollageItem
-              :image="image2"
+              image="https://picsum.photos/800/600?random=4"
               span="huge"
               collage-bar-position="bottom"
               label="Huge Showcase (Enlarged 3x2)"
@@ -92,7 +89,7 @@ export const CollageItemSpans: Story = {
               :collage-bar-attrs="{ button: 'Explore Project' }"
             />
             <D1CollageItem
-              :image="image1"
+              image="https://picsum.photos/800/600?random=5"
               span="large"
               collage-bar-position="static"
               label="Large Card"
@@ -100,14 +97,14 @@ export const CollageItemSpans: Story = {
               :collage-bar-attrs="{ button: 'Details' }"
             />
             <D1CollageItem
-              :image="image2"
+              image="https://picsum.photos/800/600?random=6"
               span="standard"
               collage-bar-position="top"
               selected
               label="Top Label"
             />
             <D1CollageItem
-              :image="image1"
+              image="https://picsum.photos/800/600?random=7"
               span="banner"
               collage-bar-position="bottom"
               label="Banner Span"
@@ -135,43 +132,40 @@ export const ImageSize: Story = {
   name: 'Отображение',
   render: () => ({
     components: { D1CollageItem },
-    setup() {
-      return { image1 }
-    },
     template: `
         
         <div class="wiki-storybook-container">
           <div class="wiki-storybook-group wiki-storybook-group--col4 wiki-storybook-group--squared">
             <D1CollageItem
-              :image="image1"
+              image="https://picsum.photos/800/600?random=1"
               size="cover"
               collage-bar-position="static"
               label="size: cover (default)"
               description="Fills container, cropping overflow"
             />
             <D1CollageItem
-              :image="image1"
+              image="https://picsum.photos/800/600?random=1"
               size="contain"
               collage-bar-position="static"
               label="size: contain"
               description="Scales image to fit within bounds"
             />
             <D1CollageItem
-              :image="image1"
+              image="https://picsum.photos/800/600?random=1"
               size="auto"
               collage-bar-position="static"
               label="size: auto"
               description="Displays image without scaling"
             />
             <D1CollageItem
-              :image="image1"
+              image="https://picsum.photos/800/600?random=1"
               :coordinator="[60, 10, 10, 40]"
               collage-bar-position="static"
               label="coordinator"
               description="Crops to specified coordinate bounds"
             />
             <D1CollageItem
-              :image="image1"
+              image="https://picsum.photos/800/600?random=1"
               x="20%"
               y="-10%"
               collage-bar-position="static"

@@ -170,6 +170,7 @@ import { wikiDescriptionsMotionSticky } from './wikiDescriptionsMotionSticky'
 import { wikiDescriptionsMotionTransform } from './wikiDescriptionsMotionTransform'
 import { wikiDescriptionsNavigationItem } from './wikiDescriptionsNavigationItem'
 import { wikiDescriptionsNavigationList } from './wikiDescriptionsNavigationList'
+import { wikiDescriptionsNavigationPanel } from './wikiDescriptionsNavigationPanel'
 import { wikiDescriptionsNavigationRail } from './wikiDescriptionsNavigationRail'
 import { wikiDescriptionsNavigationRailItem } from './wikiDescriptionsNavigationRailItem'
 import { wikiDescriptionsNotificationItem } from './wikiDescriptionsNotificationItem'
@@ -407,6 +408,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsMotionTransform,
   wikiDescriptionsNavigationItem,
   wikiDescriptionsNavigationList,
+  wikiDescriptionsNavigationPanel,
   wikiDescriptionsNavigationRail,
   wikiDescriptionsNavigationRailItem,
   wikiDescriptionsNotificationItem,

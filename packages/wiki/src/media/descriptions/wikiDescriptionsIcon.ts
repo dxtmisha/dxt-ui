@@ -34,9 +34,7 @@ export const wikiDescriptionsIcon: StorybookComponentsDescriptionItem = {
     ]
   },
   render: `
-      <div class="wiki-storybook-item wiki-storybook-item--squared--xs wiki-storybook-item--center">
-        <DesignComponent v-bind="args"/>
-      </div>
+      <DesignComponent v-bind="args"/>
     `,
   play: `
 const component = canvasElement.querySelector<HTMLElement>('.design-component')

@@ -26,7 +26,18 @@ export const wikiDescriptionsChat: StorybookComponentsDescriptionItem = {
     ]
   },
   render: `
-    <DesignComponent v-bind="args"/>
+    <DesignComponent
+      style="height: 480px;"
+      v-bind="args"
+      show-composer
+      :messages="args.messages ?? [
+        { id: '1', role: 'system', content: 'Today' },
+        { id: '2', role: 'user', content: 'Hello! Where is my order?' },
+        { id: '3', role: 'operator', authorName: 'Anna', authorBadge: 'Operator', content: 'Hi! Let me check that for you.' },
+        { id: '4', role: 'operator', authorName: 'Anna', authorBadge: 'Operator', content: 'Your parcel is on the way and arrives tomorrow.' },
+        { id: '5', role: 'user', content: 'Great, thank you!' }
+      ]"
+    />
   `,
   play: `
 const component = canvasElement.querySelector('.design-component')
@@ -55,6 +66,7 @@ await expect(component?.querySelector('[role="log"]')).toBeInTheDocument()
       `,
       template: `
         <DesignComponent
+          style="height: 360px;"
           empty-title="How can we help today?"
           empty-description="Ask our AI assistant or switch to a live operator anytime."
           :suggestions="suggestions"
@@ -86,6 +98,7 @@ await expect(canvasElement.querySelectorAll('[data-chat-suggestion]').length).to
       template: `
         <div class="wiki-storybook-flex-column">
           <DesignComponent
+            style="height: 360px;"
             empty-title="Start with a quick prompt"
             :suggestions="suggestions"
             @suggestion-select="onSuggestionSelect"
@@ -117,6 +130,7 @@ await expect(canvasElement.querySelector('[data-testid="selected"]')).toHaveText
       template: `
         <div class="wiki-storybook-flex-column">
           <DesignComponent
+            style="height: 320px;"
             layout="bubbles"
             :messages="messages"
             typing
@@ -124,6 +138,7 @@ await expect(canvasElement.querySelector('[data-testid="selected"]')).toHaveText
             :unread-count="2"
           />
           <DesignComponent
+            style="height: 320px;"
             layout="feed"
             compact
             :messages="messages"

@@ -34,7 +34,11 @@ export const ChatQuote: Story = {
     components: { D1ChatQuote },
     setup: () => ({ args }),
     template: `
-      <D1ChatQuote v-bind="args"/>
+      <D1ChatQuote
+      v-bind="args"
+      :author="args.author ?? 'Assistant'"
+      :text="args.text ?? 'Your parcel is on the way and arrives tomorrow.'"
+    />
     `
   }),
   play: async ({ canvasElement }) => {

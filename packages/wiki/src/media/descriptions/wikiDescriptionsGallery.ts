@@ -681,9 +681,6 @@ await waitFor(() => expect(gallery()).toBeNull())
   ],
   documentation: {
     body: `
-<Story of={Component.Gallery}/>
-<Controls />
-
 <StorybookDescriptions componentName={'Gallery'} type={'gallery'}/>
 
 <StorybookDescriptions componentName={'Gallery'} type={'vModelSelected'}/>

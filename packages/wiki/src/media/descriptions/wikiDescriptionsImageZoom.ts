@@ -277,9 +277,6 @@ await expect(canvasElement.querySelector('[data-testid="named"] .design-componen
   ],
   documentation: {
     body: `
-<Story of={Component.ImageZoom}/>
-<Controls />
-
 <StorybookDescriptions componentName={'ImageZoom'} type={'imageZoom'}/>
 
 <StorybookDescriptions componentName={'ImageZoom'} type={'vModel'}/>

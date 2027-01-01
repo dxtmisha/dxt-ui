@@ -33,7 +33,7 @@ export const CalendarEvent: Story = {
     components: { D1CalendarEvent },
     setup: () => ({ args }),
     template: `
-      <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 240px;">
+      <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 240px;">
       <D1CalendarEvent
         v-bind="args"
         :label="args.label ?? 'Weekly Planning'"
@@ -61,24 +61,26 @@ export const CalendarEventVariants: Story = {
     template: `
         
         <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 220px;">
-            <div class="wiki-storybook-item__label">default (dot)</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 220px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">default (dot)</div>
             <D1CalendarEvent time="09:30" label="Weekly Planning"/>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 220px;">
-            <div class="wiki-storybook-item__label">icon</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 220px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">icon</div>
             <D1CalendarEvent icon="event" time="11:00" label="Frontend Summit"/>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 220px;">
-            <div class="wiki-storybook-item__label">allDay</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 220px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">allDay</div>
             <D1CalendarEvent all-day label="Winter Offsite Retreat"/>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 220px;">
-            <div class="wiki-storybook-item__label">card</div>
-            <D1CalendarEvent card time="14:00 – 15:30" label="UI Architecture Review" description="Room 4B · Design System"/>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 220px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">card</div>
+            <div>
+              <D1CalendarEvent card time="14:00 – 15:30" label="UI Architecture Review" description="Room 4B · Design System"/>
+            </div>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 220px;">
-            <div class="wiki-storybook-item__label">compact</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 220px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">compact</div>
             <D1CalendarEvent compact time="16:00" label="Quick Sync"/>
           </div>
         </div>
@@ -105,16 +107,16 @@ export const CalendarEventContinuation: Story = {
     template: `
         
         <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 200px;">
-            <div class="wiki-storybook-item__label">continuedEnd</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 200px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">continuedEnd</div>
             <D1CalendarEvent all-day continued-end label="Design Sprint (Week 1)"/>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 200px;">
-            <div class="wiki-storybook-item__label">continuedStart + continuedEnd</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 200px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">continuedStart + continuedEnd</div>
             <D1CalendarEvent all-day continued-start continued-end label="Design Sprint (Week 2)"/>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 200px;">
-            <div class="wiki-storybook-item__label">continuedStart</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 200px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">continuedStart</div>
             <D1CalendarEvent all-day continued-start label="Design Sprint (Week 3)"/>
           </div>
         </div>
@@ -138,20 +140,20 @@ export const CalendarEventStates: Story = {
     template: `
         
         <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 200px;">
-            <div class="wiki-storybook-item__label">selected</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 200px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">selected</div>
             <D1CalendarEvent selected time="10:00" label="Selected Event"/>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 200px;">
-            <div class="wiki-storybook-item__label">disabled</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 200px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">disabled</div>
             <D1CalendarEvent disabled time="11:00" label="Disabled Event"/>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 200px;">
-            <div class="wiki-storybook-item__label">readonly</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 200px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">readonly</div>
             <D1CalendarEvent readonly time="12:00" label="Readonly Event"/>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 200px;">
-            <div class="wiki-storybook-item__label">dot = false</div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 200px;">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">dot = false</div>
             <D1CalendarEvent :dot="false" time="13:00" label="No Dot Event"/>
           </div>
         </div>
@@ -212,7 +214,7 @@ export const CalendarEventSlotDefault: Story = {
     components: { D1CalendarEvent },
     template: `
         
-        <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 260px;">
+        <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding" style="width: 260px;">
           <D1CalendarEvent time="15:00">
             <strong>Custom</strong>&nbsp;<em>slot content</em>
             <template #description>Room 2A</template>

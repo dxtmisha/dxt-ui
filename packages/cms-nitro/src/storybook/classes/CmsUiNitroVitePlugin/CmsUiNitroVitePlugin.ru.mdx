@@ -48,7 +48,7 @@ const vitePlugin = new CmsUiNitroVitePlugin({ basePath: '/api/cms' }).init()
 
 #### `setup`
 
-Настраивает `nitro.options.runtimeConfig.cms`, регистрирует `{ route: `${basePath}/**`, handler: '@dxtmisha/cms-nitro/handler' }` в `nitro.options.handlers` и добавляет `'@dxtmisha/cms-nitro/plugin'` в `nitro.options.plugins` (если не передан `plugin: false`).
+Настраивает `nitro.options.runtimeConfig.cms`, регистрирует ``{ route: `${basePath}/**`, handler: '@dxtmisha/cms-nitro/handler' }`` в `nitro.options.handlers` и добавляет `'@dxtmisha/cms-nitro/plugin'` в `nitro.options.plugins` (если не передан `plugin: false`).
 
 **Параметры:**
 - `nitro: Nitro` — экземпляр сборки Nitro.

@@ -37,9 +37,7 @@ export const Icon: Story = {
     components: { D1Icon },
     setup: () => ({ args }),
     template: `
-      <div class="wiki-storybook-item wiki-storybook-item--squared--xs wiki-storybook-item--center">
-        <D1Icon v-bind="args"/>
-      </div>
+      <D1Icon v-bind="args"/>
     `
   }),
   play: async ({ canvasElement }) => {

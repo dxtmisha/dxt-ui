@@ -35,7 +35,9 @@ export const ProductCard: Story = {
     components: { D1ProductCard },
     setup: () => ({ args }),
     template: `
-      <D1ProductCard v-bind="args" :image="image1" :badges="['New']" brand="Acme" label="Wireless headphones" description="Noise cancelling" :rating="4.5" :rating-count="128" :price="75" :price-old="100" currency="USD" stock="In stock" :actions-list="[{ label: 'Buy', value: 'buy' }]"/>
+      <div style="max-width: 320px;">
+      <D1ProductCard v-bind="args" :actions-secondary="undefined" image="https://picsum.photos/800/600?random=1" :badges="['New']" brand="Acme" label="Wireless headphones" description="Noise cancelling" :rating="4.5" :rating-count="128" :price="75" :price-old="100" currency="USD" stock="In stock" :actions-list="[{ label: 'Buy', value: 'buy' }]"/>
+    </div>
     `
   }),
   play: async ({ canvasElement }) => {
