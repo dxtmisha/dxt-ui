@@ -29,12 +29,14 @@ Practical guide for reactive Vue 3 API requests, SSR server loading, imperative 
 
 ```typescript
 import { Schema as S } from '@effect/schema'
-import { executeUseLocal, useApiAsyncRef } from '@dxtmisha/functional'
+import { ApiMethodItem, executeUseLocal, useApiAsyncRef } from '@dxtmisha/functional'
 
 const UserSchema = S.Struct({ id: S.Number, name: S.String })
 
+type User = S.Schema.Type<typeof UserSchema>
+
 export const useCurrentUser = executeUseLocal(() =>
-  useApiAsyncRef(
+  useApiAsyncRef<User & { displayName: string }, User>(
     '/users/1',
     { method: 'GET' },
     true, // reactivity: re-fetch on path/options/conditions change
@@ -47,7 +49,7 @@ export const useCurrentUser = executeUseLocal(() =>
         return { status: 'error', errors }
       }
     },
-    [{ status: 404, message: 'User not found' }] // errorContract (registered in ApiError)
+    [{ url: '/users/1', method: ApiMethodItem.get, status: 404, message: 'User not found' }] // errorContract (registered in ApiError)
   )
 )
 ```
@@ -65,7 +67,7 @@ export const useCurrentUser = executeUseLocal(() =>
 `useApiRequest` (default `method: ApiMethodItem.post`) and its method wrappers (`useApiGet`, `useApiPost`, `useApiPut`, `useApiDelete`) return `{ loading, send }`:
 
 ```typescript
-import { useApiPost } from '@dxtmisha/functional'
+import { ApiMethodItem, useApiPost } from '@dxtmisha/functional'
 
 const createOrder = useApiPost<Order, CreateOrderPayload>({
   path: '/orders',
@@ -73,7 +75,7 @@ const createOrder = useApiPost<Order, CreateOrderPayload>({
     payload.items.length > 0
       ? { status: 'success' }
       : { status: 'error', message: 'Order cannot be empty' },
-  errorContract: [{ status: 422, code: 'VALIDATION_ERROR' }],
+  errorContract: [{ url: '/orders', method: ApiMethodItem.post, status: 422, code: 'VALIDATION_ERROR' }],
   action: async (data) => { /* Runs after every response (success or error) */ },
   actionSuccess: async (data) => { /* Runs only when isApiSuccess(data) is true */ },
   actionError: async (data, error) => { /* Runs on error response, validation failure, or transport throw */ }
@@ -85,7 +87,8 @@ const result = await createOrder.send({ items: [{ id: 1, qty: 2 }] })
 ### Execution & Callback Rules
 - **Parallel `send()` Calls**: Tracks `activeRequestCount` across validation, network I/O, and awaited callbacks; `loading` stays `true` until all active `send()` calls finish in `finally`.
 - **Validation Short-Circuit**: If `validateRequestContract` fails (`!isApiSuccess(result)`), `send()` awaits `actionError(result)` and returns without making a network request.
-- **Response Pipeline**: On non-empty response `data`, runs `validateResponseContract` (if `isApiSuccess`), then `transformation`, then awaits `action(data)` before `actionSuccess(data)` or `actionError(data)`. Transport exceptions invoke `actionError(undefined, error)`.
+- **Response Pipeline**: On non-empty response `data`, runs `validateResponseContract` and then `transformation` (both only if `isApiSuccess`), then awaits `action(data)` before `actionSuccess(data)` or `actionError(data)`. Transport exceptions invoke `actionError(undefined, error)`.
+- **Empty Responses**: A falsy result (for example `''` from a `204` with no body) skips `action`, `actionSuccess`, and `actionError`, so `useApiManagementRef` does not refresh the list either. Return a body from mutation endpoints, or call `reset()` after `send*`.
 
 ---
 
@@ -96,21 +99,29 @@ const result = await createOrder.send({ items: [{ id: 1, qty: 2 }] })
 Combines reactive `GET` (`useApiRef`), `skeleton` fallback while `isStarting()`, `typeData` guard, reactive formatting (`useFormattersRef`), client-side search (`useSearchRef`), and `POST`/`PUT`/`DELETE` mutations:
 
 ```typescript
-import { executeUseLocal, useApiManagementRef } from '@dxtmisha/functional'
+import { computed, ref } from 'vue'
+import { executeUseLocal, FormattersType, useApiManagementRef } from '@dxtmisha/functional'
 
-export const useUsersService = executeUseLocal(() =>
-  useApiManagementRef(
-    {
-      path: '/api/users',
-      skeleton: () => Array.from({ length: 5 }, (_, i) => ({ id: i, name: '', email: '' }))
-    },
-    { createdAt: { type: 'date' } }, // formattersOptions
-    { columns: ['name', 'email'] }, // searchOptions
-    { path: '/api/users' }, // postRequest
-    { path: (user) => `/api/users/${user.id}` }, // putRequest
-    { path: (user) => `/api/users/${user.id}` } // deleteRequest
-  )
-)
+export const useUsersService = executeUseLocal(() => {
+  // Set before sendPut / sendDelete: mutation paths are a string or a Ref, not a function of the item
+  const selectedUserId = ref<number>()
+  const userPath = computed(() => `/api/users/${selectedUserId.value}`)
+
+  return {
+    selectedUserId,
+    ...useApiManagementRef(
+      {
+        path: '/api/users',
+        skeleton: () => Array.from({ length: 5 }, (_, i) => ({ id: i, name: '', email: '' }))
+      },
+      { createdAt: { type: FormattersType.date } }, // formattersOptions
+      { columns: ['name', 'email'] }, // searchOptions
+      { path: '/api/users' }, // postRequest
+      { path: userPath }, // putRequest
+      { path: userPath } // deleteRequest
+    )
+  }
+})
 ```
 
 - **Outputs**: Exposes `list` (formatted & searched array, or `skeleton()` while starting), raw `data`, `isValid`, `search`, `isSearch`, `loading`, `loadingSearch`, `loadingPost`/`loadingPut`/`loadingDelete`, and `sendPost`/`sendPut`/`sendDelete`.

@@ -28,7 +28,7 @@ Token resolution rules (`ui.v(...)`), `sys.*` vs `ref.*` priority, transition/sh
 }
 ```
 
-1. **Always use `--d1-sys-*` / `--d-sys-*` / `--d1-layout-*` / `--d1-grid-*` first**:
+1. **Always use `--d1-sys-*` / `--d-sys-*` / `--d1-layout-*` first**:
    - System tokens carry semantic intent and automatically adapt to `.d1-dark`, `.d1-palette--*`, and responsive breakpoints (`md`, `lg`, `xl`).
 2. **Use `--d1-ref-*` / `--d-ref-*` ONLY as fallback**:
    - Custom widths / heights / max-widths (`var(--d1-ref-spacing-64)`, `calc(var(--d1-ref-spacing-px) * 280)`), screen widths (`var(--d1-ref-screen-md)`), or exact non-semantic steps (`var(--d1-ref-spacing-7)`).
@@ -37,7 +37,7 @@ Token resolution rules (`ui.v(...)`), `sys.*` vs `ref.*` priority, transition/sh
 
 ---
 
-## 2. Where to Find System Tokens (`--d1-sys-*`, `--d1-layout-*`, `--d1-grid-*`)
+## 2. Where to Find System Tokens (`--d1-sys-*`, `--d1-layout-*`)
 
 - **Colors, palettes, backgrounds, opacity**: `@dxtmisha/d1:d1-color-tokens-palettes-and-dark-mode.md`
 - **Sizes, spacing, rounding, layout & grid**: `@dxtmisha/d1:d1-sizing-spacing-grid-and-border-radius-tokens.md`

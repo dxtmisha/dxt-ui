@@ -157,5 +157,5 @@ Every finding MUST pass a two-step gate:
 1. **Check Registry & Git**: Verify `packages/<pkg>/ai-review.md` or `./ai-review.md` — stop/skip if unchanged since last review.
 2. **Resolve Dependencies**: Traverse intra-project runtime imports bottom-up from leaf dependencies (respecting `8`/`12`/`24` caps unless overridden by the developer).
 3. **Audit & Apply Safe Fixes**: Trace real scenarios, filter out hypothetical nitpicks, check architecture/security/SSR/memory/performance/project rules, and apply `P2` fixes (including meaningful light optimizations, avoiding pointless abstractions) and non-behavioral `P1` bug fixes in-place.
-4. **Write Artifact**: Save `code_review_<target>.md` in the AI tool's artifact directory (never inside the repo).
+4. **Write Artifact**: Save `code_review_<target>.md` in the location chosen by the order in section 4 (never as a stray file in the repository workspace).
 5. **Finalize or Freeze**: If `0` unresolved `P0`/`P1`, update `ai-review.md`, run tests/Storybook/linter/typecheck, and report in chat; if `P0` or behavior-/API-/architecture-changing `P1` findings remain, freeze finalization and report blockers with reproduction traces.

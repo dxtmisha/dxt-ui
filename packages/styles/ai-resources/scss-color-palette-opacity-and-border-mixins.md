@@ -17,8 +17,8 @@ Practical guide for applying tokenized colors, decoupled opacities, dynamic pale
 // Full SCSS mixins, functions, and utilities
 @use '@dxtmisha/styles' as ui;
 
-// Only design system properties and variables
-@use '@dxtmisha/styles/properties' as ui;
+// Or, instead of the line above, only design system properties and variables:
+// @use '@dxtmisha/styles/properties' as ui;
 ```
 
 ---

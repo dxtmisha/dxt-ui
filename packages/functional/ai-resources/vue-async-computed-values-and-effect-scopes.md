@@ -15,7 +15,7 @@ Practical guide for lazy asynchronous computed refs, persistent cached async ref
 
 | Helper | Async | Lifetime & Scope | SSR Behavior | On Error / Fallback |
 |---|---|---|---|---|
-| `computedAsync` | Yes | Stops when the owning `EffectScope` / component unmounts | Runs on first read if accessed in scope | Clears value to `undefined` & logs to `ErrorCenter` (`'computed-async'`) |
+| `computedAsync` | Yes | Stops when the owning `EffectScope` / component unmounts | Skipped outside DOM (`!isDomRuntime()`); returns `initialState` | Clears value to `undefined` & logs to `ErrorCenter` (`'computed-async'`) |
 | `computedEternity` | Yes | Runs in `EffectScopeGlobal` — survives component unmounts | Skipped outside DOM (`!isDomRuntime()`); returns `initialState` | Resets to `initialState` & logs to `ErrorCenter` (`'computed-eternity'`) |
 | `computedByLanguage` | No | Standard `computed()` tied to `GeoRef.get().value` | Evaluates synchronously | Returns `getterNone` when `conditions()` is false or `getter()` returns `undefined` |
 | `EffectScopeGlobal` | — | Detached `effectScope(true)` cached in `ServerStorage` | Isolated per SSR request (`ServerStorage.init()`) | Returns `undefined` if stored scope is inactive |

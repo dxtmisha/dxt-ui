@@ -78,29 +78,36 @@ import type {
  * - **Не рекомендуется для форматирования:** Технические идентификаторы, такие как ID, UUID, номера счетов (если они используются для логики), типы или внутренние коды.
  *
  * @example
- * // 1. Comprehensive API orchestration/ Комплексная оркестрация API
+ * // 1. Comprehensive API orchestration / Комплексная оркестрация API
+ * const productId = ref<number>()
+ *
+ * // PUT and DELETE take a reactive path, not a function / PUT и DELETE принимают реактивный путь, а не функцию
+ * const productPath = computed(() => productId.value ? `/api/v1/products/${productId.value}` : undefined)
+ *
  * const products = useApiManagementRef(
  *   {
  *     path: '/api/v1/products',
- *     skeleton: () => Array(5).fill({ id: 0, name: 'Loading...', price: 0 })
+ *     skeleton: () => Array(5).fill({ id: 0, name: 'Loading...', price: 0, createdAt: '' })
  *   },
  *   {
- *     // Formatters for display/ Форматтеры для отображения
- *     price: (v) => `${v} USD`,
- *     created_at: (v) => new Date(v).toLocaleDateString()
+ *     // Formatters add `priceFormat` and `createdAtFormat` / Форматтеры добавляют `priceFormat` и `createdAtFormat`
+ *     price: { type: FormattersType.currency, options: { options: 'USD' } },
+ *     createdAt: { type: FormattersType.date, options: { type: 'date' } }
  *   },
  *   {
- *     // Client-side search setup/ Настройка поиска на стороне клиента
+ *     // Client-side search setup / Настройка поиска на стороне клиента
  *     columns: ['name', 'category']
  *   },
  *   { path: '/api/v1/products' }, // POST (create)
- *   { path: (data) => `/api/v1/products/${data.id}` }, // PUT (update)
- *   { path: (data) => `/api/v1/products/${data.id}` }  // DELETE (remove)
- * );
+ *   { path: productPath }, // PUT (update)
+ *   { path: productPath } // DELETE (remove)
+ * )
  *
- * // Accessing data/ Доступ к данным:
- * // products.list.value -> processed, formatted, and searched list
- * // products.sendPost({ name: 'New Product', price: 100 }) -> execute mutation
+ * // Accessing data / Доступ к данным:
+ * // products.list.value -> formatted and searched list / отформатированный список с учётом поиска
+ * // await products.sendPost({ name: 'New Product', price: 100 })
+ * // productId.value = 7
+ * // await products.sendPut({ price: 120 })
  */
 export function useApiManagementRef<
   Return extends ApiManagementValue,

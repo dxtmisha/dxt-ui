@@ -36,6 +36,8 @@ const currentTitle = meta.title.value
 
 // Server (SSR): render <meta> and <link rel="canonical"> HTML
 const headMetaHtml = meta.getHtmlMeta()
+// <title> is not included in it; render it separately
+const headTitle = `<title>${meta.meta.htmlTitle()}</title>`
 ```
 
 ### Key Behaviors & Controls

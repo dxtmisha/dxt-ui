@@ -95,7 +95,7 @@ try {
   if (error instanceof ErrorCenterError) {
     error.getGroup();   // 'transformation'
     error.getCode();    // 'error'
-    error.getMessage(); // Merged message from stored cause (or code fallback)
+    error.getMessage(); // Merged message or undefined (`error.message` falls back to the code)
     error.getDetails(); // Raw details payload
     error.getLabel();   // Optional label
     error.getCauseItem();
@@ -115,7 +115,7 @@ Pre-registered in `errorCauseList` (no manual registration needed):
 | Group | Codes | Description |
 |---|---|---|
 | `api` | `forbidden` (403), `notFound` (404), `offline`, `server` (500), `timeout`, `unauthorized` (401), `unknown`, `cacheClear`, `cacheGet`, `cacheRemove`, `cacheSet` | HTTP requests & API cache failures |
-| `intl` | `datetime`, `display`, `number`, `plural`, `relative`, `invalid` | Internationalization & date parsing errors |
+| `intl` | `datetime`, `display`, `number`, `list`, `plural`, `relative`, `invalid` | Internationalization & date parsing errors |
 | `storage` | `context`, `error` | `DataStorage`, `CookieStorage`, `ServerStorage` |
 | `broadcast` | `error` | Cross-tab `BroadcastChannel` communication |
 | `clipboard` | `error` | Clipboard read / write operations |

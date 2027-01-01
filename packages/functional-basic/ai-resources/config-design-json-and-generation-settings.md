@@ -14,7 +14,8 @@ Configuration specification for DXT UI packages and monorepo root.
 `design.config.json` configures design system parameters, type scanning, AI generation, and wiki generation.
 
 - **Inheritance via `extends`**: Packages extend parent configs using relative paths (`"extends": "../../design.config.json"`).
-- **Merging Strategy**: Recursive shallow merge. Properties in child configs override inherited parent values.
+- **Merging Strategy**: Shallow merge along the whole `extends` chain. A top-level key in a child replaces the parent value entirely (nested objects such as `aiConfig` are not deep-merged).
+- **Local Overrides**: `design.config.local.json` next to any config in the chain overrides its keys.
 - **Search Order**: Tools look for `design.config.json` in the current working directory, then scan up the directory tree up to 32 levels.
 
 ---
@@ -37,11 +38,11 @@ Configuration specification for DXT UI packages and monorepo root.
 - `promptInclude` (`string | string[]`): Whitelist of library names to include in the `ai-prompt.md` file; if specified, only these libraries will be included (e.g. `["@dxtmisha/d1", "@dxtmisha/constructor"]`).
 - `promptPackageOnly` (`boolean`, default: `false`): When `true`, restricts `ai-prompt.md` package discovery to only libraries defined in the root `package.json` (`dependencies`, `devDependencies`, etc.).
 - `separator` (`string`, default: `'/'`): Token path delimiter used when splitting design tokens into sub-branches.
-- `separatorBasicName` (`string`): Base token name stripped during branch segmentation.
-- `separatorLimit` (`number`): Maximum recursion depth for token key splitting.
+- `separatorBasicName` (`string`, default: `'basic'`): Base token name stripped during branch segmentation.
+- `separatorLimit` (`number`, default: `6`): Maximum recursion depth for token key splitting.
 - `wikiLanguage` (`string`, default: `'en'`): Target localization language code for wiki and Storybook docs (e.g. `'ru'`, `'en'`).
 - `packagePrefix` (`string`): Monorepo scope prefix for package imports (e.g. `'@dxtmisha'`).
-- `aiType` (`AiType`): AI backend provider (`'claude'`, `'claude-cli'`, `'claude-agent'`, `'gemini'`, `'gemini-cli'`, `'openai'`, `'zai'`).
+- `aiType` (`AiType`): AI backend provider, default `'gemini'` (`'antigravity-cli'`, `'claude'`, `'claude-cli'`, `'claude-agent'`, `'gemini'`, `'gemini-cli'`, `'openai'`, `'zai'`).
 - `aiModel` (`string`): Specific model identifier (e.g. `'gemini-3.7-flash'`, `'gpt-4o'`).
 - `aiKey` (`string`): API key or token for AI provider.
 - `aiConfig` (`Record<string, any>`, default: `{}`): Provider-specific options (temperature, tokens, headers).
@@ -109,7 +110,7 @@ Complete `design.config.json` incorporating all available configuration properti
 3. **Filtering declarations**: Use `typesExclude` with regex patterns (`"\\.wiki\\.d\\.ts$"`, `"wiki/"`) to keep `ai-types.md` clean of internal build artifacts.
 4. **Accessing in code**: In scripts, read configuration through the static accessor `PropertiesConfig`:
    ```typescript
-   import { PropertiesConfig } from '../Properties/PropertiesConfig'
+   import { PropertiesConfig } from '@dxtmisha/config'
    const isExcluded = PropertiesConfig.getTypesExclude()
    const skipVue = PropertiesConfig.isTypesWithoutVue()
    const promptExcluded = PropertiesConfig.getPromptExclude()

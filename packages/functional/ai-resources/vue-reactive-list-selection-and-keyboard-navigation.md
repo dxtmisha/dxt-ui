@@ -46,7 +46,7 @@ const model = new ListDataRef(
 ### Normalization Rules (`data`)
 - **Object items**: Reads `value = item[keyValue ?? 'value']` and `label = item[keyLabel ?? 'label'] ?? value`; `type` defaults to `'item'`.
 - **`index` resolution order**: `item.index` (if non-null & non-object) -> `value` (if non-null & non-object) -> `key && label`.
-- **Primitive items** (`'a'` or `{ a: 'Label' }`): Normalizes to `{ parent, index: key.toString(), type: 'item', label: item, value: key }`.
+- **Primitive items**: Normalizes to `{ parent, index: key.toString(), type: 'item', label: item, value: key }`. For a record `{ a: 'Label' }` the value is `'a'`; for an array `['a', 'b']` the value is the **position** (`0`, `1`), not the string — pass objects or a record when `selected` must hold the strings.
 
 ---
 

@@ -67,7 +67,7 @@ const sorted = sortList(items, [
 import { copyObject, replaceRecursive } from '@dxtmisha/functional-basic'
 
 // isMerge: true (default) merges arrays with deduplication; false overwrites arrays
-replaceRecursive({ tags: ['a'], cfg: { x: 1 } }, { tags: ['b', 'a'], cfg: { y: 2 } })
+replaceRecursive<unknown>({ tags: ['a'], cfg: { x: 1 } }, { tags: ['b', 'a'], cfg: { y: 2 } })
 // => { tags: ['a', 'b'], cfg: { x: 1, y: 2 } }
 
 replaceRecursive({ tags: ['a'] }, { tags: ['b'] }, false)

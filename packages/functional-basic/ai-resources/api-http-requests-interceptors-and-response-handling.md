@@ -122,7 +122,7 @@ JSON endpoints must return `Content-Type: application/json` (or `*+json`); other
 - **Entity / Mutation** (`{ success: true, status: "success", data: { id: 42, ... } }`): Unwraps `data` to `{ id: 42, ..., success: true, status: 'success', statusObject, errorObject }`. Flat objects without `data` are returned as-is with `statusObject`.
 - **Plain Array** (`{ success: true, data: [...] }`): Returns `T[]` directly.
 - **Paginated List (Preserving `meta`)**: When root `data` is an array (`[]`) and `toData: true`, sibling keys (`meta`, `total`, `page`, `success`, `statusObject`) are **discarded**. Either nest them inside `data` (`{ data: { items, meta } }`) or pass `toData: false`.
-- **Edge Payloads**: Primitive inside `data` (`{ data: "ok" }`) unwraps to the primitive; empty/`204`/invalid JSON resolves to `{}`; root falsy primitives (`false`, `0`, `""`) normalize to `{ success: false }`.
+- **Edge Payloads**: Primitive inside `data` (`{ data: "ok" }`) unwraps to the primitive; invalid JSON in a JSON response resolves to `{}`; a `204` or any empty non-JSON body resolves to `''`, for which `isApiSuccess()` is `false` (check `Api.getStatus().getStatus()` instead); root falsy primitives (`false`, `0`, `""`) normalize to `{ success: false }`.
 
 ### Canonical Error Envelope (Backend & `ApiResponseEmulator`)
 ```json
@@ -195,6 +195,7 @@ try {
 `ApiFetch.cache` (TTL in seconds) is **shared process-wide** (NOT isolated per user/request in SSR):
 - **Public data only**: Never cache user-specific or authenticated responses without safe segmentation.
 - **Segment external context**: `headers` and `Geo` locale are not in the cache key — pass `cacheId` when responses vary by locale, currency, or tenant outside `request`.
+- **Errors are cached too**: The response is stored whatever its HTTP status, so a cached error is returned until the TTL expires or `ApiCache.remove` clears it.
 - **Browser opt-in**: Active in SSR by default; disabled in the browser unless `enableClientCache: true` is set.
 
 ```typescript

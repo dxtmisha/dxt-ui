@@ -97,7 +97,7 @@ Class naming convention: `<designPrefix>-skeleton__<type>` (e.g. `ui-skeleton__t
 
 ## 4. Library Components Inside `<Skeleton>`
 
-Components with `SkeletonInclude` support accept `is-skeleton` (or `:is-skeleton="isUserLoading"`), including root controls (`Button`, `Input`, `Field`, `Select`, `Checkbox`, `Chip`, `Avatar`, `Icon`, `Dropzone`, `ProgressBar`, `Slider`, `Bars`, `Cell`, etc.) and item-level components (`ListItem`, `TabItem`, `TableItem`, `TableHeaderItem`, `TableFlexItem`, `NavigationItem`, `NavigationRailItem`, `CarouselItem`, `BreadcrumbItem`, `BulletItem`, etc.):
+Components with `SkeletonInclude` support accept `is-skeleton` (or `:is-skeleton="isUserLoading"`), including root controls (`Button`, `Input`, `Field`, `Select`, `Checkbox`, `Chip`, `Avatar`, `Icon`, `Dropzone`, `ProgressBar`, `Slider`, `Bars`, `Cell`, etc.) and item-level components (`ListItem`, `TabItem`, `TableItem`, `TableHeaderItem`, `TableFlexItem`, `NavigationRailItem`, `CarouselItem`, `BreadcrumbItem`, `BulletItem`, etc.):
 
 ```vue
 <Skeleton :active="isLoading">

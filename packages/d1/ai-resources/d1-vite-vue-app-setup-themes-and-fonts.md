@@ -60,7 +60,7 @@ app.mount('#app')
 - **`.d1-main`** *(auto-applied to `body`)*: Sets `--d1-layout-*` tokens, base typography (`Roboto`, `16px/24px`), `onSurface` text color (`surface-high`), and `background: var(--d1-sys-background-0)`.
 - **`.d1-system`**: Same as `.d1-main` without forcing `background` — use for isolated embedded widgets or transparent containers.
 - **`.d1-layout`**: Provides responsive `--d1-layout-*` CSS variables only (`paddingX`, `paddingY`, `gapX`, `gapY`, `marginX`, `marginY`, `bleed`, `width`).
-- **`.d1-grid`**: Provides responsive `--d1-grid-*` CSS variables (`--d1-grid-columns: 12`, `paddingX`, `paddingY`, `gapX`, `gapY`, `marginX`, `marginY`).
+- **Grid**: there is no global grid scope class — use the `D1Grid` component (`12` columns, gaps from `--d1-layout-gapX` / `gapY`).
 - **`.d1-dark`**: Switches surface backgrounds, palette tokens, shadows, and `.d1-palette--*` scopes inside it to dark theme values.
 - **`.d1-palette--<color>`**: Overrides `--sys-palette` and `--d1-palette-basic50..950` (and `--d1-palette-dark50..950` inside `.d1-dark`) for descendant elements.
 
@@ -68,7 +68,7 @@ app.mount('#app')
 <!-- Root app with dark mode and a section-level palette override -->
 <div class="d1-main d1-dark">
   <section class="d1-layout d1-palette--emerald">
-    <div class="d1-grid">...</div>
+    <D1Grid>...</D1Grid>
   </section>
 </div>
 ```

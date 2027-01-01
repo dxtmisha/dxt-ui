@@ -24,11 +24,11 @@ const authToken = useCookieRef<string>('auth', '', {
 })
 
 // Nested object/array mutations are persisted automatically (`deep: true`)
-const preferences = useCookieRef('prefs', { theme: 'light', compact: false })
-preferences.value.theme = 'dark'
+const preferences = useCookieRef<{ theme: string, compact: boolean }>('prefs', { theme: 'light', compact: false })
+if (typeof preferences.value === 'object') preferences.value.theme = 'dark'
 ```
 
 ### Key Behaviors
 - **SSR vs Browser Flush**: Uses `watch(..., { deep: true, flush: isDomRuntime() ? 'pre' : 'sync' })` — SSR writes execute synchronously (even inside `setup()`), while browser writes batch on the next Vue update cycle.
-- **Cross-Tab Sync**: Internally wraps `useBroadcastValueRef('__cookie:' + name, ...)`, so updating the cookie ref in one tab updates other open tabs on the same origin.
+- **Cross-Tab Sync**: Internally wraps `useBroadcastValueRef('__cookie:' + name, ...)`, so replacing `.value` in one tab updates other open tabs on the same origin. Nested mutations save the cookie but are **not** broadcast; replace the whole value when tabs must stay in sync.
 - **Consent Blocking & SSR Adapter**: Delegates persistence to `Cookie` (`@dxtmisha/functional-basic`), respecting `CookieBlock` consent blocking and `CookieStorage.init(...)` SSR response adapters.

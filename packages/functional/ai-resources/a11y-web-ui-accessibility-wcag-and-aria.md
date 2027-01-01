@@ -17,8 +17,8 @@ All public-facing and commercial UI components and applications must comply with
 | :--- | :--- | :--- | :--- |
 | **European Union** | **European Accessibility Act (EAA, Directive (EU) 2019/882)** | **EN 301 549** -> **WCAG 2.1 / 2.2 Level AA** | Mandatory since **June 28, 2025** for commercial digital services, e-commerce, banking, apps, and consumer interfaces. |
 | **European Union** | **Web Accessibility Directive (Directive (EU) 2016/2102)** | **EN 301 549** -> **WCAG 2.1 Level AA** | Public-sector websites and mobile applications. |
-| **United States** | **ADA Title II** (2024 DOJ Rule) & **ADA Title III** | **WCAG 2.1 Level AA** (target **WCAG 2.2 AA**) | Public entities (Title II deadlines 2026–2027) and commercial public accommodations/services (Title III). |
-| **United States** | **Section 508** of the Rehabilitation Act | **WCAG 2.0 / 2.1 Level AA** | Federal agencies, contractors, and procured software/ICT. |
+| **United States** | **ADA Title II** (2024 DOJ Rule) & **ADA Title III** | **WCAG 2.1 Level AA** (target **WCAG 2.2 AA**) | Public entities (Title II compliance by April 26, 2027 for populations of 50,000+, April 26, 2028 for smaller entities and special districts) and commercial public accommodations/services (Title III). |
+| **United States** | **Section 508** of the Rehabilitation Act | **WCAG 2.0 Level AA** (legal minimum) | Federal agencies, contractors, and procured software/ICT. |
 
 **Target Engineering Baseline:** Conform to **WCAG 2.2 Level AA** (a superset of WCAG 2.1 AA) plus the **WAI-ARIA Authoring Practices Guide (APG)**.
 
@@ -63,7 +63,7 @@ All public-facing and commercial UI components and applications must comply with
   - `Escape`: close open modals, drawers, popovers, dropdown menus, and tooltips.
 - **No keyboard traps**: users must always be able to move focus away via keyboard (except intentional focus trapping inside an active modal that provides `Escape` / close button exit).
 
-### Focus Visibility, Non-Obscuring & Restoration (WCAG 2.4.7, 2.4.11, 2.4.12)
+### Focus Visibility, Non-Obscuring & Restoration (WCAG 2.4.7, 2.4.11)
 
 - **Never suppress focus outlines** with `outline: none` or `outline: 0` unless replacing them with an equally clear `:focus-visible` indicator (`>= 3:1` contrast via design outline tokens or CSS outline).
 - **Focus Not Obscured (WCAG 2.2 AA 2.4.11)**: ensure sticky headers, footers, cookie banners, or floating toolbars do not completely cover focused elements (`scroll-margin-*`).

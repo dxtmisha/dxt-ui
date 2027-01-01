@@ -86,6 +86,6 @@ const focusButton = (): void => {
 ### Key Behaviors
 - **Override by Name**: Calling `add(name, component, props)` with an existing `name` replaces the stored component and its default `props`, enabling instant design/component substitution across the app.
 - **Render Returns a Factory**: `render(...)` returns `() => VNode | undefined` (not an immediate `VNode`), resolving `get()` lazily when invoked inside Vue's render cycle.
-- **Prop Merging (`toBind` & `mergeProps`)**: `get(name, props)` merges registered default `props` with incoming `props` via `toBind(item.props, props)`; `ComponentStorageOutlet` additionally merges fallthrough `$attrs` via Vue `mergeProps`.
+- **Prop Merging (`toBind` & `mergeProps`)**: `get(name, props)` merges registered default `props` with incoming `props` via `toBind(item.props, props)`; `ComponentStorageOutlet` additionally merges fallthrough `$attrs` via Vue `mergeProps`, where a registered or `:props` value **wins** over a same-named attribute (`class`, `style`, and listeners are combined). Pass overrides through `:props`.
 - **Slot Forwarding & Fallback**: `ComponentStorageOutlet` forwards default, named, and scoped slots to the resolved component, renders its `default` slot when `name` is unregistered/omitted, and exposes `getElement<T>()` for typed instance/DOM access.
 - **Missing Components**: Both `get()` and the function returned by `render()` return `undefined` when `name` is not registered.

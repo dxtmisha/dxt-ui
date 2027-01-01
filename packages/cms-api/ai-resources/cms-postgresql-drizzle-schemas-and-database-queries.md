@@ -47,7 +47,7 @@ import {
   getCmsMetadataColumn
 } from '@dxtmisha/cms-api'
 
-export interface ArticleMetadata {
+export type ArticleMetadata = {
   featured?: boolean
 }
 

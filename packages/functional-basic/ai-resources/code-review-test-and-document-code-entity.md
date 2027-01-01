@@ -7,6 +7,8 @@ description: Full cycle for a TypeScript class, function, composable, or folder 
 
 Run a full cycle for the target entity (class, function, composable) or for every entity in the target folder. Execute the steps in order. Read every guide mentioned in a step completely before doing that step, and follow it instead of repeating its rules here.
 
+> Guides named `@dxtmisha/functional:*` or `@dxtmisha/constructor:*` apply only when that package is installed. Without it, do the step by the project's own rules and conventions.
+
 Respond to the developer, and write reports, in the developer's language.
 
 ## Steps

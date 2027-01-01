@@ -479,6 +479,22 @@ Follow these rules for predicates and guarded access:
       override readonly onUnmounted = (): void => {
         this.stop()
       }
+
+      /** Reconnects listeners when the target element changes / Переподключает слушатели при смене целевого элемента */
+      private readonly makeEvents = (): void => {
+        this.stop()
+        this.start()
+      }
+
+      /** Adds listeners / Добавляет слушатели */
+      private start(): void {
+        // addEventListener on this.elementTarget().element.value
+      }
+
+      /** Removes listeners / Удаляет слушатели */
+      private stop(): void {
+        // removeEventListener for everything added in start()
+      }
     }
     ```
 - **Standalone Helpers / `*Include` Lifecycle & `isDomRuntime()`**:

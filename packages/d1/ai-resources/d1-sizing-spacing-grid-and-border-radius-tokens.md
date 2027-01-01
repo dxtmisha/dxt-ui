@@ -1,6 +1,6 @@
 ---
 name: d1-sizing-spacing-grid-and-border-radius-tokens
-description: @dxtmisha/d1 sizing, spacing, grid and border-radius tokens (--d1-sys-spacing-*, --d1-sys-rounded-*, --d1-layout-*, --d1-grid-*) with padding/margin/grid utility classes. Use when setting sizes, paddings, margins, gaps, grids, or border radius with D1 tokens. For generic mixins use `@dxtmisha/styles:scss-sizing-spacing-scrollbar-and-transform-mixins.md`.
+description: @dxtmisha/d1 sizing, spacing, grid and border-radius tokens (--d1-sys-spacing-*, --d1-sys-rounded-*, --d1-layout-*) with padding/margin utility classes and D1Grid variables. Use when setting sizes, paddings, margins, gaps, grids, or border radius with D1 tokens. For generic mixins use `@dxtmisha/styles:scss-sizing-spacing-scrollbar-and-transform-mixins.md`.
 ---
 
 # Sizes, Spacing, Rounding & Utility Classes (`@dxtmisha/d1`)
@@ -79,11 +79,10 @@ D1-specific component size scales, spacing tokens, corner radii, responsive layo
   - `.d1-margin--{sm, md, lg, xl, 2xl, smToMd, smToLg, mdToLg, mdToXl}`
   - `.d1-marginX--{sm, md, lg, smToMd, smToLg}`
   - `.d1-marginY--{md, lg, xl, 2xl, mdToLg, mdToXl, lgToXl, lgTo2xl}`
-- **Layout & Grid scopes**:
+- **Layout scopes**:
   - `.d1-layout` — provides responsive `--d1-layout-*` tokens only.
   - `.d1-system` — `.d1-layout` tokens + base typography (`Roboto`, `16px/24px`) and `onSurface` text color.
   - `.d1-main` — `.d1-system` + `background: var(--d1-sys-background-0)` (also applied to `body` automatically).
-  - `.d1-grid` — provides responsive `--d1-grid-*` tokens (`12` columns, grid padding/gap/margin).
 
 ---
 
@@ -95,5 +94,5 @@ D1-specific component size scales, spacing tokens, corner radii, responsive layo
 - **Border radius (`--d1-sys-rounded-*`)**: `none` (`0`), `xs` (`2px`), `sm` (`4px`), `md` (`6px`), `lg` (`8px`), `xl` (`1rem` / `16px`), `2xl` (`1.5rem` / `24px`), `full` (`8rem` / `128px`).
 - **Adaptive multipliers**: `--d1-sys-spacing-adaptive-{sm, md, lg}` (`0.2`, `0.4`, `0.6`) and `--d1-sys-rounded-adaptive-{sm, md, lg, xl}` (`0.12`, `0.24`, `0.32`, `0.48`).
 - **Responsive layout (`.d1-layout`, `.d1-system`, `.d1-main`)**: `--d1-layout-paddingX`, `--d1-layout-paddingY`, `--d1-layout-gapX`, `--d1-layout-gapY`, `--d1-layout-marginX`, `--d1-layout-marginY`, `--d1-layout-bleed`, `--d1-layout-width`.
-- **Responsive grid (`.d1-grid`)**: `--d1-grid-columns` (`12`), `--d1-grid-paddingX`, `--d1-grid-paddingY`, `--d1-grid-gapX`, `--d1-grid-gapY`, `--d1-grid-marginX`, `--d1-grid-marginY`.
+- **Grid (`D1Grid` component, not a global class)**: sets `--d1-grid-columns` (`12`) on its root and takes gaps from `--d1-layout-gapX` / `--d1-layout-gapY`.
 - **Fallback reference tokens**: `--d1-ref-screen-{sm, md, lg, xl, 2xl}` (`640px`..`1536px`) and `--d1-ref-spacing-*` (use only when no `sys.*` token fits).

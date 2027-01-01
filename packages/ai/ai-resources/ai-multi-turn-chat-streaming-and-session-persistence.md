@@ -82,7 +82,7 @@ Use `chat.abort(reason?)` to cancel the active turn (and any queued turns). Set 
 ## 4. Regenerating & Editing Messages
 
 - `regenerate(exitOnError = false, abortSignal?)` / `regenerateResult(...)` / `regenerateStream(abortSignal?)` / `regenerateFullStream(abortSignal?)`: Removes the last assistant response and re-runs the last user turn atomically on success.
-- `editMessage(index, newContent, exitOnError = false, abortSignal?)` / `editMessageResult(...)` / `editMessageStream(...)` / `editMessageFullStream(...)`: Truncates history after `index`, updates the user message at `index`, and generates a fresh assistant response atomically on success.
+- `editMessage(index, contents, exitOnError = false, abortSignal?)` / `editMessageResult(...)` / `editMessageStream(index, contents, abortSignal?)` (there is no full-stream variant): Truncates history after `index`, updates the user message at `index`, and generates a fresh assistant response atomically on success.
 
 ---
 

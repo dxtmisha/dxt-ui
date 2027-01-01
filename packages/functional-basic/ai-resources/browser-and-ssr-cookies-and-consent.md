@@ -27,7 +27,7 @@ authCookie.remove()
 
 // 2. Direct static access
 CookieStorage.set('theme', 'dark', { age: 31536000, secure: true })
-const theme = CookieStorage.get<string>('theme', 'light') // Sets 'light' if missing
+const theme = CookieStorage.get<string, string>('theme', 'light') // Sets 'light' if missing
 CookieStorage.remove('theme')
 
 // Re-sync in-memory cache from document.cookie if modified externally in DOM

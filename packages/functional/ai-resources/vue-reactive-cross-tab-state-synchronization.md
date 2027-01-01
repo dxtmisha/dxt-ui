@@ -25,5 +25,6 @@ authState.value = 'logged-out'
 
 ### Key Behaviors & Gotchas
 - **Shallow Watch Only**: `watch(item, ...)` runs **without `{ deep: true }`** — replace the whole value (`state.value = { ...state.value, ... }`) rather than mutating nested properties in place.
+- **No Initial Sync**: A newly opened tab starts from `defaultValue`; it receives only values changed after it subscribed. Use `useStorageRef` when the state must survive reloads or new tabs.
 - **Structured-Cloneable Payloads**: Posts `toRaw(value)` via `BroadcastMessage`; values must be structured-cloneable (primitives, plain objects, arrays — no functions, DOM nodes, or class instances with methods).
 - **No Echo Loops & Per-Request Caching**: Tracks `synchronizedValue` so incoming messages do not re-broadcast back, and prefixes keys as `broadcast--${name}` inside `ServerStorage`.

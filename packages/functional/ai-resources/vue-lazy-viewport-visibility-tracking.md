@@ -20,13 +20,17 @@ import { useLazyItemByMarginRef } from '@dxtmisha/functional'
 const targetEl = ref<HTMLElement>()
 
 // Shares one IntersectionObserver per `rootMargin` (default: '128px 0px')
-const { lazyItemStatus, lazyItem, removeLazyItem } = useLazyItemByMarginRef(targetEl, '200px 0px')
+const lazy = useLazyItemByMarginRef(targetEl, '200px 0px')
+const { lazyItemStatus, removeLazyItem } = lazy
 
 // Read reactive visibility boolean (`true` immediately in SSR / unsupported browsers)
 lazyItemStatus.value
 
-// Optional: access ratio, entry, or stop ONLY this registration early
-lazyItem?.ratio.value
+// Optional, after mount (in a handler or computed): ratio and entry.
+// `lazyItem` is a getter, so never destructure it (it is `undefined` before mount)
+const readRatio = (): number | undefined => lazy.lazyItem?.ratio.value
+
+// Optional: stop ONLY this registration early
 removeLazyItem()
 ```
 
@@ -46,8 +50,9 @@ const lazy = useLazyRef({ rootMargin: '128px 0px', threshold: 0.25 })
 // Returns an independent `ShallowRef<boolean>` for this registration
 const isVisible = lazy.addLazyItem(cardEl)
 
-// Inspect `{ status, ratio, entry, stopWatch }` for a specific registration
-const details = lazy.getItem(cardEl.value, isVisible)
+// Inspect `{ status, ratio, entry, stopWatch }` for a specific registration.
+// Call after mount: before it `cardEl.value` is empty and the result is `undefined`
+const getDetails = () => lazy.getItem(cardEl.value, isVisible)
 
 // Cleanup: `removeLazyItem(el)` removes ALL registrations for `el`;
 // `disconnectLazy()` disconnects the entire IntersectionObserver

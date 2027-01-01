@@ -35,6 +35,18 @@ Geo.setTimezone(-420)
 const tz = Geo.getTimezoneFormat() // '+07:00'
 ```
 
+### Region, season and time of day
+
+Read these from the current country instead of keeping own lookup tables (the same methods exist on `GeoInstance`).
+
+| Method | Returns |
+| :--- | :--- |
+| `Geo.getRegion()` | `GeoRegion`, world region |
+| `Geo.getHemisphere()` / `Geo.isSouthernHemisphere()` | `'north' \| 'south'` / `boolean` |
+| `Geo.getClimate()` | `GeoClimate`, climatic belt |
+| `Geo.getSeason(date?)` | `'winter' \| 'spring' \| 'summer' \| 'autumn'`, inverted in the southern hemisphere |
+| `Geo.getTimeOfDay(date?)` | `'morning' \| 'day' \| 'evening' \| 'night'` |
+
 ---
 
 ## 2. Locale-Aware Formatting (`GeoIntl`)
@@ -113,7 +125,7 @@ import { GeoPhone } from '@dxtmisha/functional-basic'
 // Parse & format a full or in-progress phone number
 const info = GeoPhone.getByPhone('+84901234567') // { item: GeoPhoneMap, phone: '901234567' }
 const formatted = GeoPhone.getByPhoneFull('84901234567')
-// { full: '84901234567', format: '+84 90 123 45 67', e164: '+84901234567', digits: '84901234567', ... }
+// { full: '84901234567', format: '+84-90-1234-567', e164: '+84901234567', digits: '84901234567', ... }
 
 // Pass isPartial = true for live input masking of incomplete numbers
 const typing = GeoPhone.getByPhoneFull('84901', true)

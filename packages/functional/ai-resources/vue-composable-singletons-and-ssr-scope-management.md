@@ -67,7 +67,8 @@ const item = executeUseLocal((initialFilter = '') => {
   return { filter, service }
 })
 
-// Wrap in an exported function so IDEs/editors treat it as a function (for auto-import, JSDoc, and call hints)
+// Wrap in an exported function so IDEs/editors treat it as a function (for auto-import, JSDoc, and call hints).
+// Arguments are used only when the instance is created; later calls return the cached one and ignore them
 export const useUsersStore = (initialFilter?: string) => item(initialFilter)
 
 const store = useUsersStore('admin')

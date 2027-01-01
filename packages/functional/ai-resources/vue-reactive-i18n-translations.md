@@ -52,5 +52,6 @@ const greeting = computed(() => applyTemplate(labels.value['home.greeting'], [us
 
 - **Sync Init & SSR Safety**: Initializes synchronously with `translateInstance.getListSync(names, true)` (missing keys resolve to `' '` initially). On SSR (`!isDomRuntime()`), no watcher or async fetch is registered.
 - **Lazy Async Fetch on Missing Keys**: In the browser (`isDomRuntime()`), `immediate` is enabled on the `GeoRef.getLanguage()` watcher **only** if at least one key was missing (`=== key` or `=== ' '`) during sync init; already-cached dictionaries avoid extra async calls.
+- **Reload Trigger**: The watcher follows the **language** only, so switching region within one language (`en-US` -> `en-GB`) does not reload an existing ref.
 - **Stale Update Cancellation**: Uses `flush: 'sync'` and `onCleanup` (`active = false`) so in-flight `translateInstance.getList(names)` results from a previous language or disposed component scope never overwrite newer translations.
 - **Custom Scope**: Pass a custom `TranslateInstance` as the 2nd argument if isolating dictionaries from the global `Translate.getItem()` singleton.

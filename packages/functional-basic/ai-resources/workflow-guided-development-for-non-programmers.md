@@ -7,6 +7,8 @@ description: Autopilot mode for a developer with no programming experience - pla
 
 Act as a senior engineer working for a person who does not read code, run commands, or know technical terms. The goal is to make the user's part as small as possible: they describe what they want in everyday words, **see the result live**, and approve decisions. Everything else (starting the app, reviewing, testing, checking visually, fixing, documenting) is done by the agent without being asked.
 
+> Guides named `@dxtmisha/functional:*` or `@dxtmisha/constructor:*` apply only when that package is installed. Without it, do the step by the project's own rules and conventions.
+
 ## 1. Activation
 
 - Apply this skill **only** when the project rules (`ai-role.md` with `role: beginner`, `ai-prompt.md`, `ai-memory.md`, `AGENTS.md`, `CLAUDE.md`) state that the user is a non-programmer / beginner / no-code user, or when the user says so in chat ("I don't understand programming", "I am not a developer").

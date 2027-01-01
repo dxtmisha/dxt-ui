@@ -272,7 +272,7 @@ Coverage lives in Tier 2 test stories and in the necessary Tier 1 stories; do no
 - Test every value variant of polymorphic props. For example, in `Image`:
   - `value`: icon name string, `icon:...` prefix, Material icon string, custom SVG icon string, custom registered icon with sub-elements (`icon-3`), `la-...` flag, `flag-...` flag, image path/import, `image:...` prefix, `url(...)`, `color(...)`, `#hex` color, `rgb(...)` color, `linear-gradient(...)`, `.pdf` URL, `File` (PNG/SVG/PDF), `Uint8Array`, `ArrayBuffer`.
   - Responsive/source props: `srcset` (string & object map), `picture` (array of breakpoints & media query object map), `url` base prefix.
-  - Sizing & positioning props: `size` (`contain`, `cover`, percentage, px), `x`, `y`, `coordinator` (`[top, right, bottom, left]`), `adaptive`, `AdaptiveGroup`, `objectWidth`, `objectHeight`.
+  - Sizing & positioning props: `size` (`contain`, `cover`, percentage, px), `x`, `y`, `coordinator` (`[top, right, bottom, left]`), `adaptive`, `adaptiveGroup`, `objectWidth`, `objectHeight`.
   - Performance & accessibility props: `tagImg`, `lazy`, `preloadOffset`, `decoding` (`sync`, `async`, `auto`), `fetchPriority` (`high`, `low`, `auto`), `alt`.
   - State & behavior props: `turn`, `disabled`, `hide`, `static`, `selected`, `loading`, `readonly`, `isSkeleton`, etc.
 
