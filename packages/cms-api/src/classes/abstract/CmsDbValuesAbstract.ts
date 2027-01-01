@@ -1,3 +1,4 @@
+import type { InferInsertModel } from 'drizzle-orm'
 import {
   ErrorCenterThrow,
   hasKey,
@@ -28,16 +29,16 @@ export abstract class CmsDbValuesAbstract<
    * @param input Optional entity creation payload / Необязательные данные для создания записи
    * @returns Validated Drizzle insert payload / Валидированные поля для вставки
    */
-  buildCreateValues<TInput extends object = Partial<TTable['$inferInsert']>>(
+  buildCreateValues<TInput extends object = Partial<InferInsertModel<TTable>>>(
     input?: TInput
-  ): Partial<TTable['$inferInsert']> {
+  ): Partial<InferInsertModel<TTable>> {
     const validators = this.getCreateValidators()
     const values = this.resolveValues(
       input,
       this.getTableColumns(),
       this.getForbiddenCreateColumns(),
       validators
-    ) as Partial<TTable['$inferInsert']>
+    ) as Partial<InferInsertModel<TTable>>
 
     this.validateRequiredValues(
       values,
@@ -55,16 +56,16 @@ export abstract class CmsDbValuesAbstract<
    * @param input Optional partial entity update payload / Необязательные частичные данные для обновления записи
    * @returns Validated partial Drizzle update payload / Валидированные поля для обновления
    */
-  buildUpdateValues<TInput extends object = Partial<TTable['$inferInsert']>>(
+  buildUpdateValues<TInput extends object = Partial<InferInsertModel<TTable>>>(
     input?: TInput
-  ): Partial<TTable['$inferInsert']> {
+  ): Partial<InferInsertModel<TTable>> {
     return this.processUpdateValues(
       this.resolveValues(
         input,
         this.getTableColumns(),
         this.getForbiddenUpdateColumns(),
         this.getUpdateValidators()
-      ) as Partial<TTable['$inferInsert']>
+      ) as Partial<InferInsertModel<TTable>>
     )
   }
 
@@ -128,8 +129,8 @@ export abstract class CmsDbValuesAbstract<
    * @returns Final Drizzle insert payload / Итоговые поля для вставки
    */
   protected processCreateValues(
-    values: Partial<TTable['$inferInsert']>
-  ): Partial<TTable['$inferInsert']> {
+    values: Partial<InferInsertModel<TTable>>
+  ): Partial<InferInsertModel<TTable>> {
     return values
   }
 
@@ -141,8 +142,8 @@ export abstract class CmsDbValuesAbstract<
    * @returns Final Drizzle update payload / Итоговые поля для обновления
    */
   protected processUpdateValues(
-    values: Partial<TTable['$inferInsert']>
-  ): Partial<TTable['$inferInsert']> {
+    values: Partial<InferInsertModel<TTable>>
+  ): Partial<InferInsertModel<TTable>> {
     return values
   }
 

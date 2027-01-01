@@ -1,7 +1,7 @@
 {
   "name": "@dxtmisha/constructor",
   "private": false,
-  "version": "2.5.0",
+  "version": "2.6.0",
   "type": "module",
   "description": "Class-based Vue 3 component constructors, state logic engines, and ARIA accessibility controllers for DXT UI design system",
   "keywords": [
@@ -986,6 +986,54 @@
     "./MapControlSearch": {
       "types": "./dist/constructors/MapControlSearch/index.d.ts",
       "default": "./dist/mapControlSearch.js"
+    },
+    "./ChatDivider": {
+      "types": "./dist/constructors/ChatDivider/index.d.ts",
+      "default": "./dist/chatDivider.js"
+    },
+    "./ChatList": {
+      "types": "./dist/constructors/ChatList/index.d.ts",
+      "default": "./dist/chatList.js"
+    },
+    "./ChatListItem": {
+      "types": "./dist/constructors/ChatListItem/index.d.ts",
+      "default": "./dist/chatListItem.js"
+    },
+    "./ChatReactions": {
+      "types": "./dist/constructors/ChatReactions/index.d.ts",
+      "default": "./dist/chatReactions.js"
+    },
+    "./Comment": {
+      "types": "./dist/constructors/Comment/index.d.ts",
+      "default": "./dist/comment.js"
+    },
+    "./CommentList": {
+      "types": "./dist/constructors/CommentList/index.d.ts",
+      "default": "./dist/commentList.js"
+    },
+    "./NotificationItem": {
+      "types": "./dist/constructors/NotificationItem/index.d.ts",
+      "default": "./dist/notificationItem.js"
+    },
+    "./NotificationList": {
+      "types": "./dist/constructors/NotificationList/index.d.ts",
+      "default": "./dist/notificationList.js"
+    },
+    "./PageMain": {
+      "types": "./dist/constructors/PageMain/index.d.ts",
+      "default": "./dist/pageMain.js"
+    },
+    "./Footer": {
+      "types": "./dist/constructors/Footer/index.d.ts",
+      "default": "./dist/footer.js"
+    },
+    "./SocialItem": {
+      "types": "./dist/constructors/SocialItem/index.d.ts",
+      "default": "./dist/socialItem.js"
+    },
+    "./SocialList": {
+      "types": "./dist/constructors/SocialList/index.d.ts",
+      "default": "./dist/socialList.js"
     }
   },
   "buildOptions": {
@@ -998,11 +1046,11 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "@dxtmisha/functional": ">=2.8.0",
-    "@dxtmisha/functional-basic": ">=2.6.0",
+    "@dxtmisha/functional": ">=2.9.0",
+    "@dxtmisha/functional-basic": ">=2.7.0",
     "@dxtmisha/maps": ">=0.2.0",
-    "@dxtmisha/media": ">=1.2.0",
-    "@dxtmisha/styles": ">=1.2.0",
+    "@dxtmisha/media": ">=1.3.0",
+    "@dxtmisha/styles": ">=1.3.0",
     "@dxtmisha/video": ">=0.1.0",
     "magic-string": ">=1.4.5",
     "rollup": ">=4.70.0",

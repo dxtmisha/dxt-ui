@@ -1,0 +1,59 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as Comment from './D1Comment.stories'
+import {CommentWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={Comment}/>
+<StorybookMain
+    name={CommentWikiStorybook.getName()}
+    description={CommentWikiStorybook.getDescription()}
+    story={Comment.Comment}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'Comment'} type={'comment'}/>
+
+<StorybookDescriptions componentName={'Comment'} type={'rating'}/>
+<Canvas of={Comment.CommentRating}/>
+
+<StorybookDescriptions componentName={'Comment'} type={'actions'}/>
+<Canvas of={Comment.CommentActions}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'Comment'} type={'event.like'}/>
+<Canvas of={Comment.CommentEventLike}/>
+
+<StorybookDescriptions componentName={'Comment'} type={'event.reply'}/>
+<Canvas of={Comment.CommentEventReply}/>
+
+<StorybookDescriptions componentName={'Comment'} type={'event.edit'}/>
+<Canvas of={Comment.CommentEventEdit}/>
+
+<StorybookDescriptions componentName={'Comment'} type={'event.remove'}/>
+<Canvas of={Comment.CommentEventRemove}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+<StorybookDescriptions componentName={'Comment'} type={'slots'}/>
+<Canvas of={Comment.CommentSlots}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

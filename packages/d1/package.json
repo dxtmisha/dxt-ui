@@ -1,7 +1,7 @@
 {
   "name": "@dxtmisha/d1",
   "private": false,
-  "version": "0.122.0",
+  "version": "0.123.0",
   "type": "module",
   "description": "Vue 3 design system component library (DXT-UI D1) with comprehensive UI components, design tokens, SCSS mixins, and Vite plugin",
   "keywords": [
@@ -63,6 +63,7 @@
     "ai-resources/",
     "ai-screenshot/",
     "dist/",
+    "licenses/",
     "src/styles",
     "ai-description.md",
     "ai-doc.md",
@@ -997,6 +998,54 @@
     "./D1InputFile": {
       "types": "./dist/library/D1InputFile.d.ts",
       "default": "./dist/library/D1InputFile.js"
+    },
+    "./D1ChatListItem": {
+      "types": "./dist/library/D1ChatListItem.d.ts",
+      "default": "./dist/library/D1ChatListItem.js"
+    },
+    "./D1ChatList": {
+      "types": "./dist/library/D1ChatList.d.ts",
+      "default": "./dist/library/D1ChatList.js"
+    },
+    "./D1Comment": {
+      "types": "./dist/library/D1Comment.d.ts",
+      "default": "./dist/library/D1Comment.js"
+    },
+    "./D1CommentList": {
+      "types": "./dist/library/D1CommentList.d.ts",
+      "default": "./dist/library/D1CommentList.js"
+    },
+    "./D1NotificationItem": {
+      "types": "./dist/library/D1NotificationItem.d.ts",
+      "default": "./dist/library/D1NotificationItem.js"
+    },
+    "./D1NotificationList": {
+      "types": "./dist/library/D1NotificationList.d.ts",
+      "default": "./dist/library/D1NotificationList.js"
+    },
+    "./D1ChatDivider": {
+      "types": "./dist/library/D1ChatDivider.d.ts",
+      "default": "./dist/library/D1ChatDivider.js"
+    },
+    "./D1ChatReactions": {
+      "types": "./dist/library/D1ChatReactions.d.ts",
+      "default": "./dist/library/D1ChatReactions.js"
+    },
+    "./D1PageMain": {
+      "types": "./dist/library/D1PageMain.d.ts",
+      "default": "./dist/library/D1PageMain.js"
+    },
+    "./D1Footer": {
+      "types": "./dist/library/D1Footer.d.ts",
+      "default": "./dist/library/D1Footer.js"
+    },
+    "./D1SocialItem": {
+      "types": "./dist/library/D1SocialItem.d.ts",
+      "default": "./dist/library/D1SocialItem.js"
+    },
+    "./D1SocialList": {
+      "types": "./dist/library/D1SocialList.d.ts",
+      "default": "./dist/library/D1SocialList.js"
     }
   },
   "buildOptions": {
@@ -1009,12 +1058,12 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "@dxtmisha/constructor": ">=2.5.0",
-    "@dxtmisha/functional": ">=2.8.0",
-    "@dxtmisha/functional-basic": ">=2.6.0",
+    "@dxtmisha/constructor": ">=2.6.0",
+    "@dxtmisha/functional": ">=2.9.0",
+    "@dxtmisha/functional-basic": ">=2.7.0",
     "@dxtmisha/maps": ">=0.2.0",
-    "@dxtmisha/media": ">=1.2.0",
-    "@dxtmisha/styles": ">=1.2.0",
+    "@dxtmisha/media": ">=1.3.0",
+    "@dxtmisha/styles": ">=1.3.0",
     "@dxtmisha/video": ">=0.1.0",
     "vue": ">=3.5.47"
   },

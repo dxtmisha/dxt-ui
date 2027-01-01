@@ -1,0 +1,74 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ChatDivider;
+
+@include ui.initDesignBasic('d1.chatDivider') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ChatDivider.mixinChatDivider;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-chatDivider-borderWidth: var(--d1-sys-spacing-outline);
+    
+    gap: var(--d1-sys-spacing-sm);
+    
+    @include ui.paddingY(#{var(--d1-sys-spacing-xs)});
+    
+    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+    
+    &::before {
+      content: ' ';
+      min-width: var(--d1-ref-spacing-4);
+      
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    }
+    
+    &::after {
+      content: ' ';
+      min-width: var(--d1-ref-spacing-4);
+      
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    }
+    
+    &__label {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+    }
+    
+    &--type {
+      &--unread {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
+        @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+        
+        &::before {
+          content: ' ';
+          @include ui.borderOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.borderColor('init');
+          @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
+        }
+        
+        &::after {
+          content: ' ';
+          @include ui.borderOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.borderColor('init');
+          @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
+        }
+      }
+    }
+    
+    &:empty {
+      gap: 0;
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

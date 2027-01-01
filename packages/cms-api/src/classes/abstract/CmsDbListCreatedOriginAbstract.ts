@@ -1,6 +1,7 @@
 import {
   eq,
-  type SQL
+  type SQL,
+  type InferSelectModel
 } from 'drizzle-orm'
 
 import { CmsDbListSystemStatusAbstract } from './CmsDbListSystemStatusAbstract'
@@ -20,7 +21,7 @@ export abstract class CmsDbListCreatedOriginAbstract<
   TTable extends CmsIdTable = CmsIdTable,
   TData extends CmsDbCreatedOriginData = CmsDbCreatedOriginData,
   TItem extends CmsDbCreatedOriginAbstract<TTable, TData> = CmsDbCreatedOriginAbstract<TTable, TData>,
-  TListRow extends object = TTable['$inferSelect']
+  TListRow extends object = InferSelectModel<TTable>
 > extends CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow> {
   /** Active normalized `createdOrigin` filter for list queries, or undefined when unfiltered / Активный нормализованный фильтр `createdOrigin` или undefined без фильтрации */
   protected createdOrigin?: string

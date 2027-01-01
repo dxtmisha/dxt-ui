@@ -1,0 +1,22 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as PageMain;
+
+@include ui.initDesignBasic('d1.pageMain') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include PageMain.mixinPageMain;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-pageMain-paddingX: var(--d1-layout-paddingX);
+    --d1-pageMain-paddingY: var(--d1-layout-paddingY);
+    --d1-pageMain-gap: var(--d1-layout-gapY);
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

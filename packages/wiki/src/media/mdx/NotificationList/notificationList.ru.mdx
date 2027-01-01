@@ -1,0 +1,23 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `NotificationList` выводит строки `NotificationItem` с шапкой. Данные он не меняет: обновляйте `list` по его событиям.
+
+**Основные возможности:**
+
+- **Шапка:** заголовок и кнопка «прочитать все», видимая пока есть непрочитанные
+- **События:** `select`, `remove`, `readAll`
+- **Пустое состояние:** `textNotificationEmpty` или слот `empty`
+
+**Где применяется:**
+
+- Выпадающая панель уведомлений
+- Страница уведомлений в личном кабинете
+
+<Source
+    code={`
+<template>
+  <NotificationList :list="notifications" @select="open" @remove="dismiss" @read-all="readAll"/>
+</template>
+  `}
+    language="html"
+/>

@@ -87,6 +87,11 @@ export class TextInclude {
     return this.get('textActions')
   }
 
+  /** Add reaction text / Текст добавления реакции */
+  get addReaction(): string | undefined {
+    return this.get('textAddReaction')
+  }
+
   /** Add to cart text / Текст добавления в корзину */
   get addToCart(): string | undefined {
     return this.get('textAddToCart')
@@ -162,6 +167,11 @@ export class TextInclude {
     return this.get('textChat')
   }
 
+  /** Empty conversation list text / Текст пустого списка диалогов */
+  get chatEmpty(): string | undefined {
+    return this.get('textChatEmpty')
+  }
+
   /** Chat input placeholder and label / Плейсхолдер и подпись поля ввода чата */
   get chatInput(): string | undefined {
     return this.get('textChatInput')
@@ -195,6 +205,11 @@ export class TextInclude {
   /** Code sample text / Текст блока кода */
   get codeSample(): string | undefined {
     return this.get('textCodeSample')
+  }
+
+  /** Empty comment list text / Текст пустого списка комментариев */
+  get commentEmpty(): string | undefined {
+    return this.get('textCommentEmpty')
   }
 
   /** Completed status text / Текст завершённого состояния */
@@ -442,6 +457,11 @@ export class TextInclude {
     return this.get('textMapType')
   }
 
+  /** Mark all as read text / Текст отметки всех как прочитанных */
+  get markAllRead(): string | undefined {
+    return this.get('textMarkAllRead')
+  }
+
   /** Maximum text / Текст максимума */
   get max(): string | undefined {
     return this.get('textMax')
@@ -505,6 +525,11 @@ export class TextInclude {
   /** Nothing found text / Текст о том, что ничего не найдено */
   get notFound(): string | undefined {
     return this.get('textNotFound')
+  }
+
+  /** Empty notification list text / Текст пустого списка уведомлений */
+  get notificationEmpty(): string | undefined {
+    return this.get('textNotificationEmpty')
   }
 
   /** Notifications text / Текст уведомлений */
@@ -693,6 +718,16 @@ export class TextInclude {
 
   get unavailable(): string | undefined {
     return this.get('textUnavailable')
+  }
+
+  /** Unread state text / Текст непрочитанного состояния */
+  get unread(): string | undefined {
+    return this.get('textUnread')
+  }
+
+  /** Unread messages text / Текст новых сообщений */
+  get unreadMessages(): string | undefined {
+    return this.get('textUnreadMessages')
   }
 
   /** Upload success text / Текст успешной загрузки */

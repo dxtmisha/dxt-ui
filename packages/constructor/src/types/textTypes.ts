@@ -3,6 +3,7 @@ export type TextValue = string | (() => string) | undefined
 
 /** List of available text indexes / Список доступных индексов текста */
 export type TextIndex = 'actions'
+  | 'addReaction'
   | 'addToCart'
   | 'allDay'
   | 'am'
@@ -18,6 +19,7 @@ export type TextIndex = 'actions'
   | 'chart'
   | 'chartLegend'
   | 'chat'
+  | 'chatEmpty'
   | 'chatInput'
   | 'chatScrollBottom'
   | 'chatThinking'
@@ -25,6 +27,7 @@ export type TextIndex = 'actions'
   | 'clock'
   | 'close'
   | 'codeSample'
+  | 'commentEmpty'
   | 'completed'
   | 'confirm'
   | 'copiedClipboard'
@@ -74,6 +77,7 @@ export type TextIndex = 'actions'
   | 'mapSearch'
   | 'mapTerrain'
   | 'mapType'
+  | 'markAllRead'
   | 'max'
   | 'min'
   | 'minute'
@@ -87,6 +91,7 @@ export type TextIndex = 'actions'
   | 'noData'
   | 'noEvents'
   | 'notFound'
+  | 'notificationEmpty'
   | 'notifications'
   | 'ok'
   | 'page'
@@ -125,6 +130,8 @@ export type TextIndex = 'actions'
   | 'thumbnails'
   | 'today'
   | 'unavailable'
+  | 'unread'
+  | 'unreadMessages'
   | 'uploadSuccess'
   | 'video'
   | 'videoEmpty'
@@ -157,6 +164,12 @@ export type TextList = Record<TextIndex, TextValue>
 export type TextActionsPropsInclude = {
   /** Actions text/ Текст действий */
   textActions?: TextValue
+}
+
+/** Interface for including add reaction text / Интерфейс для включения текста добавления реакции */
+export type TextAddReactionPropsInclude = {
+  /** Add reaction text / Текст добавления реакции */
+  textAddReaction?: TextValue
 }
 
 /** Interface for including add-to-cart text / Интерфейс для включения текста добавления в корзину */
@@ -252,6 +265,12 @@ export type TextChatPropsInclude = {
   textChat?: TextValue
 }
 
+/** Interface for including empty conversation list text / Интерфейс для включения текста пустого списка диалогов */
+export type TextChatEmptyPropsInclude = {
+  /** Empty conversation list text / Текст пустого списка диалогов */
+  textChatEmpty?: TextValue
+}
+
 /** Interface for including chat input text / Интерфейс для включения текста поля ввода чата */
 export type TextChatInputPropsInclude = {
   /** Placeholder and accessible label of chat input / Плейсхолдер и доступная подпись поля ввода чата */
@@ -292,6 +311,12 @@ export type TextClosePropsInclude = {
 export type TextCodeSamplePropsInclude = {
   /** Accessible name of a code block/ Доступное имя блока кода */
   textCodeSample?: TextValue
+}
+
+/** Interface for including empty comment list text / Интерфейс для включения текста пустого списка комментариев */
+export type TextCommentEmptyPropsInclude = {
+  /** Empty comment list text / Текст пустого списка комментариев */
+  textCommentEmpty?: TextValue
 }
 
 /** Interface for including completed status text/ Интерфейс для включения текста завершённого состояния */
@@ -591,6 +616,12 @@ export type TextMapTypePropsInclude = {
   textMapType?: TextValue
 }
 
+/** Interface for including mark all as read text / Интерфейс для включения текста отметки всех как прочитанных */
+export type TextMarkAllReadPropsInclude = {
+  /** Mark all as read text / Текст отметки всех как прочитанных */
+  textMarkAllRead?: TextValue
+}
+
 /** Interface for including maximum text / Интерфейс для включения текста максимума */
 export type TextMaxPropsInclude = {
   /** Maximum text / Текст максимума */
@@ -667,6 +698,12 @@ export type TextNoEventsPropsInclude = {
 export type TextNotFoundPropsInclude = {
   /** Nothing found text/ Текст о том, что ничего не найдено */
   textNotFound?: TextValue
+}
+
+/** Interface for including empty notification list text / Интерфейс для включения текста пустого списка уведомлений */
+export type TextNotificationEmptyPropsInclude = {
+  /** Empty notification list text / Текст пустого списка уведомлений */
+  textNotificationEmpty?: TextValue
 }
 
 /** Interface for including notifications text/ Интерфейс для включения текста уведомлений */
@@ -897,6 +934,18 @@ export type TextUnavailablePropsInclude = {
   textUnavailable?: TextValue
 }
 
+/** Interface for including unread state text / Интерфейс для включения текста непрочитанного состояния */
+export type TextUnreadPropsInclude = {
+  /** Unread state text / Текст непрочитанного состояния */
+  textUnread?: TextValue
+}
+
+/** Interface for including unread messages text / Интерфейс для включения текста новых сообщений */
+export type TextUnreadMessagesPropsInclude = {
+  /** Unread messages text / Текст новых сообщений */
+  textUnreadMessages?: TextValue
+}
+
 /** Interface for including upload success text/ Интерфейс для включения текста успешной загрузки */
 export type TextUploadSuccessPropsInclude = {
   /** Upload success text/ Текст успешной загрузки */
@@ -1033,6 +1082,7 @@ export type TextZoomResetPropsInclude = {
 
 /** Type for including all text properties/ Тип для включения всех текстовых свойств */
 export type TextAllPropsInclude = TextActionsPropsInclude
+  & TextAddReactionPropsInclude
   & TextAddToCartPropsInclude
   & TextAllDayPropsInclude
   & TextAmPropsInclude
@@ -1047,6 +1097,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextCharacterWordsPropsInclude
   & TextChartLegendPropsInclude
   & TextChartPropsInclude
+  & TextChatEmptyPropsInclude
   & TextChatInputPropsInclude
   & TextChatPropsInclude
   & TextChatScrollBottomPropsInclude
@@ -1055,6 +1106,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextClockPropsInclude
   & TextClosePropsInclude
   & TextCodeSamplePropsInclude
+  & TextCommentEmptyPropsInclude
   & TextCompletedPropsInclude
   & TextConfirmPropsInclude
   & TextCopiedClipboardPropsInclude
@@ -1104,6 +1156,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextMapSearchPropsInclude
   & TextMapTerrainPropsInclude
   & TextMapTypePropsInclude
+  & TextMarkAllReadPropsInclude
   & TextMaxPropsInclude
   & TextMinPropsInclude
   & TextMinutePropsInclude
@@ -1117,6 +1170,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextNoDataPropsInclude
   & TextNoEventsPropsInclude
   & TextNotFoundPropsInclude
+  & TextNotificationEmptyPropsInclude
   & TextNotificationsPropsInclude
   & TextOkPropsInclude
   & TextPagePropsInclude
@@ -1155,6 +1209,8 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextThumbnailsPropsInclude
   & TextTodayPropsInclude
   & TextUnavailablePropsInclude
+  & TextUnreadPropsInclude
+  & TextUnreadMessagesPropsInclude
   & TextUploadSuccessPropsInclude
   & TextVideoEmptyPropsInclude
   & TextVideoErrorPropsInclude

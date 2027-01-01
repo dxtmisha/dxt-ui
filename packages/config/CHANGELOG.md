@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.2] - 2027-01-01
+
+### Changed
+- Removed empty placeholder sections and files.
+- **Dependencies**: Updated `@dxtmisha/functional-basic` (`>=2.7.0`).
+
 ## [0.1.1] - 2026-12-19
 
 ### Changed

@@ -9,6 +9,7 @@ import { browserslistToTargets } from 'lightningcss'
 
 import { getLibraryEntries } from '../functions/getLibraryEntries.js'
 import { vitePluginLibrary } from '../functions/vitePluginLibrary.js'
+import { vitePluginLicenses } from '../functions/vitePluginLicenses.js'
 import { vitePluginStyle } from '../functions/vitePluginStyle.js'
 
 // https://vite.dev/config/
@@ -101,6 +102,7 @@ export const viteBasicBase = ({
 
   const plugins = [
     ...pluginsOption,
+    vitePluginLicenses(),
     dts({
       clearPureImport: true,
       copyDtsFiles: true,

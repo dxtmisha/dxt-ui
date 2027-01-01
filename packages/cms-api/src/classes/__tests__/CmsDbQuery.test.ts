@@ -6,7 +6,6 @@ import { ErrorCenter, ErrorCenterError } from '@dxtmisha/functional-basic'
 import { registerCmsErrorCauses } from '../../functions/registerCmsErrorCauses'
 import { CMS_DB_ERROR_GROUP } from '../../media/errors/cmsDbErrorCauseList'
 import { CMS_PERMISSION_ERROR_GROUP } from '../../media/errors/cmsPermissionErrorCauseList'
-import { cmsSchema } from '../../media/schema/cmsSchema'
 import { permissions } from '../../media/schema/permissions'
 import { rolePermissions } from '../../media/schema/rolePermissions'
 import type { CmsDbExecutor, CmsPermission } from '../../types/cmsDbTypes'
@@ -156,7 +155,7 @@ describe('CmsDbQuery', () => {
   })
 
   describe('create', () => {
-    it('creates a postgres client and wraps it with Drizzle cmsSchema', () => {
+    it('creates a postgres client and wraps it with Drizzle', () => {
       const mockClient = { end: vi.fn() }
       const mockDb = { query: {} }
       postgresMock.mockReturnValue(mockClient)
@@ -166,7 +165,7 @@ describe('CmsDbQuery', () => {
       const db = CmsDbQuery.create(uri)
 
       expect(postgresMock).toHaveBeenCalledWith(uri)
-      expect(drizzleMock).toHaveBeenCalledWith(mockClient, { schema: cmsSchema })
+      expect(drizzleMock).toHaveBeenCalledWith({ client: mockClient })
       expect(db).toBe(mockDb)
     })
 

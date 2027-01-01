@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.4.1] - 2027-01-01
+
+### Changed
+- **Dependencies**: Updated `@microsoft/api-extractor` to `^7.61.3`.
+
 ## [1.4.0] - 2026-12-08
 
 ### Added

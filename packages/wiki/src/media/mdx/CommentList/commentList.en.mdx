@@ -1,0 +1,23 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `CommentList` component renders a tree of `Comment` items as semantic lists.
+
+**Key features:**
+
+- **Tree:** each item may have `replies`
+- **Depth:** replies deeper than `maxDepth` stay on the last level
+- **Events:** `like`, `reply`, `edit`, `remove` of any level
+
+**Common use cases:**
+
+- Review block of a product page
+- Discussion under a publication
+
+<Source
+    code={`
+<template>
+  <CommentList :list="comments" :max-depth="2" aria-label="Reviews" @like="onLike" @reply="onReply"/>
+</template>
+  `}
+    language="html"
+/>

@@ -1,0 +1,39 @@
+{
+  "main": "{d.chatDivider}",
+  "gap": "{sys.spacing.sm}",
+  "paddingY": "{sys.spacing.xs}",
+  "borderWidth": "{sys.spacing.outline}",
+  "color": "{sys.palette.onSurface}",
+  "color-opacity": "{sys.opacity.surface.medium}",
+  "before": {
+    "min-width": "{ref.spacing.4}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}"
+  },
+  "after": {
+    "min-width": "{ref.spacing.4}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}"
+  },
+  "#label": {
+    "link|font": "{font.labelSmall}"
+  },
+  "&:empty": {
+    "gap": "0"
+  },
+  "~type": {
+    "unread": {
+      "palette-color": "{sys.palette.primary}",
+      "color-opacity": "{sys.opacity.primary.high}",
+      "before": {
+        "palette-border": "{sys.palette.primary}",
+        "border-opacity": "{sys.opacity.primary.high}"
+      },
+      "after": {
+        "palette-border": "{sys.palette.primary}",
+        "border-opacity": "{sys.opacity.primary.high}"
+      }
+    }
+  },
+  "@@palette": "{palette}"
+}

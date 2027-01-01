@@ -2,6 +2,7 @@ import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { viteSingleFile } from 'vite-plugin-singlefile'
+import { vitePluginLicenses } from '../functions/vitePluginLicenses.js'
 
 // https://vite.dev/config/
 export const viteFigma = (
@@ -18,7 +19,7 @@ export const viteFigma = (
   switch (mode) {
     case 'ui':
       return {
-        plugins: [vue(), ...plugins, viteSingleFile()],
+        plugins: [vue(), ...plugins, viteSingleFile(), vitePluginLicenses('html')],
         build: {
           target: 'es2017',
           emptyOutDir: !isWatch
@@ -26,6 +27,7 @@ export const viteFigma = (
       }
     case 'code':
       return {
+        plugins: [vitePluginLicenses('code')],
         build: {
           target: 'es2017',
           emptyOutDir: false,

@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.0] - 2027-01-01
+
+### Added
+- `classBinding` option for generated style properties.
+- User role file (`ai-role.md`) rules in the global prompt templates.
+
+### Changed
+- Constructor templates use `createLogic()` and `getRootBindings()` (requires `@dxtmisha/functional` `>=2.9.0`).
+- Generated AI demo slots declare only the slot properties they use.
+- **Dependencies**: Updated `@dxtmisha/ai` (`>=0.1.2`), `@dxtmisha/config` (`>=0.1.2`), `@dxtmisha/functional-basic` (`>=2.7.0`), `@dxtmisha/media` (`>=1.3.0`), and `@dxtmisha/wiki` (`>=1.8.0`).
+
+### Fixed
+- Missing optional packages (`puppeteer`, `@napi-rs/canvas`) are reported with installation guidance and no longer break builds.
+- Storybook `play` `step()` detection no longer matches attributes such as `aria-current="step"`.
+
 ## [2.0.1] - 2026-12-19
 
 ### Changed

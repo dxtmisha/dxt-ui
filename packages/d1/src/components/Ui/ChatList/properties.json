@@ -1,0 +1,13 @@
+{
+  "main": "{d.chatList}",
+  "#list": {
+    "gap": "{sys.spacing.x}"
+  },
+  "#empty": {
+    "paddingY": "{sys.spacing.xl}",
+    "paddingX": "{sys.spacing.md}",
+    "link|font": "{font.bodyMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  }
+}

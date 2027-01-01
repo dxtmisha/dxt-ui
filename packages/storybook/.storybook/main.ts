@@ -1,8 +1,11 @@
 import type { StorybookConfig } from '@storybook/vue3-vite'
 
-import { mergeConfig } from 'vite'
+import { mergeConfig, type Plugin } from 'vite'
+import { vitePluginLicenses } from '@dxtmisha/configuration/vitePluginLicenses'
 import DefineRender from '@vue-macros/define-render/vite'
-import { dirname } from 'path'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
 
 import { fileURLToPath } from 'url'
 
@@ -10,11 +13,42 @@ import { fileURLToPath } from 'url'
  * This function is used to resolve the absolute path of a package.
  * It is needed in projects that use Yarn PnP or are set up within a monorepo.
  */
-function getAbsolutePath(value: string): any {
+function getAbsolutePath(value: string): string {
   return dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)))
 }
 
+/** Supplement Vite's preview report with prebuilt manager and accessibility notices. */
+const storybookNotices: Plugin = {
+  name: 'storybook-notices',
+  apply: 'build',
+  /** Resolve axe-core from the accessibility addon so source links follow its actual version. */
+  generateBundle(): void {
+    const resolveAddon = createRequire(import.meta.resolve('@storybook/addon-a11y/package.json'))
+    const directory = dirname(resolveAddon.resolve('axe-core/package.json'))
+    const { version }: { version: string } = resolveAddon('axe-core/package.json')
+    const source = readFileSync(join(directory, 'axe.js'), 'utf8')
+    const header = source.match(/^\/\*![\s\S]*?\*\//)?.[0]
+    if (!header) {
+      return this.error('Missing axe-core copyright notice')
+    }
+
+    this.emitFile({
+      type: 'asset',
+      fileName: 'licenses/STORYBOOK-NOTICES.txt',
+      source: [
+        readFileSync(new URL('./REACT.txt', import.meta.url), 'utf8'),
+        header,
+        `The source for axe-core ${version} is available under MPL 2.0 at`,
+        `https://github.com/dequelabs/axe-core/tree/v${version}`,
+        `https://registry.npmjs.org/axe-core/-/axe-core-${version}.tgz (package/axe.js)`,
+        readFileSync(join(directory, 'LICENSE-3RD-PARTY.txt'), 'utf8')
+      ].join('\n\n')
+    })
+  }
+}
+
 const config: StorybookConfig = {
+  staticDirs: [{ from: '../../d1/licenses', to: '/licenses' }],
   stories: [
     '../../video/src/**/*.mdx',
     '../../video/src/**/*.stories.@(js|jsx|mjs|ts|tsx)',
@@ -92,8 +126,10 @@ const config: StorybookConfig = {
   async viteFinal(config) {
     return mergeConfig(config, {
       base: '/dxt-ui/',
-      plugins: [DefineRender()],
+      plugins: [DefineRender(), vitePluginLicenses(), storybookNotices],
       build: {
+        // Keep the required axe-core copyright header in the minified chunk.
+        rolldownOptions: { output: { comments: { legal: true } } },
         sourcemap: false
       }
     })

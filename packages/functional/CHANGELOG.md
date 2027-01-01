@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.9.0] - 2027-01-01
+
+### Added
+- **`ComponentStorageOutlet`** component for rendering components registered in `ComponentStorage`.
+- **`RegistryRef`**: Reactive access to the registry.
+- **`useTimerRef`** composable.
+- **List formatting** in `GeoIntlRef`.
+- **`DesignConstructorAbstract`**: `createLogic()` and `getRootBindings()`.
+
+### Changed
+- `initExpose()` and `initStyles()` of `DesignConstructorAbstract` now have empty defaults.
+- Updated `ComponentStorage`, `ComponentStorageInstance`, `useApiManagementRef` and `ai-resources/`.
+- **Dependencies**: Updated `@dxtmisha/functional-basic` (`>=2.7.0`) and `@dxtmisha/media` (`>=1.3.0`).
+
 ## [2.8.0] - 2026-12-19
 
 ### Added

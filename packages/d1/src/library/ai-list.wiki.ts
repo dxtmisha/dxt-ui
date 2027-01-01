@@ -68,8 +68,12 @@ import D1ChartTreemapSimple from '../../src/components/Ui/ChartTreemapSimple/D1C
 import D1Chat from '../../src/components/Ui/Chat/D1ChatAiWiki.vue'
 import D1ChatChoices from '../../src/components/Ui/ChatChoices/D1ChatChoicesAiWiki.vue'
 import D1ChatComposer from '../../src/components/Ui/ChatComposer/D1ChatComposerAiWiki.vue'
+import D1ChatDivider from '../../src/components/Ui/ChatDivider/D1ChatDividerAiWiki.vue'
+import D1ChatList from '../../src/components/Ui/ChatList/D1ChatListAiWiki.vue'
+import D1ChatListItem from '../../src/components/Ui/ChatListItem/D1ChatListItemAiWiki.vue'
 import D1ChatMessage from '../../src/components/Ui/ChatMessage/D1ChatMessageAiWiki.vue'
 import D1ChatQuote from '../../src/components/Ui/ChatQuote/D1ChatQuoteAiWiki.vue'
+import D1ChatReactions from '../../src/components/Ui/ChatReactions/D1ChatReactionsAiWiki.vue'
 import D1Checkbox from '../../src/components/Ui/Checkbox/D1CheckboxAiWiki.vue'
 import D1Chip from '../../src/components/Ui/Chip/D1ChipAiWiki.vue'
 import D1ChipGroup from '../../src/components/Ui/ChipGroup/D1ChipGroupAiWiki.vue'
@@ -80,6 +84,8 @@ import D1ClockPeriod from '../../src/components/Ui/ClockPeriod/D1ClockPeriodAiWi
 import D1Collage from '../../src/components/Ui/Collage/D1CollageAiWiki.vue'
 import D1CollageBar from '../../src/components/Ui/CollageBar/D1CollageBarAiWiki.vue'
 import D1CollageItem from '../../src/components/Ui/CollageItem/D1CollageItemAiWiki.vue'
+import D1Comment from '../../src/components/Ui/Comment/D1CommentAiWiki.vue'
+import D1CommentList from '../../src/components/Ui/CommentList/D1CommentListAiWiki.vue'
 import D1ComponentOutlet from '../../src/components/Ui/ComponentOutlet/D1ComponentOutletAiWiki.vue'
 import D1Container from '../../src/components/Ui/Container/D1ContainerAiWiki.vue'
 import D1CropArea from '../../src/components/Ui/CropArea/D1CropAreaAiWiki.vue'
@@ -95,6 +101,7 @@ import D1Field from '../../src/components/Ui/Field/D1FieldAiWiki.vue'
 import D1FieldCounter from '../../src/components/Ui/FieldCounter/D1FieldCounterAiWiki.vue'
 import D1FieldLabel from '../../src/components/Ui/FieldLabel/D1FieldLabelAiWiki.vue'
 import D1FieldMessage from '../../src/components/Ui/FieldMessage/D1FieldMessageAiWiki.vue'
+import D1Footer from '../../src/components/Ui/Footer/D1FooterAiWiki.vue'
 import D1Form from '../../src/components/Ui/Form/D1FormAiWiki.vue'
 import D1FormattedDate from '../../src/components/Ui/FormattedDate/D1FormattedDateAiWiki.vue'
 import D1FormattedFileSize from '../../src/components/Ui/FormattedFileSize/D1FormattedFileSizeAiWiki.vue'
@@ -167,8 +174,11 @@ import D1NavigationList from '../../src/components/Ui/NavigationList/D1Navigatio
 import D1NavigationPanel from '../../src/components/Ui/NavigationPanel/D1NavigationPanelAiWiki.vue'
 import D1NavigationRail from '../../src/components/Ui/NavigationRail/D1NavigationRailAiWiki.vue'
 import D1NavigationRailItem from '../../src/components/Ui/NavigationRailItem/D1NavigationRailItemAiWiki.vue'
+import D1NotificationItem from '../../src/components/Ui/NotificationItem/D1NotificationItemAiWiki.vue'
+import D1NotificationList from '../../src/components/Ui/NotificationList/D1NotificationListAiWiki.vue'
 import D1Page from '../../src/components/Ui/Page/D1PageAiWiki.vue'
 import D1PageArea from '../../src/components/Ui/PageArea/D1PageAreaAiWiki.vue'
+import D1PageMain from '../../src/components/Ui/PageMain/D1PageMainAiWiki.vue'
 import D1Pagination from '../../src/components/Ui/Pagination/D1PaginationAiWiki.vue'
 import D1Panel from '../../src/components/Ui/Panel/D1PanelAiWiki.vue'
 import D1Placeholder from '../../src/components/Ui/Placeholder/D1PlaceholderAiWiki.vue'
@@ -198,6 +208,8 @@ import D1SliderField from '../../src/components/Ui/SliderField/D1SliderFieldAiWi
 import D1Snackbar from '../../src/components/Ui/Snackbar/D1SnackbarAiWiki.vue'
 import D1SnackbarItem from '../../src/components/Ui/SnackbarItem/D1SnackbarItemAiWiki.vue'
 import D1Snippet from '../../src/components/Ui/Snippet/D1SnippetAiWiki.vue'
+import D1SocialItem from '../../src/components/Ui/SocialItem/D1SocialItemAiWiki.vue'
+import D1SocialList from '../../src/components/Ui/SocialList/D1SocialListAiWiki.vue'
 import D1Steps from '../../src/components/Ui/Steps/D1StepsAiWiki.vue'
 import D1Surface from '../../src/components/Ui/Surface/D1SurfaceAiWiki.vue'
 import D1Swatch from '../../src/components/Ui/Swatch/D1SwatchAiWiki.vue'
@@ -294,8 +306,12 @@ export const aiList: any[] = [
   D1Chat,
   D1ChatChoices,
   D1ChatComposer,
+  D1ChatDivider,
+  D1ChatList,
+  D1ChatListItem,
   D1ChatMessage,
   D1ChatQuote,
+  D1ChatReactions,
   D1Checkbox,
   D1Chip,
   D1ChipGroup,
@@ -306,6 +322,8 @@ export const aiList: any[] = [
   D1Collage,
   D1CollageBar,
   D1CollageItem,
+  D1Comment,
+  D1CommentList,
   D1ComponentOutlet,
   D1Container,
   D1CropArea,
@@ -321,6 +339,7 @@ export const aiList: any[] = [
   D1FieldCounter,
   D1FieldLabel,
   D1FieldMessage,
+  D1Footer,
   D1Form,
   D1FormattedDate,
   D1FormattedFileSize,
@@ -393,8 +412,11 @@ export const aiList: any[] = [
   D1NavigationPanel,
   D1NavigationRail,
   D1NavigationRailItem,
+  D1NotificationItem,
+  D1NotificationList,
   D1Page,
   D1PageArea,
+  D1PageMain,
   D1Pagination,
   D1Panel,
   D1Placeholder,
@@ -424,6 +446,8 @@ export const aiList: any[] = [
   D1Snackbar,
   D1SnackbarItem,
   D1Snippet,
+  D1SocialItem,
+  D1SocialList,
   D1Steps,
   D1Surface,
   D1Swatch,

@@ -1,0 +1,12 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinSocialList {
+  @include ui.initByCustom('gap', 0);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+
+  gap: ui.v('??gap');
+}

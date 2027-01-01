@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/scss-responsive-media-container-and-accessibility-mixins.md",
-  "md5": "3941cca5113b546e07f24cbad2627414",
+  "md5": "dc725a630960baf9261489d296ea5cf7",
   "name": "Media & Container Query Mixins (`@dxtmisha/styles`)",
-  "description": "SCSS media mixins mediaMinWidth, mediaMaxWidth, mediaMinMaxWidth, container queries containerMinWidth, containerMaxWidth, mediaPrefersReducedMotion and mediaForcedColors. Use whenever building responsive layouts, adaptive components, reduced-motion fallbacks, or forced-colors styles in CSS/SCSS."
+  "description": "SCSS media mixins mediaMinWidth, mediaMaxWidth, mediaMinMaxWidth, container queries containerMinWidth, containerMaxWidth, mediaPrefersReducedMotion, mediaForcedColors and forcedColors* state mixins (Selected, Focus, Surface, Disabled, Stroke, Fill). Use when building responsive or adaptive layouts, reduced-motion fallbacks, or forced-colors (high contrast) states in CSS/SCSS."
 }

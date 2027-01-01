@@ -1,0 +1,56 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as CommentList from './D1CommentList.stories'
+import {CommentListWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={CommentList}/>
+<StorybookMain
+    name={CommentListWikiStorybook.getName()}
+    description={CommentListWikiStorybook.getDescription()}
+    story={CommentList.CommentList}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'CommentList'} type={'commentList'}/>
+
+<StorybookDescriptions componentName={'CommentList'} type={'maxDepth'}/>
+<Canvas of={CommentList.CommentListMaxDepth}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'CommentList'} type={'event.like'}/>
+<Canvas of={CommentList.CommentListEventLike}/>
+
+<StorybookDescriptions componentName={'CommentList'} type={'event.reply'}/>
+<Canvas of={CommentList.CommentListEventReply}/>
+
+<StorybookDescriptions componentName={'CommentList'} type={'event.edit'}/>
+<Canvas of={CommentList.CommentListEventEdit}/>
+
+<StorybookDescriptions componentName={'CommentList'} type={'event.remove'}/>
+<Canvas of={CommentList.CommentListEventRemove}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+<StorybookDescriptions componentName={'CommentList'} type={'slots'}/>
+<Canvas of={CommentList.CommentListSlots}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

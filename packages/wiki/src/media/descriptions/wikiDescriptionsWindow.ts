@@ -750,8 +750,11 @@ await userEvent.click(disabledTrigger!)
 await userEvent.click(staticDisabledTrigger!)
 
 await waitFor(async () => {
-  await expect(document.querySelector('.design-component[data-status="open"]')).toBeNull()
-  await expect(canvasElement.querySelectorAll('.design-component--hide').length).toBe(2)
+  // The embedded windows of this story are open on purpose, the disabled ones must stay closed
+  await expect(document.querySelector('.design-component[data-status="open"]:not(.design-component--embedded)')).toBeNull()
+  // A hidden window cannot be opened, so only the static one stays in the DOM
+  await expect(canvasElement.querySelectorAll('.design-component--hide').length).toBe(1)
+  await expect(canvasElement.querySelector('.design-component--hide')).toHaveTextContent('Static hide')
   await expect(canvasElement.querySelector('.design-component--widthMatch')).toBeInTheDocument()
   await expect(canvasElement.querySelector('.design-component--embedded')).toBeInTheDocument()
 })

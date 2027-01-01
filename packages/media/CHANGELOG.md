@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.0] - 2027-01-01
+
+### Added
+- **Currency symbols**: `currencySymbolList` and its types.
+- **Geo metadata**: region, hemisphere and climate belt for all countries in `geo.json`.
+
 ## [1.2.0] - 2026-11-30
 
 ### Added

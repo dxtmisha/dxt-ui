@@ -1,0 +1,9 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChatReactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
+}

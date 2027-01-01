@@ -1,0 +1,31 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChatListItem` component is a clickable row of a conversation list.
+
+**Key features:**
+
+- **Content:** `name`, `message`, `time` and `avatar`
+- **Unread:** `unread` shows a counter with a text for screen readers
+- **Typing:** `typing` replaces the last message
+- **Navigation:** renders a link when `href` or `to` is set
+
+**Common use cases:**
+
+- Messenger and support chat sidebars
+- Inbox of dialogs with operators
+
+<Source
+    code={`
+<template>
+  <ChatListItem
+    name="Anna"
+    avatar="/anna.jpg"
+    message="See you tomorrow!"
+    time="12:30"
+    :unread="2"
+    @click="openConversation"
+  />
+</template>
+  `}
+    language="html"
+/>

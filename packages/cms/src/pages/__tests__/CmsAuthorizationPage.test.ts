@@ -51,6 +51,22 @@ function registerStubs(): void {
       })
     },
     {
+      name: 'page-main',
+      component: defineComponent({
+        setup(_props, { slots }) {
+          return () => h('main', { class: 'test-page-main' }, slots.default?.())
+        }
+      })
+    },
+    {
+      name: 'section',
+      component: defineComponent({
+        setup(_props, { slots }) {
+          return () => h('section', { class: 'test-section' }, slots.default?.())
+        }
+      })
+    },
+    {
       name: 'surface-card',
       component: defineComponent({
         setup(_props, { slots }) {

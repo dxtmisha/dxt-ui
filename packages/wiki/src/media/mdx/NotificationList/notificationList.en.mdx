@@ -1,0 +1,23 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `NotificationList` component renders `NotificationItem` rows with a header. It does not change the data: update `list` on its events.
+
+**Key features:**
+
+- **Header:** headline and a read-all button shown while there are unread rows
+- **Events:** `select`, `remove`, `readAll`
+- **Empty state:** `textNotificationEmpty` or the `empty` slot
+
+**Common use cases:**
+
+- Drop-down notification panel
+- Notification page of an account
+
+<Source
+    code={`
+<template>
+  <NotificationList :list="notifications" @select="open" @remove="dismiss" @read-all="readAll"/>
+</template>
+  `}
+    language="html"
+/>

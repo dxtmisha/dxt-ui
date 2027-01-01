@@ -30,7 +30,7 @@ type Story = StoryObj<typeof meta>
 
 export const Window: Story = {
   args: {
-    image: 'https://oboitd.ru/images/goods/big/20221019093936_Priroda_8361-M.jpg',
+    image: 'https://picsum.photos/800/600?random=1',
     closeButton: true
   },
 
@@ -745,8 +745,11 @@ export const WindowTestStates: Story = {
     await userEvent.click(staticDisabledTrigger!)
 
     await waitFor(async () => {
-      await expect(document.querySelector('.d1-window[data-status="open"]')).toBeNull()
-      await expect(canvasElement.querySelectorAll('.d1-window--hide').length).toBe(2)
+      // The embedded windows of this story are open on purpose, the disabled ones must stay closed
+      await expect(document.querySelector('.d1-window[data-status="open"]:not(.d1-window--embedded)')).toBeNull()
+      // A hidden window cannot be opened, so only the static one stays in the DOM
+      await expect(canvasElement.querySelectorAll('.d1-window--hide').length).toBe(1)
+      await expect(canvasElement.querySelector('.d1-window--hide')).toHaveTextContent('Static hide')
       await expect(canvasElement.querySelector('.d1-window--widthMatch')).toBeInTheDocument()
       await expect(canvasElement.querySelector('.d1-window--embedded')).toBeInTheDocument()
     })

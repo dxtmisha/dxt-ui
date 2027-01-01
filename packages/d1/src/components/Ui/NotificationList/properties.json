@@ -1,0 +1,23 @@
+{
+  "main": "{d.notificationList}",
+  "gap": "{sys.spacing.xs}",
+  "#header": {
+    "gap": "{sys.spacing.sm}",
+    "paddingX": "{sys.spacing.sm}"
+  },
+  "#title": {
+    "link|font": "{font.titleMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}"
+  },
+  "#list": {
+    "gap": "{sys.spacing.x}"
+  },
+  "#empty": {
+    "paddingY": "{sys.spacing.xl}",
+    "paddingX": "{sys.spacing.md}",
+    "link|font": "{font.bodyMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  }
+}

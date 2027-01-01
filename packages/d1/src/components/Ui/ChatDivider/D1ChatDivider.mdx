@@ -1,0 +1,42 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as ChatDivider from './D1ChatDivider.stories'
+import {ChatDividerWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={ChatDivider}/>
+<StorybookMain
+    name={ChatDividerWikiStorybook.getName()}
+    description={ChatDividerWikiStorybook.getDescription()}
+    story={ChatDivider.ChatDivider}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'ChatDivider'} type={'chatDivider'}/>
+
+<StorybookDescriptions componentName={'ChatDivider'} type={'type'}/>
+<Canvas of={ChatDivider.ChatDividerType}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+<StorybookDescriptions componentName={'ChatDivider'} type={'slots'}/>
+<Canvas of={ChatDivider.ChatDividerSlots}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

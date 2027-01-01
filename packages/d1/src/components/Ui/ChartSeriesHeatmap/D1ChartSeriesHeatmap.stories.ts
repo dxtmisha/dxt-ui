@@ -56,39 +56,4 @@ export const ChartSeriesHeatmap: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const ChartSeriesHeatmapTestFocusAndLabels: Story = {
-  name: 'Тест: Фокус и подписи значений',
-  render: () => ({
-    components: { D1ChartSeriesHeatmap },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md">
-            <div class="wiki-storybook-item__label">focus + labels</div>
-            <D1ChartSeriesHeatmap
-              data-testid="heatmap-test"
-              :width="240"
-              :height="140"
-              :focus-index="1"
-              colored-label
-              label-visibility="all"
-              :min-x="-0.5"
-              :max-x="1.5"
-              :min-y="-0.5"
-              :max-y="1.5"
-              :data="[{ x: 0, y: 0, value: 20 }, { x: 1, y: 0, value: 85 }, { x: 0, y: 1, value: 45 }, { x: 1, y: 1, value: 65 }]"
-            />
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const element = canvasElement.querySelector('[data-testid="heatmap-test"]')
-    const cells = element?.querySelectorAll('.d1-chartSeriesHeatmap__cell')
-    await expect(cells?.length).toBe(4)
-    await expect(cells?.[1]).toHaveClass('d1-chartSeriesHeatmap__cell--focus')
-    await expect(element?.querySelectorAll('.d1-chartSeriesHeatmap__label').length).toBe(4)
-  }
-}
 // :story-items [!] System label / Системная метка

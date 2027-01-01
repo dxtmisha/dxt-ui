@@ -98,4 +98,10 @@ Full API reference, examples, and guides:
 
 ## License
 
-[MIT](LICENSE)
+DXT UI code is licensed under [MIT](LICENSE). When redistributing the country
+flags or their sprite, include the [flag attribution and license](licenses/ASSET-NOTICES.txt).
+
+All product names, logos and brands are property of their respective owners.
+Social network icons are provided for identification purposes only. Their use
+does not imply endorsement. They are not covered by the MIT license of DXT UI;
+follow each owner's brand guidelines.

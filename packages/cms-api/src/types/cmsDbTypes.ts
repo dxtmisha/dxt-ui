@@ -1,3 +1,4 @@
+import type { InferSelectModel } from 'drizzle-orm'
 import type {
   ErrorCenterCauseList,
   ErrorCenterInstance,
@@ -9,7 +10,6 @@ import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import type { Sql } from 'postgres'
 import type { CmsDbInstance } from '../classes/CmsDbInstance'
 import type {
-  cmsSchema,
   createdOrigins,
   permissions,
   rolePermissions,
@@ -220,7 +220,7 @@ export type CmsSession = typeof sessions.$inferSelect
 export type CmsNewSession = typeof sessions.$inferInsert
 
 /** Typed Drizzle database instance for CMS / Типизированный экземпляр базы данных Drizzle для CMS */
-export type CmsDb = PostgresJsDatabase<typeof cmsSchema> & {
+export type CmsDb = PostgresJsDatabase & {
   /** Underlying postgres.js client instance / Базовый экземпляр клиента postgres.js */
   $client?: Sql
 }
@@ -283,7 +283,7 @@ export interface CmsDbRelationItemsOptions<
   /** Target table schema / Схема целевой таблицы */
   targetTable: TTargetTable
   /** Entity item constructor used to wrap each target record / Конструктор обёртки сущности для каждой целевой записи */
-  ItemClass: CmsDbItemConstructor<TTargetTable['$inferSelect'] & CmsDbIdData, TItem>
+  ItemClass: CmsDbItemConstructor<InferSelectModel<TTargetTable> & CmsDbIdData, TItem>
   /** Optional SQL order-by expression or list; defaults to ascending target table ID / Необязательное SQL-выражение сортировки; по умолчанию по возрастанию ID целевой таблицы */
   orderBy?: SQL | readonly SQL[]
 }

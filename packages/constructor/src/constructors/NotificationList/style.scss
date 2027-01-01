@@ -1,0 +1,36 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinNotificationList {
+  box-sizing: border-box;
+  min-width: 0;
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+  }
+
+  &__title {
+    @include ui.wrapAnywhere;
+
+    min-width: 0;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    min-width: 0;
+  }
+
+  &__empty {
+    text-align: center;
+  }
+}

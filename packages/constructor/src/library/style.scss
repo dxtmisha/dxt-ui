@@ -65,8 +65,12 @@
 @forward "../constructors/Chat/style";
 @forward "../constructors/ChatChoices/style";
 @forward "../constructors/ChatComposer/style";
+@forward "../constructors/ChatDivider/style";
+@forward "../constructors/ChatList/style";
+@forward "../constructors/ChatListItem/style";
 @forward "../constructors/ChatMessage/style";
 @forward "../constructors/ChatQuote/style";
+@forward "../constructors/ChatReactions/style";
 @forward "../constructors/Checkbox/style";
 @forward "../constructors/Chip/style";
 @forward "../constructors/ChipGroup/style";
@@ -77,6 +81,8 @@
 @forward "../constructors/Collage/style";
 @forward "../constructors/CollageBar/style";
 @forward "../constructors/CollageItem/style";
+@forward "../constructors/Comment/style";
+@forward "../constructors/CommentList/style";
 @forward "../constructors/ComponentOutlet/style";
 @forward "../constructors/Container/style";
 @forward "../constructors/CropArea/style";
@@ -92,6 +98,7 @@
 @forward "../constructors/FieldCounter/style";
 @forward "../constructors/FieldLabel/style";
 @forward "../constructors/FieldMessage/style";
+@forward "../constructors/Footer/style";
 @forward "../constructors/Form/style";
 @forward "../constructors/FormattedDate/style";
 @forward "../constructors/FormattedFileSize/style";
@@ -164,8 +171,11 @@
 @forward "../constructors/NavigationPanel/style";
 @forward "../constructors/NavigationRail/style";
 @forward "../constructors/NavigationRailItem/style";
+@forward "../constructors/NotificationItem/style";
+@forward "../constructors/NotificationList/style";
 @forward "../constructors/Page/style";
 @forward "../constructors/PageArea/style";
+@forward "../constructors/PageMain/style";
 @forward "../constructors/Pagination/style";
 @forward "../constructors/Panel/style";
 @forward "../constructors/Placeholder/style";
@@ -195,6 +205,8 @@
 @forward "../constructors/Snackbar/style";
 @forward "../constructors/SnackbarItem/style";
 @forward "../constructors/Snippet/style";
+@forward "../constructors/SocialItem/style";
+@forward "../constructors/SocialList/style";
 @forward "../constructors/Steps/style";
 @forward "../constructors/Surface/style";
 @forward "../constructors/Swatch/style";

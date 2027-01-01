@@ -1,0 +1,23 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChatList` component renders conversations as a semantic list of `ChatListItem` rows and keeps track of the chosen one.
+
+**Key features:**
+
+- **Data:** each row of `list` has an `id` and the properties of `ChatListItem`
+- **Selection:** `selected` and the `update:selected` event
+- **Empty state:** `textChatEmpty` or the `empty` slot
+
+**Common use cases:**
+
+- Sidebar of a messenger
+- Operator inbox
+
+<Source
+    code={`
+<template>
+  <ChatList v-model:selected="selected" :list="conversations" aria-label="Conversations"/>
+</template>
+  `}
+    language="html"
+/>

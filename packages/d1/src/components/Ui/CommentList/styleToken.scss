@@ -1,0 +1,45 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as CommentList;
+
+@include ui.initDesignBasic('d1.commentList') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include CommentList.mixinCommentList;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    &__list {
+      gap: var(--d1-sys-spacing-sm);
+    }
+    
+    &__replies {
+      gap: var(--d1-sys-spacing-xs);
+    }
+    
+    &__empty {
+      @include ui.paddingX(#{var(--d1-sys-spacing-md)});
+      @include ui.paddingY(#{var(--d1-sys-spacing-xl)});
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-md);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+
+  // After the third level the indentation stops growing, so the buttons keep room in a narrow column
+  .d1-commentList__replies .d1-commentList__replies .d1-comment__replies {
+    margin-inline-start: calc(0px - var(--d1-ref-spacing-10) - var(--d1-sys-spacing-sm));
+  }
+}

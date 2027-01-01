@@ -8,6 +8,8 @@ import { wikiFormattedDate } from './wikiFormattedDate'
 import { wikiPrice } from './wikiPrice'
 import { wikiProductCard } from './wikiProductCard'
 import { wikiRating } from './wikiRating'
+import { wikiSocialItem } from './wikiSocialItem'
+import { wikiSocialList } from './wikiSocialList'
 import { wikiStatus } from './wikiStatus'
 import { wikiInformation } from './wikiInformation'
 import { wikiValue } from './wikiValue'
@@ -192,6 +194,8 @@ export const wiki: StorybookArgsToList = {
   ...wikiPrice,
   ...wikiProductCard,
   ...wikiRating,
+  ...wikiSocialItem,
+  ...wikiSocialList,
   ...wikiStatus,
   ...wikiInformation,
   ...wikiValue,

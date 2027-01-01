@@ -1,0 +1,32 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `NotificationItem` component is a row of a notification centre. The clickable area and the buttons are siblings, so interactive elements are never nested.
+
+**Key features:**
+
+- **Picture:** `icon` or `avatar`
+- **Unread:** `unread` marks the row and adds a text for screen readers
+- **Dismiss:** `removable` shows a button with the `remove` event
+
+**Common use cases:**
+
+- Notification centre
+- Activity feed
+
+<Source
+    code={`
+<template>
+  <NotificationItem
+    icon="local_shipping"
+    headline="Order shipped"
+    description="Order #4821 is on its way."
+    time="5 min ago"
+    unread
+    removable
+    @click="openOrder"
+    @remove="dismiss"
+  />
+</template>
+  `}
+    language="html"
+/>

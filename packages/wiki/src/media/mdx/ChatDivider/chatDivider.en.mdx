@@ -1,0 +1,24 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChatDivider` component splits a message feed into parts: by day, or at the first unread message.
+
+**Key features:**
+
+- **Two types:** `date` (default) and `unread`
+- **Default text:** an unread separator without `label` shows the translated "New messages"
+- **Accessibility:** the root has `role="separator"` and is named by its text
+
+**Common use cases:**
+
+- Day headers in a conversation
+- A mark before the first unread message
+
+<Source
+    code={`
+<template>
+  <ChatDivider label="Today"/>
+  <ChatDivider type="unread"/>
+</template>
+  `}
+    language="html"
+/>

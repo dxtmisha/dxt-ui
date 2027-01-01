@@ -1,0 +1,17 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `select`
+
+Fires when a conversation is pressed. Disabled rows do not fire it.
+
+**Parameters:**
+
+- `id: string | number` — identifier of the conversation
+- `item: ChatListData` — data of the row
+
+<Source
+    code={`
+<ChatList :list="conversations" @select="openConversation"/>
+  `}
+    language="html"
+/>

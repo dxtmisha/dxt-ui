@@ -88,4 +88,6 @@ Full component library documentation, interactive Storybook, and style guides:
 
 ## License
 
-[MIT](LICENSE)
+DXT UI code is licensed under [MIT](LICENSE). When redistributing the flag sprite
+or the bundled Google Material Symbols, include the applicable
+[asset notices and licenses](licenses/ASSET-NOTICES.txt).

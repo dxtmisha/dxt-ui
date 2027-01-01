@@ -1,0 +1,17 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `select`
+
+Возникает при нажатии на реакцию. Второй аргумент — запрошенное новое состояние.
+
+**Параметры:**
+
+- `value: string` — значение реакции
+- `selected: boolean` — `true`, чтобы поставить реакцию, `false`, чтобы снять
+
+<Source
+    code={`
+<ChatReactions :list="list" @select="(value, selected) => toggle(value, selected)"/>
+  `}
+    language="html"
+/>

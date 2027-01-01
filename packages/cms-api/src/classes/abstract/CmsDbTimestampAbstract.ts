@@ -1,3 +1,4 @@
+import type { InferInsertModel } from 'drizzle-orm'
 import { hasKeys } from '@dxtmisha/functional-basic'
 
 import { CmsDbItemAbstract } from './CmsDbItemAbstract'
@@ -52,9 +53,9 @@ export abstract class CmsDbTimestampAbstract<
    */
   protected getCreatedAtValue(
     date: Date = new Date()
-  ): Partial<TTable['$inferInsert']> {
+  ): Partial<InferInsertModel<TTable>> {
     return this.hasColumn('createdAt')
-      ? { createdAt: date } as Partial<TTable['$inferInsert']>
+      ? { createdAt: date } as Partial<InferInsertModel<TTable>>
       : {}
   }
 
@@ -67,9 +68,9 @@ export abstract class CmsDbTimestampAbstract<
    */
   protected getUpdatedAtValue(
     date: Date = new Date()
-  ): Partial<TTable['$inferInsert']> {
+  ): Partial<InferInsertModel<TTable>> {
     return this.hasColumn('updatedAt')
-      ? { updatedAt: date } as Partial<TTable['$inferInsert']>
+      ? { updatedAt: date } as Partial<InferInsertModel<TTable>>
       : {}
   }
 
@@ -95,8 +96,8 @@ export abstract class CmsDbTimestampAbstract<
    * @returns Final Drizzle insert payload with timestamps / Итоговые поля для вставки с временными метками
    */
   protected override processCreateValues(
-    values: Partial<TTable['$inferInsert']>
-  ): Partial<TTable['$inferInsert']> {
+    values: Partial<InferInsertModel<TTable>>
+  ): Partial<InferInsertModel<TTable>> {
     const processedValues = super.processCreateValues(values)
 
     if (!hasKeys(processedValues)) {
@@ -120,8 +121,8 @@ export abstract class CmsDbTimestampAbstract<
    * @returns Final Drizzle update payload with `updatedAt` / Итоговые поля для обновления с `updatedAt`
    */
   protected override processUpdateValues(
-    values: Partial<TTable['$inferInsert']>
-  ): Partial<TTable['$inferInsert']> {
+    values: Partial<InferInsertModel<TTable>>
+  ): Partial<InferInsertModel<TTable>> {
     const processedValues = super.processUpdateValues(values)
 
     if (!hasKeys(processedValues)) {

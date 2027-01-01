@@ -1,0 +1,35 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `PageMain` component is a lightweight semantic `<main>` layout container that provides consistent page-level spacing and area context propagation without header or block chrome.
+
+It applies vertical flex layout (`flex-direction: column`), full width sizing, and configurable `paddingX`, `paddingY`, and `gap` CSS custom properties while propagating the layout `area` context (defaulting to `'page'`) to descendant components.
+
+**Key features:**
+
+- **Semantic Root Element:** Renders a `<main>` landmark by default, customizable via the `tag` prop
+- **Global Spacing Hooks:** Exposes `paddingX`, `paddingY`, and `gap` design token variables for responsive page spacing
+- **Area Context Propagation:** Provides reactive `area` context (`'page'` by default) for nested `Area` and `PageArea` components
+- **Minimal Slot Composition:** Projects arbitrary page content through the `default` slot with zero extra wrapper markup
+- **Direct DOM Access:** Exposes the root element reference via `expose().elementHtml`
+
+**Common use cases:**
+
+- Top-level `<main>` wrapper for application views and authentication screens
+- Minimal content region when full `Page` header/headline/description structure is not needed
+- Adaptive layout shell that inherits global design-system horizontal/vertical paddings and vertical gap
+
+<Source
+    code={`
+<template>
+  <PageMain>
+    <section>
+      <h1>Dashboard</h1>
+      <p>Primary page content with global layout padding and vertical rhythm.</p>
+    </section>
+  </PageMain>
+</template>
+  `}
+    language="html"
+/>
+
+> PageMain provides a clean semantic `<main>` landmark with design-system spacing tokens and area context, keeping page wrappers minimal and composable.

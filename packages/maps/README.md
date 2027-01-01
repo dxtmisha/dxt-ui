@@ -173,6 +173,17 @@ view.destroy()
 
 The container element must have a non-zero height. Every provider shares the same camera (`setCenter`, `setZoom`, `zoomIn`, `zoomOut`, `panTo`, `flyTo`, `fitBounds`, `fitMarkers`, `resize`), marker (`addMarker`, `getMarker`, `getMarkers`, `updateMarker`, `removeMarker`, `clearMarkers`), overlay (`addPolyline`, `addPolygon`, `addCircle`, `remove*`, `clear*`), and event (`onClick`, `onMoveEnd`, `onZoomChange`) APIs.
 
+### Leaflet tile attribution
+
+`OpenStreetMapView` displays credits for the active tile source in Leaflet's attribution control.
+The roadmap links to the [OpenStreetMap copyright and license page](https://www.openstreetmap.org/copyright).
+Terrain also credits SRTM, Sonny and [OpenTopoMap](https://opentopomap.org/).
+Satellite and hybrid share the service-wide credits from [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer).
+Keep the attribution control visible when positioning overlays.
+
+The loader's `attribution` option adds escaped plain text to built-in credits.
+For other `tileUrl` or `tileUrls` templates, supply the provider's own credits through this option and provide any required links separately.
+
 ## Places & Geocoding
 
 ```typescript

@@ -1,0 +1,15 @@
+{
+  "paddingX": {
+    "_type": "var"
+  },
+  "paddingY": {
+    "_type": "var"
+  },
+  "gap": {
+    "_type": "var"
+  },
+  "borderWidth": {
+    "_type": "var"
+  },
+  "~divider": {}
+}

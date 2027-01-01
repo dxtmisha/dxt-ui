@@ -1,3 +1,4 @@
+import type { InferSelectModel } from 'drizzle-orm'
 import { useCmsDb } from '../composables/useCmsDb'
 import { CmsDbQuery } from './CmsDbQuery'
 import { CmsVerification } from './CmsVerification'
@@ -119,7 +120,7 @@ export class CmsDbRelation {
   >(
     sourceId: number,
     options: CmsDbRelationItemsOptions<TTargetTable, TItem>
-  ): Promise<TTargetTable['$inferSelect'][]> {
+  ): Promise<InferSelectModel<TTargetTable>[]> {
     return CmsDbQuery.findByRelation(
       this.databaseInstance.get(),
       {
@@ -146,12 +147,12 @@ export class CmsDbRelation {
     TTargetTable extends CmsIdTable,
     TItem
   >(
-    records: readonly TTargetTable['$inferSelect'][],
+    records: readonly InferSelectModel<TTargetTable>[],
     options: CmsDbRelationItemsOptions<TTargetTable, TItem>
   ): TItem[] {
     return records.map(
       record => new options.ItemClass(
-        record as Partial<TTargetTable['$inferSelect'] & CmsDbIdData>,
+        record as Partial<InferSelectModel<TTargetTable> & CmsDbIdData>,
         this.databaseInstance
       )
     )

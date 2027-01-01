@@ -13,6 +13,8 @@ import { D1InputPhone } from '@dxtmisha/d1/D1InputPhone'
 import { D1Link } from '@dxtmisha/d1/D1Link'
 import { D1MotionAxis } from '@dxtmisha/d1/D1MotionAxis'
 import { D1NavigationPanel } from '@dxtmisha/d1/D1NavigationPanel'
+import { D1Page } from '@dxtmisha/d1/D1Page'
+import { D1PageMain } from '@dxtmisha/d1/D1PageMain'
 import { D1Section } from '@dxtmisha/d1/D1Section'
 import { D1SegmentControl } from '@dxtmisha/d1/D1SegmentControl'
 import { D1Sidebar } from '@dxtmisha/d1/D1Sidebar'
@@ -93,6 +95,14 @@ export const cmsComponentBasicList: ComponentStorageList = [
   {
     name: 'navigation-panel',
     component: D1NavigationPanel
+  },
+  {
+    name: 'page',
+    component: D1Page
+  },
+  {
+    name: 'page-main',
+    component: D1PageMain
   },
   {
     name: 'password-reset-form',

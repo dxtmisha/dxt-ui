@@ -9,7 +9,7 @@ describe('getCmsIdColumn', () => {
     const tableB = pgTable('test_id_b', { ...getCmsIdColumn() })
 
     expect(tableA.id.name).toBe('id')
-    expect(tableA.id.dataType).toBe('number')
+    expect(tableA.id.dataType).toBe('number int32')
     expect(tableA.id.primary).toBe(true)
     expect(tableA.id.notNull).toBe(true)
     expect(tableA.id.hasDefault).toBe(true)

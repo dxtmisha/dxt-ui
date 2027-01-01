@@ -14,7 +14,7 @@ describe('getCmsMetadataColumn', () => {
     const tableTyped = pgTable('test_meta_typed', { ...getCmsMetadataColumn<CustomMetadata>() })
 
     expect(tableDefault.metadata.name).toBe('metadata')
-    expect(tableDefault.metadata.dataType).toBe('json')
+    expect(tableDefault.metadata.dataType).toBe('object json')
     expect(tableDefault.metadata.notNull).toBe(true)
     expect(tableDefault.metadata.hasDefault).toBe(true)
     expect(tableDefault.metadata.default).toEqual({})

@@ -1,0 +1,41 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as SocialList from './D1SocialList.stories'
+import {SocialListWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={SocialList}/>
+<StorybookMain
+    name={SocialListWikiStorybook.getName()}
+    description={SocialListWikiStorybook.getDescription()}
+    story={SocialList.SocialList}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'SocialList'} type={'socialList'}/>
+
+<StorybookDescriptions componentName={'SocialList'} type={'itemAttrs'}/>
+<Canvas of={SocialList.SocialListItemAttrs}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+<Canvas of={SocialList.SocialListSlotDefault}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

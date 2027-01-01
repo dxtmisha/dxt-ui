@@ -38,12 +38,18 @@ const OSM_TILE_URLS: Record<MapType, string> = {
   terrain: 'https://tile.opentopomap.org/{z}/{x}/{y}.png'
 }
 
-/** Default HTML-free tile attributions per map type / Стандартные тексты атрибуции тайлов по типу карты */
-const OSM_TILE_ATTRIBUTIONS: Record<MapType, string> = {
-  roadmap: '© OpenStreetMap contributors',
-  satellite: 'Tiles © Esri',
-  hybrid: 'Tiles © Esri',
-  terrain: '© OpenStreetMap contributors, © OpenTopoMap'
+/** Shared OpenStreetMap data credit / Общая атрибуция данных OpenStreetMap */
+const OPEN_STREET_MAP_CREDIT = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+
+/** Trusted Leaflet credits by tile source / Доверенные подписи Leaflet по источнику тайлов */
+const TILE_CREDITS: Readonly<Record<string, string>> = {
+  [OSM_TILE_URLS.roadmap]: OPEN_STREET_MAP_CREDIT,
+  // Satellite and hybrid share the World_Imagery MapServer copyrightText.
+  [OSM_TILE_URLS.satellite]: 'Powered by <a href="https://www.esri.com/en-us/home">Esri</a>'
+    + ' | Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community',
+  [OSM_TILE_URLS.terrain]: `${OPEN_STREET_MAP_CREDIT} | DEM: SRTM, Sonny`
+    + ' | © <a href="https://opentopomap.org/">OpenTopoMap</a>'
+    + ' (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>)'
 }
 
 /** Pattern matching Leaflet tile URL template placeholders (`{s}`, `{z}`, `{x}`, `{y}`, `{r}`, `{-y}`) / Шаблон плейсхолдеров URL тайлов Leaflet */
@@ -538,27 +544,20 @@ export class OpenStreetMapView extends MapViewAbstract<OpenStreetMapInstance, Op
     this.tileLayer = undefined
     previousTileLayer?.remove()
 
-    this.tileLayer = this.sdk.tileLayer(
-      this.resolveTileUrl(mapType),
-      { attribution: this.resolveAttribution(mapType) }
-    ).addTo(map)
+    const tileUrl = this.resolveTileUrl(mapType)
+    this.tileLayer = this.sdk.tileLayer(tileUrl, { attribution: this.resolveAttribution(tileUrl) }).addTo(map)
   }
 
   /**
-   * Resolves HTML-escaped attribution text for the given map type.
+   * Keeps built-in provider links and escapes custom attribution as plain text.
    *
-   * Возвращает экранированный текст атрибуции для указанного типа карты.
-   * @param mapType base map layer type / тип базового слоя карты
-   * @returns safe plain-text attribution / безопасный текст атрибуции
+   * Сохраняет ссылки встроенных поставщиков и экранирует пользовательский текст.
+   * @param tileUrl resolved tile template / выбранный шаблон тайлов
+   * @returns safe Leaflet attribution / безопасная атрибуция для Leaflet
    */
-  private resolveAttribution(mapType: MapType): string {
-    const customAttribution = this.loader.getOptions().attribution
-
-    if (customAttribution !== undefined) {
-      return encodeAttribute(customAttribution.trim())
-    }
-
-    return OSM_TILE_ATTRIBUTIONS[mapType]
+  private resolveAttribution(tileUrl: string): string {
+    const customAttribution = encodeAttribute(this.loader.getOptions().attribution?.trim())
+    return [TILE_CREDITS[tileUrl], customAttribution].filter(Boolean).join(' | ')
   }
 
   /**

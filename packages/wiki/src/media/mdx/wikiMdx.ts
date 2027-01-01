@@ -1,13 +1,24 @@
 import type { StorybookComponentsMdx } from '../../types/storybookTypes'
 
 import { wikiMdxCardMedia } from './CardMedia/wikiMdxCardMedia'
+import { wikiMdxChatDivider } from './ChatDivider/wikiMdxChatDivider'
+import { wikiMdxChatList } from './ChatList/wikiMdxChatList'
+import { wikiMdxChatListItem } from './ChatListItem/wikiMdxChatListItem'
+import { wikiMdxChatReactions } from './ChatReactions/wikiMdxChatReactions'
+import { wikiMdxComment } from './Comment/wikiMdxComment'
+import { wikiMdxCommentList } from './CommentList/wikiMdxCommentList'
 import { wikiMdxEvent } from './event/wikiMdxEvent'
 import { wikiMdxExpose } from './expose/wikiMdxExpose'
+import { wikiMdxFooter } from './Footer/wikiMdxFooter'
 import { wikiMdxFormattedDate } from './FormattedDate/wikiMdxFormattedDate'
+import { wikiMdxNotificationItem } from './NotificationItem/wikiMdxNotificationItem'
+import { wikiMdxNotificationList } from './NotificationList/wikiMdxNotificationList'
 import { wikiMdxPrice } from './Price/wikiMdxPrice'
 import { wikiMdxProductCard } from './ProductCard/wikiMdxProductCard'
 import { wikiMdxRating } from './Rating/wikiMdxRating'
 import { wikiMdxSlot } from './slot/wikiMdxSlot'
+import { wikiMdxSocialItem } from './SocialItem/wikiMdxSocialItem'
+import { wikiMdxSocialList } from './SocialList/wikiMdxSocialList'
 import { wikiMdxStyle } from './style/wikiMdxStyle'
 import { wikiMdxValue } from './value/wikiMdxValue'
 
@@ -176,6 +187,7 @@ import { wikiMdxNavigationRail } from './NavigationRail/wikiMdxNavigationRail'
 import { wikiMdxNavigationRailItem } from './NavigationRailItem/wikiMdxNavigationRailItem'
 import { wikiMdxPage } from './Page/wikiMdxPage'
 import { wikiMdxPageArea } from './PageArea/wikiMdxPageArea'
+import { wikiMdxPageMain } from './PageMain/wikiMdxPageMain'
 import { wikiMdxPagination } from './Pagination/wikiMdxPagination'
 import { wikiMdxPanel } from './Panel/wikiMdxPanel'
 import { wikiMdxPlaceholder } from './Placeholder/wikiMdxPlaceholder'
@@ -232,13 +244,24 @@ import { wikiMdxWindow } from './Window/wikiMdxWindow'
 
 export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxCardMedia,
+  wikiMdxChatDivider,
+  wikiMdxChatList,
+  wikiMdxChatListItem,
+  wikiMdxChatReactions,
+  wikiMdxComment,
+  wikiMdxCommentList,
   wikiMdxEvent,
   wikiMdxExpose,
+  wikiMdxFooter,
   wikiMdxFormattedDate,
+  wikiMdxNotificationItem,
+  wikiMdxNotificationList,
   wikiMdxPrice,
   wikiMdxProductCard,
   wikiMdxRating,
   wikiMdxSlot,
+  wikiMdxSocialItem,
+  wikiMdxSocialList,
   wikiMdxStyle,
   wikiMdxValue,
 
@@ -407,6 +430,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxNavigationRailItem,
   wikiMdxPage,
   wikiMdxPageArea,
+  wikiMdxPageMain,
   wikiMdxPagination,
   wikiMdxPanel,
   wikiMdxPlaceholder,

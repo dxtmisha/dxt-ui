@@ -1,0 +1,23 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `CommentList` выводит дерево комментариев `Comment` семантическими списками.
+
+**Основные возможности:**
+
+- **Дерево:** у каждого элемента могут быть `replies`
+- **Глубина:** ответы глубже `maxDepth` остаются на последнем уровне
+- **События:** `like`, `reply`, `edit`, `remove` с любого уровня
+
+**Где применяется:**
+
+- Блок отзывов на странице товара
+- Обсуждение под публикацией
+
+<Source
+    code={`
+<template>
+  <CommentList :list="comments" :max-depth="2" aria-label="Reviews" @like="onLike" @reply="onReply"/>
+</template>
+  `}
+    language="html"
+/>

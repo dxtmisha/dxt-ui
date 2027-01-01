@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.7.0] - 2027-01-01
+
+### Added
+- **`Registry` & `RegistryInstance`**: Registry with groups, priorities, change callbacks and execution by ID or group.
+- **`GlobalServer`**: Server-side variant of `Global`.
+- **Geo metadata**: `Geo.getRegion()`, `getHemisphere()`, `isSouthernHemisphere()`, `getClimate()`, `getSeason()` and `getTimeOfDay()`.
+- **List formatting** in `GeoIntl`, new numeric helpers in `GeoUnit` (`toNumber()`, `*Number()`, `unit()`, `getTargetUnit()`, `setMaxItems()`).
+- **Functions**: `getSelectedByList` and `replaceCurrencySymbol`.
+- **Skills**: Guided testing skill for testers who do not code.
+
+### Changed
+- `GeoUnit` uses `Geo.getByCode` instead of the deprecated `Geo.find`.
+- Updated `Datetime`, `Global`, `isNull`, `toNumberByMax`, `writeClipboardData` and `ai-resources/`.
+- **Dependencies**: Updated `@dxtmisha/media` (`>=1.3.0`).
+
+### Fixed
+- Fixed `Global.get` generic overloads.
+
 ## [2.6.0] - 2026-12-19
 
 ### Added

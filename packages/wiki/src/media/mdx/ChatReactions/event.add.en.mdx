@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `add`
+
+Fires when the add button is pressed. Open your emoji picker here.
+
+**Parameters:**
+
+- `event: MouseEvent` — original click event
+
+<Source
+    code={`
+<ChatReactions :list="list" addable @add="openPicker"/>
+  `}
+    language="html"
+/>

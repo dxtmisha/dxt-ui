@@ -1,0 +1,25 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChatDivider {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1 1 auto;
+    min-width: 0;
+    border-bottom-style: solid;
+    border-bottom-width: ui.v('??borderWidth');
+  }
+
+  &__label {
+    @include ui.wrapAnywhere;
+
+    flex: 0 1 auto;
+    min-width: 0;
+    text-align: center;
+  }
+}

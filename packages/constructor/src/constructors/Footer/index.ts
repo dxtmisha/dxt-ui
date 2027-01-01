@@ -1,0 +1,5 @@
+export * from './Footer'
+export * from './FooterDesign'
+export * from './props'
+export * from './types'
+export * from './basicTypes'

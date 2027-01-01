@@ -93,7 +93,7 @@ export class ChatMessageDesign<
 
     const avatarValue: ChatMessageProps['avatar'] = this.props.avatar
     const avatarProps = isString(avatarValue)
-      ? { image: avatarValue, label: this.props.authorName }
+      ? { image: avatarValue, ariaLabel: this.props.authorName }
       : (avatarValue ?? {})
 
     if (this.components?.is('avatar')) {

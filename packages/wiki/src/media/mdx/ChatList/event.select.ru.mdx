@@ -1,0 +1,17 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `select`
+
+Возникает при нажатии на диалог. Отключённые строки событие не вызывают.
+
+**Параметры:**
+
+- `id: string | number` — идентификатор диалога
+- `item: ChatListData` — данные строки
+
+<Source
+    code={`
+<ChatList :list="conversations" @select="openConversation"/>
+  `}
+    language="html"
+/>

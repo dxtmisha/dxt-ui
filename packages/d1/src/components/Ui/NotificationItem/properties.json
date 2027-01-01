@@ -1,0 +1,80 @@
+{
+  "main": "{d.notificationItem}",
+  "gap": "{sys.spacing.x}",
+  "paddingY": "{sys.spacing.sm}",
+  "paddingX": "{sys.spacing.sm}",
+  "border-radius": "{sys.rounded.lg}",
+  "color": "{sys.palette.onSurface}",
+  "color-opacity": "{sys.opacity.surface.high}",
+  "#body": {
+    "gap": "{sys.spacing.x}"
+  },
+  "#area": {
+    "gap": "{sys.spacing.sm}",
+    "border-radius": "{sys.rounded.md}",
+    "focus-visible": {
+      "outline": "{outline.md}",
+      "outline-offset": "{ref.spacing.1}"
+    }
+  },
+  "#icon": {
+    "=?icon-width": "{ref.spacing.6}",
+    "=?image-font-size": "{ref.spacing.6}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#content": {
+    "gap": "{ref.spacing.2px}"
+  },
+  "#title": {
+    "link|font": "{font.titleSmall}"
+  },
+  "#description": {
+    "link|font": "{font.bodyMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#time": {
+    "link|font": "{font.labelSmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#actions": {
+    "gap": "{sys.spacing.x}"
+  },
+  "unread": {
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.overlay}",
+    "#title": {
+      "link|font": "{font.titleSmallEmphasized}"
+    },
+    "#description": {
+      "link|font": "{font.bodyMediumEmphasized}"
+    },
+    "#icon": {
+      "palette-color": "{sys.palette.primary}",
+      "color-opacity": "{sys.opacity.primary.high}"
+    },
+    "#time": {
+      "palette-color": "{sys.palette.primary}",
+      "color-opacity": "{sys.opacity.primary.high}"
+    }
+  },
+  "disabled": {
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.disabled}",
+    "#description": {
+      "color": "{sys.palette.onSurface}",
+      "color-opacity": "{sys.opacity.surface.disabled}"
+    },
+    "#time": {
+      "color": "{sys.palette.onSurface}",
+      "color-opacity": "{sys.opacity.surface.disabled}"
+    },
+    "#icon": {
+      "color": "{sys.palette.onSurface}",
+      "color-opacity": "{sys.opacity.surface.disabled}"
+    }
+  },
+  "@@palette": "{palette}"
+}

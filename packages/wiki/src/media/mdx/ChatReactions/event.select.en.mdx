@@ -1,0 +1,17 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `select`
+
+Fires when a reaction is pressed. The second argument is the requested new state.
+
+**Parameters:**
+
+- `value: string` — reaction value
+- `selected: boolean` — `true` to add the reaction, `false` to remove it
+
+<Source
+    code={`
+<ChatReactions :list="list" @select="(value, selected) => toggle(value, selected)"/>
+  `}
+    language="html"
+/>

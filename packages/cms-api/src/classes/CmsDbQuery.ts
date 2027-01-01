@@ -1,7 +1,9 @@
 import {
   count,
   eq,
-  type SQL
+  type SQL,
+  type InferInsertModel,
+  type InferSelectModel
 } from 'drizzle-orm'
 import type { PgTable, SelectedFields } from 'drizzle-orm/pg-core'
 import { drizzle } from 'drizzle-orm/postgres-js'
@@ -13,7 +15,6 @@ import {
 
 import { toOrderBy } from '../functions/to/toOrderBy'
 import { CMS_DB_ERROR_GROUP } from '../media/errors/cmsDbErrorCauseList'
-import { cmsSchema } from '../media/schema/cmsSchema'
 import { CmsVerification } from './CmsVerification'
 import type {
   CmsDb,
@@ -76,7 +77,7 @@ export class CmsDbQuery {
     executor: CmsDbExecutor,
     table: TTable,
     whereCondition: SQL | undefined,
-    values: Partial<TTable['$inferInsert']>,
+    values: Partial<InferInsertModel<TTable>>,
     errorGroup?: string
   ): Promise<TRecord | undefined> {
     if (
@@ -89,9 +90,10 @@ export class CmsDbQuery {
 
     return this.execute(
       async () => {
+        const targetTable: PgTable = table
         const updatedRows = await executor
-          .update(table)
-          .set(values)
+          .update(targetTable)
+          .set(values as Record<string, unknown>)
           .where(whereCondition)
           .returning()
 
@@ -147,7 +149,7 @@ export class CmsDbQuery {
     try {
       const client = postgres(connectionString)
 
-      return drizzle(client, { schema: cmsSchema })
+      return drizzle({ client })
     } catch (error) {
       return ErrorCenterThrow.handle(
         {
@@ -274,7 +276,7 @@ export class CmsDbQuery {
    */
   static async findByRelation<
     TTargetTable extends CmsIdTable = CmsIdTable,
-    TRecord = TTargetTable['$inferSelect']
+    TRecord = InferSelectModel<TTargetTable>
   >(
     executor: CmsDbExecutor,
     options: CmsDbRelationFindOptions<TTargetTable>,
@@ -361,14 +363,15 @@ export class CmsDbQuery {
   >(
     executor: CmsDbExecutor,
     table: TTable,
-    values: Partial<TTable['$inferInsert']>,
+    values: Partial<InferInsertModel<TTable>>,
     errorGroup?: string
   ): Promise<TRecord | undefined> {
     return this.execute(
       async () => {
+        const targetTable: PgTable = table
         const insertedRows = await executor
-          .insert(table)
-          .values(values as TTable['$inferInsert'])
+          .insert(targetTable)
+          .values(values as Record<string, unknown>)
           .returning()
 
         return insertedRows[0] as TRecord | undefined

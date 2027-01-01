@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.6.0] - 2027-01-01
+
+### Added
+- **Calendar and time**: `Calendar*`, `CalendarBoard*`, `DatePicker`, `TimePicker`, `ClockInput`, `InputDate`, `InputTime`.
+- **Charts**: `Chart`, axis, grid, legend, tooltip, sparkline, series and simple chart constructors.
+- **Chat**: `Chat`, `ChatChoices`, `ChatComposer`, `ChatMessage`, `ChatQuote`.
+- **Maps**: `Map`, map controls, markers, overlays, `InputPlace`, `InputAddress`.
+- **Formatted values**: `FormattedDate`, `FormattedFileSize`, `FormattedGeo`, `FormattedList`, `FormattedName`, `FormattedPercent`, `FormattedPhone`, `FormattedPlural`.
+- **Commerce and content**: `CardMedia`, `CartItem`, `ProductCard`, `Price`, `Quantity`, `Rating`, `Descriptions`, `Result`, `SelectionCard`, `Steps`, `Swatch`, `Tag`, `Timeline`.
+- **Layout, media and navigation**: `Carousel`, `CarouselMultiple`, `Drawer`, `Gallery`, `GalleryThumbnails`, `ImageZoom`, `InputCountry`, `InputLanguage`, `Link`, `MotionFade`, `MotionScroll`, `NavigationPanel`, `Panel`, `Sidebar`, `Snippet`, `Video`, `Widget`, `WidgetGrid`.
+- **Skills**: Mechanics guides in `ai-resources/`.
+
+### Changed
+- Deduplicated design classes, dependency factories and hot paths in Chart, Table and Formatted constructors.
+- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.9.0`), `@dxtmisha/functional-basic` (`>=2.7.0`), `@dxtmisha/media` (`>=1.3.0`), and `@dxtmisha/styles` (`>=1.3.0`).
+
+### Fixed
+- Accessibility, keyboard, right-to-left, SSR and window behaviour fixes across components.
+
 ## [2.5.0] - 2026-12-19
 
 ### Added

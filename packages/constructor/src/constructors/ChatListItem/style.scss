@@ -1,0 +1,81 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChatListItem {
+  /* Keeps the visually hidden status inside the row, also in a scrolled list */
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  appearance: none;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include ui.forcedColorsFocus;
+  }
+
+  &__avatar {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__header,
+  &__body {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  &__name,
+  &__message {
+    @include ui.truncate;
+
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* Keeps slot content, such as an icon, level with the preview text */
+  &__message > * {
+    vertical-align: middle;
+  }
+
+  &__time,
+  &__badge {
+    flex-shrink: 0;
+  }
+
+  &__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &--selected {
+    @include ui.forcedColorsSelected;
+  }
+
+  &--disabled {
+    @include ui.forcedColorsDisabled;
+
+    cursor: default;
+  }
+}

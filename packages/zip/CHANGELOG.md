@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.0] - 2027-01-01
+
+### Added
+- Built-in ZIP encoder (`ZipEncoder`, `ZipDeflate`, `ZipWriter`, `ZipChecksum`) and strict types.
+
+### Changed
+- `Zip` uses the built-in encoder; the `fflate` dependency is removed.
+- **Dependencies**: Updated `@dxtmisha/functional-basic` (`>=2.7.0`).
+
+### Fixed
+- File map is protected from prototype pollution; object URLs are released after `save()`.
+
 ## [0.1.11] - 2026-12-19
 
 ### Changed

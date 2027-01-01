@@ -1,6 +1,7 @@
 import {
   eq,
-  type SQL
+  type SQL,
+  type InferSelectModel
 } from 'drizzle-orm'
 
 import { CmsDbListAbstract } from './CmsDbListAbstract'
@@ -23,7 +24,7 @@ export abstract class CmsDbListSystemStatusAbstract<
   TTable extends CmsIdTable = CmsIdTable,
   TData extends CmsDbItemData = CmsDbItemData,
   TItem extends CmsDbSystemStatusAbstract<TTable, TData> = CmsDbSystemStatusAbstract<TTable, TData>,
-  TListRow extends object = TTable['$inferSelect']
+  TListRow extends object = InferSelectModel<TTable>
 > extends CmsDbListAbstract<TTable, TData, TItem, TListRow> {
   /** Active system status filter for list queries, or undefined when unfiltered / Активный фильтр системного статуса для запросов списка или undefined без фильтрации */
   protected systemStatus?: CmsSystemStatus

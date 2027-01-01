@@ -1,4 +1,4 @@
-import { inArray } from 'drizzle-orm'
+import { inArray, type InferInsertModel, type InferSelectModel } from 'drizzle-orm'
 import { uniqueArray } from '@dxtmisha/functional-basic'
 import type {
   CmsDbCodeTable,
@@ -16,12 +16,12 @@ import type {
  */
 export async function seedCmsByCode<
   TTable extends CmsDbCodeTable,
-  TItem extends TTable['$inferInsert'] & { code: string } = TTable['$inferInsert'] & { code: string }
+  TItem extends InferInsertModel<TTable> & { code: string } = InferInsertModel<TTable> & { code: string }
 >(
   database: CmsDbExecutor,
   table: TTable,
   items: readonly TItem[]
-): Promise<TTable['$inferSelect'][]> {
+): Promise<InferSelectModel<TTable>[]> {
   if (items.length === 0) {
     return []
   }
@@ -36,5 +36,5 @@ export async function seedCmsByCode<
   return await database
     .select()
     .from(table as CmsDbCodeTable)
-    .where(inArray(table.code, codes)) as TTable['$inferSelect'][]
+    .where(inArray(table.code, codes)) as InferSelectModel<TTable>[]
 }

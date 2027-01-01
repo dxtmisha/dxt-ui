@@ -35,7 +35,7 @@ Configuring Vite build pipelines and TypeScript options across multiple packages
   Vite configuration for constructor-based packages (`constructor`), aggregating all constructor entries from `src/library/` alongside `src/library.ts` with MDX support.
 
 - **`viteFigma`** (`@dxtmisha/configuration/viteFigma`)
-  Specialized configuration factory for Figma plugins, supporting dual builds: backend sandbox code (`src/code.ts` bundled into a single file via `vite-plugin-singlefile`) and frontend UI (`src/main.ts`).
+  Builds the Figma UI into `index.html` with `vite-plugin-singlefile` and the sandbox entry `src/code.ts` into `code.js`. Each output embeds its own dependency license report.
 
 - **`viteFlags`** (`@dxtmisha/configuration/viteFlags`)
   Optimized build configuration preset for SVG flag and geographic asset packages (`src/flags.ts`).
@@ -56,6 +56,20 @@ Configuring Vite build pipelines and TypeScript options across multiple packages
 
 - **`vitePluginLibrary`** (`@dxtmisha/configuration/vitePluginLibrary`)
   Post-build Vite plugin for library packages that automatically injects `./style.css` (or custom CSS file) imports into the library bundle (`library.js`).
+
+- **`vitePluginLicenses`** (`@dxtmisha/configuration/vitePluginLicenses`)
+  All presets based on `viteBasicBase` include this plugin. For a standalone Vite app, add it to the build configuration.
+
+  ```ts
+  import { defineConfig } from 'vite'
+  import { vitePluginLicenses } from '@dxtmisha/configuration/vitePluginLicenses'
+
+  export default defineConfig({ plugins: [vitePluginLicenses()] })
+  ```
+
+  The default mode uses [Vite's license report](https://vite.dev/config/build-options#build-license) to emit `THIRD_PARTY_LICENSES.md` and respects explicit `build.license` settings. Distribute the report with the build. The `viteFigma` preset selects `'html'` and `'code'` automatically.
+
+  The Nitro server environment embeds its report in the server entry script because Nitro drops standalone assets. Review entries missing license text and check prebuilt bundles, copied assets, additional notices and source distribution terms separately. External imports and local workspace sources may be absent from the report.
 
 - **`vitePluginPurgeCss`** (`@dxtmisha/configuration/vitePluginPurgeCss`)
   Post-build Vite plugin for eliminating unused CSS from production bundles using PurgeCSS.

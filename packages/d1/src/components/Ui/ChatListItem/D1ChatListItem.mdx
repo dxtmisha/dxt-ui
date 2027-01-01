@@ -1,0 +1,42 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as ChatListItem from './D1ChatListItem.stories'
+import {ChatListItemWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={ChatListItem}/>
+<StorybookMain
+    name={ChatListItemWikiStorybook.getName()}
+    description={ChatListItemWikiStorybook.getDescription()}
+    story={ChatListItem.ChatListItem}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'ChatListItem'} type={'chatListItem'}/>
+
+<StorybookDescriptions componentName={'ChatListItem'} type={'unread'}/>
+<Canvas of={ChatListItem.ChatListItemUnread}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+<StorybookDescriptions componentName={'ChatListItem'} type={'slots'}/>
+<Canvas of={ChatListItem.ChatListItemSlots}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

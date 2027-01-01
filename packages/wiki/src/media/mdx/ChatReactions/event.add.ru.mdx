@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `add`
+
+Возникает при нажатии на кнопку добавления. Здесь открывайте выбор эмодзи.
+
+**Параметры:**
+
+- `event: MouseEvent` — исходное событие клика
+
+<Source
+    code={`
+<ChatReactions :list="list" addable @add="openPicker"/>
+  `}
+    language="html"
+/>

@@ -68,8 +68,12 @@ import _D1ChartTreemapSimple from '../components/Ui/ChartTreemapSimple/D1ChartTr
 import _D1Chat from '../components/Ui/Chat/D1Chat.vue'
 import _D1ChatChoices from '../components/Ui/ChatChoices/D1ChatChoices.vue'
 import _D1ChatComposer from '../components/Ui/ChatComposer/D1ChatComposer.vue'
+import _D1ChatDivider from '../components/Ui/ChatDivider/D1ChatDivider.vue'
+import _D1ChatList from '../components/Ui/ChatList/D1ChatList.vue'
+import _D1ChatListItem from '../components/Ui/ChatListItem/D1ChatListItem.vue'
 import _D1ChatMessage from '../components/Ui/ChatMessage/D1ChatMessage.vue'
 import _D1ChatQuote from '../components/Ui/ChatQuote/D1ChatQuote.vue'
+import _D1ChatReactions from '../components/Ui/ChatReactions/D1ChatReactions.vue'
 import _D1Checkbox from '../components/Ui/Checkbox/D1Checkbox.vue'
 import _D1Chip from '../components/Ui/Chip/D1Chip.vue'
 import _D1ChipGroup from '../components/Ui/ChipGroup/D1ChipGroup.vue'
@@ -80,6 +84,8 @@ import _D1ClockPeriod from '../components/Ui/ClockPeriod/D1ClockPeriod.vue'
 import _D1Collage from '../components/Ui/Collage/D1Collage.vue'
 import _D1CollageBar from '../components/Ui/CollageBar/D1CollageBar.vue'
 import _D1CollageItem from '../components/Ui/CollageItem/D1CollageItem.vue'
+import _D1Comment from '../components/Ui/Comment/D1Comment.vue'
+import _D1CommentList from '../components/Ui/CommentList/D1CommentList.vue'
 import _D1ComponentOutlet from '../components/Ui/ComponentOutlet/D1ComponentOutlet.vue'
 import _D1Container from '../components/Ui/Container/D1Container.vue'
 import _D1CropArea from '../components/Ui/CropArea/D1CropArea.vue'
@@ -95,6 +101,7 @@ import _D1Field from '../components/Ui/Field/D1Field.vue'
 import _D1FieldCounter from '../components/Ui/FieldCounter/D1FieldCounter.vue'
 import _D1FieldLabel from '../components/Ui/FieldLabel/D1FieldLabel.vue'
 import _D1FieldMessage from '../components/Ui/FieldMessage/D1FieldMessage.vue'
+import _D1Footer from '../components/Ui/Footer/D1Footer.vue'
 import _D1Form from '../components/Ui/Form/D1Form.vue'
 import _D1FormattedDate from '../components/Ui/FormattedDate/D1FormattedDate.vue'
 import _D1FormattedFileSize from '../components/Ui/FormattedFileSize/D1FormattedFileSize.vue'
@@ -167,8 +174,11 @@ import _D1NavigationList from '../components/Ui/NavigationList/D1NavigationList.
 import _D1NavigationPanel from '../components/Ui/NavigationPanel/D1NavigationPanel.vue'
 import _D1NavigationRail from '../components/Ui/NavigationRail/D1NavigationRail.vue'
 import _D1NavigationRailItem from '../components/Ui/NavigationRailItem/D1NavigationRailItem.vue'
+import _D1NotificationItem from '../components/Ui/NotificationItem/D1NotificationItem.vue'
+import _D1NotificationList from '../components/Ui/NotificationList/D1NotificationList.vue'
 import _D1Page from '../components/Ui/Page/D1Page.vue'
 import _D1PageArea from '../components/Ui/PageArea/D1PageArea.vue'
+import _D1PageMain from '../components/Ui/PageMain/D1PageMain.vue'
 import _D1Pagination from '../components/Ui/Pagination/D1Pagination.vue'
 import _D1Panel from '../components/Ui/Panel/D1Panel.vue'
 import _D1Placeholder from '../components/Ui/Placeholder/D1Placeholder.vue'
@@ -198,6 +208,8 @@ import _D1SliderField from '../components/Ui/SliderField/D1SliderField.vue'
 import _D1Snackbar from '../components/Ui/Snackbar/D1Snackbar.vue'
 import _D1SnackbarItem from '../components/Ui/SnackbarItem/D1SnackbarItem.vue'
 import _D1Snippet from '../components/Ui/Snippet/D1Snippet.vue'
+import _D1SocialItem from '../components/Ui/SocialItem/D1SocialItem.vue'
+import _D1SocialList from '../components/Ui/SocialList/D1SocialList.vue'
 import _D1Steps from '../components/Ui/Steps/D1Steps.vue'
 import _D1Surface from '../components/Ui/Surface/D1Surface.vue'
 import _D1Swatch from '../components/Ui/Swatch/D1Swatch.vue'
@@ -295,8 +307,12 @@ declare module '@vue/runtime-core' {
     D1Chat: typeof _D1Chat
     D1ChatChoices: typeof _D1ChatChoices
     D1ChatComposer: typeof _D1ChatComposer
+    D1ChatDivider: typeof _D1ChatDivider
+    D1ChatList: typeof _D1ChatList
+    D1ChatListItem: typeof _D1ChatListItem
     D1ChatMessage: typeof _D1ChatMessage
     D1ChatQuote: typeof _D1ChatQuote
+    D1ChatReactions: typeof _D1ChatReactions
     D1Checkbox: typeof _D1Checkbox
     D1Chip: typeof _D1Chip
     D1ChipGroup: typeof _D1ChipGroup
@@ -307,6 +323,8 @@ declare module '@vue/runtime-core' {
     D1Collage: typeof _D1Collage
     D1CollageBar: typeof _D1CollageBar
     D1CollageItem: typeof _D1CollageItem
+    D1Comment: typeof _D1Comment
+    D1CommentList: typeof _D1CommentList
     D1ComponentOutlet: typeof _D1ComponentOutlet
     D1Container: typeof _D1Container
     D1CropArea: typeof _D1CropArea
@@ -322,6 +340,7 @@ declare module '@vue/runtime-core' {
     D1FieldCounter: typeof _D1FieldCounter
     D1FieldLabel: typeof _D1FieldLabel
     D1FieldMessage: typeof _D1FieldMessage
+    D1Footer: typeof _D1Footer
     D1Form: typeof _D1Form
     D1FormattedDate: typeof _D1FormattedDate
     D1FormattedFileSize: typeof _D1FormattedFileSize
@@ -394,8 +413,11 @@ declare module '@vue/runtime-core' {
     D1NavigationPanel: typeof _D1NavigationPanel
     D1NavigationRail: typeof _D1NavigationRail
     D1NavigationRailItem: typeof _D1NavigationRailItem
+    D1NotificationItem: typeof _D1NotificationItem
+    D1NotificationList: typeof _D1NotificationList
     D1Page: typeof _D1Page
     D1PageArea: typeof _D1PageArea
+    D1PageMain: typeof _D1PageMain
     D1Pagination: typeof _D1Pagination
     D1Panel: typeof _D1Panel
     D1Placeholder: typeof _D1Placeholder
@@ -425,6 +447,8 @@ declare module '@vue/runtime-core' {
     D1Snackbar: typeof _D1Snackbar
     D1SnackbarItem: typeof _D1SnackbarItem
     D1Snippet: typeof _D1Snippet
+    D1SocialItem: typeof _D1SocialItem
+    D1SocialList: typeof _D1SocialList
     D1Steps: typeof _D1Steps
     D1Surface: typeof _D1Surface
     D1Swatch: typeof _D1Swatch

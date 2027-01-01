@@ -1,0 +1,30 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinSocialItem {
+  @include ui.initByCustom('gap', 0);
+
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  // Minimum target size (WCAG 2.2, 2.5.8)
+  min-width: 24px;
+  min-height: 24px;
+  max-width: 100%;
+
+  gap: ui.v('??gap');
+
+  &__label {
+    min-width: 0;
+    @include ui.wrapAnywhere;
+  }
+
+  &__name {
+    @include ui.visuallyHidden;
+  }
+
+  &:focus-visible {
+    @include ui.forcedColorsFocus;
+  }
+}

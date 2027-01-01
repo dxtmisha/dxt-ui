@@ -1,0 +1,32 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `NotificationItem` — строка центра уведомлений. Кликабельная область и кнопки стоят рядом, поэтому интерактивные элементы не вкладываются друг в друга.
+
+**Основные возможности:**
+
+- **Картинка:** `icon` или `avatar`
+- **Не прочитано:** `unread` выделяет строку и добавляет подпись для программ чтения с экрана
+- **Закрытие:** `removable` показывает кнопку с событием `remove`
+
+**Где применяется:**
+
+- Центр уведомлений
+- Лента событий
+
+<Source
+    code={`
+<template>
+  <NotificationItem
+    icon="local_shipping"
+    headline="Order shipped"
+    description="Order #4821 is on its way."
+    time="5 min ago"
+    unread
+    removable
+    @click="openOrder"
+    @remove="dismiss"
+  />
+</template>
+  `}
+    language="html"
+/>

@@ -1,0 +1,23 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `ChatList` выводит диалоги семантическим списком строк `ChatListItem` и отмечает выбранный.
+
+**Основные возможности:**
+
+- **Данные:** каждая строка `list` содержит `id` и свойства `ChatListItem`
+- **Выбор:** `selected` и событие `update:selected`
+- **Пустое состояние:** `textChatEmpty` или слот `empty`
+
+**Где применяется:**
+
+- Боковая панель мессенджера
+- Входящие оператора
+
+<Source
+    code={`
+<template>
+  <ChatList v-model:selected="selected" :list="conversations" aria-label="Conversations"/>
+</template>
+  `}
+    language="html"
+/>

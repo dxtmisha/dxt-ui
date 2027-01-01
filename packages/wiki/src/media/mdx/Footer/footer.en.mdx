@@ -1,0 +1,32 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Footer` component is a semantic `<footer>` container that holds links, social networks, copyright and any other closing content of a page.
+
+It stacks its content vertically, applies the `paddingX`, `paddingY` and `gap` design variables, and passes the `area` context (`'footer'` by default) to nested components.
+
+**Key features:**
+
+- **Semantic root:** renders `<footer>` by default, customizable with the `tag` prop
+- **Spacing variables:** `paddingX`, `paddingY` and `gap` are set by the design system
+- **Divider:** an optional line above the content
+- **Area context:** nested `Area` components react to the `area` value
+- **Free composition:** any content goes into the `default` slot
+
+**Common use cases:**
+
+- Site footer with navigation links and social networks
+- Closing block of a section or card
+
+<Source
+    code={`
+<template>
+  <Footer divider>
+    <SocialList aria-label="Social networks" :list="socials"/>
+    <div>© Company</div>
+  </Footer>
+</template>
+  `}
+    language="html"
+/>
+
+> Footer keeps the closing part of a page semantic and composable.

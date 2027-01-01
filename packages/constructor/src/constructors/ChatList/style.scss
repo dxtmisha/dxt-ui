@@ -1,0 +1,22 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChatList {
+  box-sizing: border-box;
+  min-width: 0;
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    min-width: 0;
+  }
+
+  &__empty {
+    text-align: center;
+  }
+}

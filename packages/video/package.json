@@ -82,7 +82,7 @@
     "./ai-screenshot/*": "./ai-screenshot/*"
   },
   "dependencies": {
-    "@dxtmisha/functional-basic": ">=2.6.0"
+    "@dxtmisha/functional-basic": ">=2.7.0"
   },
   "devDependencies": {},
   "sideEffects": false,

@@ -1,0 +1,25 @@
+import type { StorybookComponentsMdxItem } from '../../../types/storybookTypes'
+
+import footerEn from './footer.en.mdx'
+import footerRu from './footer.ru.mdx'
+import footerDividerEn from './divider.en.mdx'
+import footerDividerRu from './divider.ru.mdx'
+
+/**
+ * MDX files for Footer component
+ *
+ * MDX файлы для компонента Footer
+ */
+export const wikiMdxFooter: StorybookComponentsMdxItem = {
+  name: 'Footer',
+  descriptions: {
+    footer: {
+      en: footerEn,
+      ru: footerRu
+    },
+    divider: {
+      en: footerDividerEn,
+      ru: footerDividerRu
+    }
+  }
+}

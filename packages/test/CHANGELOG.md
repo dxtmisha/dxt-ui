@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.0] - 2027-01-01
+
+### Added
+- **`DxtTestShowcaseItem`** component and its types.
+
+### Changed
+- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.9.0`), `@dxtmisha/functional-basic` (`>=2.7.0`), `@dxtmisha/styles` (`>=1.3.0`), and `@dxtmisha/wiki` (`>=1.8.0`).
+
 ## [0.2.2] - 2026-12-19
 
 ### Changed

@@ -1,4 +1,4 @@
-import { inArray } from 'drizzle-orm'
+import { inArray, type InferSelectModel } from 'drizzle-orm'
 
 import { toIds } from '../../functions/to/toIds'
 import { CmsDbListSearchAbstract } from './CmsDbListSearchAbstract'
@@ -20,7 +20,7 @@ export abstract class CmsDbListAbstract<
   TTable extends CmsIdTable = CmsIdTable,
   TData extends CmsDbIdData = CmsDbIdData,
   TItem extends CmsDbItemAbstract<TTable, TData> = CmsDbItemAbstract<TTable, TData>,
-  TListRow extends object = TTable['$inferSelect']
+  TListRow extends object = InferSelectModel<TTable>
 > extends CmsDbListSearchAbstract<TTable> {
   /**
    * Checks whether more matching records exist beyond the current pagination window (`offset + limit`).

@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.2] - 2027-01-01
+
+### Changed
+- Renamed `ai-resources/` skill files.
+- **Dependencies**: Updated `@dxtmisha/functional-basic` (`>=2.7.0`) and `@dxtmisha/config` (`>=0.1.2`).
+
+### Fixed
+- Builds no longer fail when an optional provider SDK is missing; providers report which package to install.
+
 ## [0.1.1] - 2026-12-19
 
 ### Changed

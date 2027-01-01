@@ -12067,6 +12067,17 @@
           }
         }
       },
+      "chatDivider": {
+        "name": "d1-chatDivider",
+        "type": "component",
+        "value": {
+          "borderWidth": {
+            "name": "--d1-chatDivider-borderWidth",
+            "type": "var",
+            "value": "{sys.spacing.outline}"
+          }
+        }
+      },
       "chatMessage": {
         "name": "d1-chatMessage",
         "type": "component",
@@ -13460,6 +13471,32 @@
                 }
               }
             }
+          }
+        }
+      },
+      "footer": {
+        "name": "d1-footer",
+        "type": "component",
+        "value": {
+          "paddingX": {
+            "name": "--d1-footer-paddingX",
+            "type": "var",
+            "value": "{layout.paddingX}"
+          },
+          "paddingY": {
+            "name": "--d1-footer-paddingY",
+            "type": "var",
+            "value": "{layout.paddingY}"
+          },
+          "gap": {
+            "name": "--d1-footer-gap",
+            "type": "var",
+            "value": "{layout.gapY}"
+          },
+          "borderWidth": {
+            "name": "--d1-footer-borderWidth",
+            "type": "var",
+            "value": "{sys.spacing.outline}"
           }
         }
       },
@@ -15072,6 +15109,28 @@
           }
         }
       },
+      "notificationItem": {
+        "name": "d1-notificationItem",
+        "type": "component",
+        "value": {
+          "icon": {
+            "name": "&__icon",
+            "type": "subclass",
+            "value": {
+              "iconWidth": {
+                "name": "--d1-icon-width",
+                "type": "var",
+                "value": "{ref.spacing.6}"
+              },
+              "imageFontSize": {
+                "name": "--d1-image-font-size",
+                "type": "var",
+                "value": "{ref.spacing.6}"
+              }
+            }
+          }
+        }
+      },
       "pageArea": {
         "name": "d1-pageArea",
         "type": "component",
@@ -15080,6 +15139,27 @@
             "name": "--d1-pageArea-main",
             "type": "var",
             "value": "{d.pageArea}"
+          }
+        }
+      },
+      "pageMain": {
+        "name": "d1-pageMain",
+        "type": "component",
+        "value": {
+          "paddingX": {
+            "name": "--d1-pageMain-paddingX",
+            "type": "var",
+            "value": "{layout.paddingX}"
+          },
+          "paddingY": {
+            "name": "--d1-pageMain-paddingY",
+            "type": "var",
+            "value": "{layout.paddingY}"
+          },
+          "gap": {
+            "name": "--d1-pageMain-gap",
+            "type": "var",
+            "value": "{layout.gapY}"
           }
         }
       },
@@ -16606,6 +16686,28 @@
                 }
               }
             }
+          }
+        }
+      },
+      "socialItem": {
+        "name": "d1-socialItem",
+        "type": "component",
+        "value": {
+          "gap": {
+            "name": "--d1-socialItem-gap",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          }
+        }
+      },
+      "socialList": {
+        "name": "d1-socialList",
+        "type": "component",
+        "value": {
+          "gap": {
+            "name": "--d1-socialList-gap",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
           }
         }
       },

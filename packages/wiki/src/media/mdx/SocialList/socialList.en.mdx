@@ -1,0 +1,32 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `SocialList` component is a group of links to social networks.
+
+It builds `SocialItem` elements from the `list` array, shares `itemAttrs` between them and wraps them onto new lines when space runs out.
+
+**Key features:**
+
+- **List rendering:** one `SocialItem` per `list` entry
+- **Shared attributes:** `itemAttrs` applies to every item
+- **Accessibility:** `role="group"` with an optional `aria-label`
+- **Extra content:** the `default` slot follows the list
+- **Skeleton:** loading state through `isSkeleton`
+
+**Common use cases:**
+
+- Social networks in a site footer
+- Contact block on a profile page
+
+<Source
+    code={`
+<template>
+  <SocialList
+    aria-label="Social networks"
+    :list="[{ type: 'github', value: 'username' }, { type: 'telegram', value: 'username' }]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> SocialList shows a set of profiles as one accessible group.

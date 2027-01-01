@@ -49,7 +49,15 @@ import DemoCarouselMultiplePage from './pages/components/DemoCarouselMultiplePag
 import DemoCarouselPaginationPage from './pages/components/DemoCarouselPaginationPage.vue'
 import DemoCarouselPaginationItemPage from './pages/components/DemoCarouselPaginationItemPage.vue'
 import DemoCartItemPage from './pages/components/DemoCartItemPage.vue'
+import DemoChatDividerPage from './pages/components/DemoChatDividerPage.vue'
+import DemoChatListPage from './pages/components/DemoChatListPage.vue'
+import DemoChatListItemPage from './pages/components/DemoChatListItemPage.vue'
+import DemoChatReactionsPage from './pages/components/DemoChatReactionsPage.vue'
+import DemoCommentPage from './pages/components/DemoCommentPage.vue'
+import DemoCommentListPage from './pages/components/DemoCommentListPage.vue'
 import DemoImageZoomPage from './pages/components/DemoImageZoomPage.vue'
+import DemoNotificationItemPage from './pages/components/DemoNotificationItemPage.vue'
+import DemoNotificationListPage from './pages/components/DemoNotificationListPage.vue'
 import DemoWidgetPage from './pages/components/DemoWidgetPage.vue'
 import DemoWidgetGridPage from './pages/components/DemoWidgetGridPage.vue'
 import DemoGalleryThumbnailsPage from './pages/components/DemoGalleryThumbnailsPage.vue'
@@ -185,6 +193,10 @@ import DemoNavigationRailPage from './pages/components/DemoNavigationRailPage.vu
 import DemoNavigationRailItemPage from './pages/components/DemoNavigationRailItemPage.vue'
 import DemoPagePage from './pages/components/DemoPagePage.vue'
 import DemoPageAreaPage from './pages/components/DemoPageAreaPage.vue'
+import DemoPageMainPage from './pages/components/DemoPageMainPage.vue'
+import DemoFooterPage from './pages/components/DemoFooterPage.vue'
+import DemoSocialItemPage from './pages/components/DemoSocialItemPage.vue'
+import DemoSocialListPage from './pages/components/DemoSocialListPage.vue'
 import DemoPaginationPage from './pages/components/DemoPaginationPage.vue'
 import DemoPanelPage from './pages/components/DemoPanelPage.vue'
 import DemoPlaceholderPage from './pages/components/DemoPlaceholderPage.vue'
@@ -412,6 +424,46 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-calendar-weekdays',
     name: 'component-calendar-weekdays',
     component: DemoCalendarWeekdaysPage
+  },
+  {
+    path: '/component-chat-divider',
+    name: 'component-chat-divider',
+    component: DemoChatDividerPage
+  },
+  {
+    path: '/component-chat-list',
+    name: 'component-chat-list',
+    component: DemoChatListPage
+  },
+  {
+    path: '/component-chat-list-item',
+    name: 'component-chat-list-item',
+    component: DemoChatListItemPage
+  },
+  {
+    path: '/component-chat-reactions',
+    name: 'component-chat-reactions',
+    component: DemoChatReactionsPage
+  },
+  {
+    path: '/component-comment',
+    name: 'component-comment',
+    component: DemoCommentPage
+  },
+  {
+    path: '/component-comment-list',
+    name: 'component-comment-list',
+    component: DemoCommentListPage
+  },
+  {
+    path: '/component-notification-item',
+    name: 'component-notification-item',
+    component: DemoNotificationItemPage
+  },
+  {
+    path: '/component-notification-list',
+    name: 'component-notification-list',
+    component: DemoNotificationListPage
   },
   {
     path: '/component-widget',
@@ -1122,6 +1174,26 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-page-area',
     name: 'component-page-area',
     component: DemoPageAreaPage
+  },
+  {
+    path: '/component-footer',
+    name: 'component-footer',
+    component: DemoFooterPage
+  },
+  {
+    path: '/component-social-item',
+    name: 'component-social-item',
+    component: DemoSocialItemPage
+  },
+  {
+    path: '/component-social-list',
+    name: 'component-social-list',
+    component: DemoSocialListPage
+  },
+  {
+    path: '/component-page-main',
+    name: 'component-page-main',
+    component: DemoPageMainPage
   },
   {
     path: '/component-pagination',

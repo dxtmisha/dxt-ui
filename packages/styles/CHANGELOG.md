@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.0] - 2027-01-01
+
+### Added
+- **Mixins**: `paletteOutline`, `colorContrast`, `visuallyHidden` and the `forcedColors*` family.
+- New positioning and media mixins.
+
+### Changed
+- Updated color, media and positioning `ai-resources/` guides.
+
 ## [1.2.0] - 2026-12-19
 
 ### Added

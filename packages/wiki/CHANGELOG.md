@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.8.0] - 2027-01-01
+
+### Added
+- Descriptions, MDX documentation and stories for the components added in `@dxtmisha/constructor` 2.6.0.
+
+### Changed
+- Updated existing component descriptions and stories.
+- **Dependencies**: Updated `@dxtmisha/functional-basic` (`>=2.7.0`) and `@dxtmisha/styles` (`>=1.3.0`).
+
 ## [1.7.0] - 2026-12-19
 
 ### Added

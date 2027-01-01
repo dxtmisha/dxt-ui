@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.0] - 2027-01-01
+
+### Added
+- `initPluginBasic` bootstraps server storages and isolates each request with an H3 middleware.
+- `uiCreateApp` accepts `plugins` and an `init` callback.
+
+### Changed
+- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.9.0`) and `@dxtmisha/functional-basic` (`>=2.7.0`).
+
 ## [0.1.28] - 2026-12-19
 
 ### Changed

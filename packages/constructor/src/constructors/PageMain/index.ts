@@ -1,0 +1,5 @@
+export * from './PageMain'
+export * from './PageMainDesign'
+export * from './props'
+export * from './types'
+export * from './basicTypes'

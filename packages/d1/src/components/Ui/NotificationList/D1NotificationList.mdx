@@ -1,0 +1,56 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as NotificationList from './D1NotificationList.stories'
+import {NotificationListWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={NotificationList}/>
+<StorybookMain
+    name={NotificationListWikiStorybook.getName()}
+    description={NotificationListWikiStorybook.getDescription()}
+    story={NotificationList.NotificationList}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'NotificationList'} type={'notificationList'}/>
+
+<StorybookDescriptions componentName={'NotificationList'} type={'headerHide'}/>
+<Canvas of={NotificationList.NotificationListHeaderHide}/>
+
+<StorybookDescriptions componentName={'NotificationList'} type={'autoHide'}/>
+<Canvas of={NotificationList.NotificationListAutoHide}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'NotificationList'} type={'event.select'}/>
+<Canvas of={NotificationList.NotificationListEventSelect}/>
+
+<StorybookDescriptions componentName={'NotificationList'} type={'event.remove'}/>
+<Canvas of={NotificationList.NotificationListEventRemove}/>
+
+<StorybookDescriptions componentName={'NotificationList'} type={'event.readAll'}/>
+<Canvas of={NotificationList.NotificationListEventReadAll}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+<StorybookDescriptions componentName={'NotificationList'} type={'slots'}/>
+<Canvas of={NotificationList.NotificationListSlots}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

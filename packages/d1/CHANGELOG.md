@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.123.0] - 2027-01-01
+
+### Added
+- **New components**: D1 versions of the calendar, time, chart, chat, map, formatted value, commerce, layout, media and navigation constructors added in `@dxtmisha/constructor` 2.6.0.
+
+### Changed
+- Synchronized design tokens, generated components, stories, documentation and `ai-resources/`.
+- **Dependencies**: Updated `@dxtmisha/constructor` (`>=2.6.0`), `@dxtmisha/functional` (`>=2.9.0`), `@dxtmisha/functional-basic` (`>=2.7.0`), `@dxtmisha/media` (`>=1.3.0`), and `@dxtmisha/styles` (`>=1.3.0`).
+
+### Fixed
+- Palette contrast, accessibility and keyboard fixes.
+
 ## [0.122.0] - 2026-12-19
 
 ### Added

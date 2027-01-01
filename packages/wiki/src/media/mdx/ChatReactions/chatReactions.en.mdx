@@ -1,0 +1,28 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChatReactions` component shows the reactions of a message. It does not change the data itself: it reports the request, and you update `list`.
+
+**Key features:**
+
+- **Counters:** each reaction shows its `count`; a zero count hides the reaction
+- **Selected state:** reactions of the current user are pressed toggle buttons
+- **Adding:** `addable` shows a button that opens your emoji picker
+
+**Common use cases:**
+
+- Reactions under chat messages
+- Quick feedback under posts and comments
+
+<Source
+    code={`
+<template>
+  <ChatReactions
+    :list="[{ value: '👍', count: 12, selected: true }, { value: '❤️', count: 4 }]"
+    addable
+    @select="onSelect"
+    @add="openPicker"
+  />
+</template>
+  `}
+    language="html"
+/>

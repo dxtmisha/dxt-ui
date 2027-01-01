@@ -1,0 +1,18 @@
+{
+  "main": "{d.socialItem}",
+  "gap": "{sys.spacing.xs}",
+  "link|font": "{font.bodyMedium}",
+  "palette-color": "{sys.palette.onSurface}",
+  "color-opacity": "{sys.opacity.surface.medium}",
+  "text-decoration": "none",
+  "border-radius": "{sys.rounded.xs}",
+  "&:focus-visible": {
+    "outline": "{outline.sm}"
+  },
+  "&:any-link": {
+    "hover": {
+      "color-opacity": "{sys.opacity.surface.high}"
+    }
+  },
+  "@@palette": "{palette}"
+}

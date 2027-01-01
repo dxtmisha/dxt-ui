@@ -49,6 +49,8 @@ Core library providing a robust HTTP client with SSR hydration, multi-layer clie
 - [ai-resources/release-update-js-ts-package-metadata-and-release-records.md](ai-resources/release-update-js-ts-package-metadata-and-release-records.md): Package versions, metadata, dependencies, declarations, changelogs, and AI documentation updates.
 - [ai-resources/ssr-request-isolation-and-state-hydration.md](ai-resources/ssr-request-isolation-and-state-hydration.md): Request-isolated server storage and SSR hydration.
 - [ai-resources/tools-list-directory-files-by-local-dependency-order.md](ai-resources/tools-list-directory-files-by-local-dependency-order.md): Temporary Markdown list of a directory's files ordered by local dependencies.
+- [ai-resources/workflow-guided-development-for-non-programmers.md](ai-resources/workflow-guided-development-for-non-programmers.md): Autopilot mode for a developer with no programming experience - plain-language replies, daily dependency updates, auto-started app, automatic review, tests, visual test, and safe saves.
+- [ai-resources/workflow-guided-testing-for-non-programmers.md](ai-resources/workflow-guided-testing-for-non-programmers.md): Autopilot mode for a tester (QA) with no programming experience - plain replies, app started for them, test cases, browser testing, bug reports, retests, safe test data, no product code edits.
 - [README.md](README.md): Full package documentation and code examples.
 - [CHANGELOG.md](CHANGELOG.md): Release history and changelog following Keep a Changelog.
 - [package.json](package.json): Package metadata, dependencies, and export maps.

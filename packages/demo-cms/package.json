@@ -27,9 +27,10 @@
     "@dxtmisha/media": "*",
     "@dxtmisha/nitro-basic": "*",
     "@dxtmisha/styles": "*",
-    "drizzle-kit": "^0.31.11",
+    "drizzle-kit": "1.0.0-rc.6",
+    "drizzle-orm": "1.0.0-rc.6",
     "nitro": "*",
-    "nitropack": "*",
+    "oxc-parser": "^0.157.0",
     "vue": "*",
     "vue-router": "*"
   },

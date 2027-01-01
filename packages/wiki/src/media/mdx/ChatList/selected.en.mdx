@@ -1,0 +1,12 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### Selected conversation
+
+Bind `v-model:selected` to the identifier of the open conversation. The chosen row gets `aria-current`.
+
+<Source
+    code={`
+<ChatList v-model:selected="selected" :list="conversations"/>
+  `}
+    language="html"
+/>

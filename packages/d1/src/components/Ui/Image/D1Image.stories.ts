@@ -31,7 +31,7 @@ type Story = StoryObj<typeof meta>
 
 export const Image: Story = {
   args: {
-    value: 'https://png.pngtree.com/thumb_back/fh260/background/20230611/pngtree-sunset-images-free-download-free-landscape-wallpapers-image_2913889.jpg',
+    value: 'https://picsum.photos/800/600?random=1',
     tagImg: true,
     disabled: false,
     hide: false,

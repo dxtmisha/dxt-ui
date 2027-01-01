@@ -1,0 +1,10 @@
+{
+  "main": "{d.footer}",
+  "paddingX": "{layout.paddingX}",
+  "paddingY": "{layout.paddingY}",
+  "gap": "{layout.gapY}",
+  "borderWidth": "{sys.spacing.outline}",
+  "border-color": "{sys.palette.outline}",
+  "border-opacity": "{sys.opacity.border}",
+  "~divider": {}
+}

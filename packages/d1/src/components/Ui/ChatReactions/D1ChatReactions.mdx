@@ -1,0 +1,50 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as ChatReactions from './D1ChatReactions.stories'
+import {ChatReactionsWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={ChatReactions}/>
+<StorybookMain
+    name={ChatReactionsWikiStorybook.getName()}
+    description={ChatReactionsWikiStorybook.getDescription()}
+    story={ChatReactions.ChatReactions}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'ChatReactions'} type={'chatReactions'}/>
+
+<StorybookDescriptions componentName={'ChatReactions'} type={'addable'}/>
+<Canvas of={ChatReactions.ChatReactionsAddable}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'ChatReactions'} type={'event.select'}/>
+<Canvas of={ChatReactions.ChatReactionsEventSelect}/>
+
+<StorybookDescriptions componentName={'ChatReactions'} type={'event.add'}/>
+<Canvas of={ChatReactions.ChatReactionsEventAdd}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+<StorybookDescriptions componentName={'ChatReactions'} type={'slots'}/>
+<Canvas of={ChatReactions.ChatReactionsSlots}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

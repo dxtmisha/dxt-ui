@@ -1,0 +1,82 @@
+{
+  "main": "{d.chatListItem}",
+  "gap": "{sys.spacing.sm}",
+  "paddingY": "{sys.spacing.xs}",
+  "paddingX": "{sys.spacing.sm}",
+  "border-radius": "{sys.rounded.lg}",
+  "color": "{sys.palette.onSurface}",
+  "color-opacity": "{sys.opacity.surface.high}",
+  "palette-gradient": "{sys.palette.primary}",
+  "gradient-opacity": "0",
+  "hover": {
+    "gradient-opacity": "{sys.opacity.hover}"
+  },
+  "focus": {
+    "gradient-opacity": "{sys.opacity.focus}"
+  },
+  "active": {
+    "gradient-opacity": "{sys.opacity.pressed}"
+  },
+  "focus-visible": {
+    "outline": "{outline.md}"
+  },
+  "#content": {
+    "gap": "{ref.spacing.2px}"
+  },
+  "#header": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#body": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#name": {
+    "link|font": "{font.titleSmall}"
+  },
+  "#time": {
+    "link|font": "{font.labelSmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#message": {
+    "link|font": "{font.bodyMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "&.??--unread:not(.??--disabled)": {
+    "#time": {
+      "palette-color": "{sys.palette.primary}",
+      "color-opacity": "{sys.opacity.primary.high}"
+    },
+    "#message": {
+      "color": "{sys.palette.onSurface}",
+      "color-opacity": "{sys.opacity.surface.high}",
+      "link|font": "{font.bodyMediumEmphasized}"
+    }
+  },
+  "&.??--typing:not(.??--disabled)": {
+    "#message": {
+      "palette-color": "{sys.palette.primary}",
+      "color-opacity": "{sys.opacity.primary.high}"
+    }
+  },
+  "selected": {
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.selected}"
+  },
+  "disabled": {
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.disabled}",
+    "#time": {
+      "color": "{sys.palette.onSurface}",
+      "color-opacity": "{sys.opacity.surface.disabled}"
+    },
+    "#message": {
+      "color": "{sys.palette.onSurface}",
+      "color-opacity": "{sys.opacity.surface.disabled}"
+    },
+    "#badge": {
+      "opacity": "{sys.opacity.surface.disabled}"
+    }
+  },
+  "@@palette": "{palette}"
+}

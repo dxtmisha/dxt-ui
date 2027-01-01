@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import './testWarnings'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createApp, defineComponent, nextTick, reactive } from 'vue'
+import { createApp, defineComponent, h, nextTick, reactive } from 'vue'
 import { writeClipboardData } from '@dxtmisha/functional'
 
 import { ChatMessageDesign } from '../ChatMessageDesign'
@@ -31,7 +31,8 @@ afterEach(() => {
 
 function mountChatMessage(
   initialProps: ChatMessageProps = {},
-  emits: Record<string, (...args: unknown[]) => void> = {}
+  emits: Record<string, (...args: unknown[]) => void> = {},
+  components: ChatMessageComponents = {}
 ) {
   const host = document.createElement('div')
   document.body.appendChild(host)
@@ -44,6 +45,7 @@ function mountChatMessage(
         'd1.chatMessage',
         props,
         {
+          components,
           emits: (type: string, ...args: unknown[]) => {
             emits[type]?.(...args)
           }
@@ -269,5 +271,23 @@ describe('ChatMessage (unit & integration)', () => {
     expect(host.querySelector('.d1-skeleton__background')).toBeNull()
     expect(host.querySelector('.d1-skeleton__text')).toBeNull()
     expect(host.querySelector('.d1-skeleton__textVariant')).toBeNull()
+  })
+
+  it('names a photo avatar by the author without passing a label that would cover the photo', () => {
+    const avatar = defineComponent({
+      props: { ariaLabel: String, image: String, label: String },
+      setup: componentProps => () => h('span', {
+        'data-stub': 'avatar',
+        'aria-label': componentProps.ariaLabel,
+        'data-image': componentProps.image,
+        'data-label': componentProps.label
+      })
+    })
+    const { host } = mountChatMessage({ avatar: 'anna.png', authorName: 'Anna' }, {}, { avatar })
+    const element = host.querySelector('[data-stub="avatar"]')
+
+    expect(element?.getAttribute('data-image')).toBe('anna.png')
+    expect(element?.getAttribute('aria-label')).toBe('Anna')
+    expect(element?.hasAttribute('data-label')).toBe(false)
   })
 })

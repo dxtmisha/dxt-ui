@@ -1,0 +1,29 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `SocialItem` component is a link to a profile in a social network.
+
+Pass the network `type` and the profile `value`: the address, the name and the icon are resolved through `MediaSocial`. A ready `href` or a custom `icon` takes priority. When `type` and `value` do not give an absolute address (networks without an address prefix, such as `discord`), the item is shown without a link.
+
+**Key features:**
+
+- **Address by type:** `type` + `value` build the link
+- **Icons:** registered network icons or a custom `icon`
+- **Accessible name:** an icon-only link gets the network name in `aria-label`
+- **Safe new tab:** `target="_blank"` adds `rel="noopener noreferrer"`
+- **Skeleton:** loading state through `isSkeleton`
+
+**Common use cases:**
+
+- Links to company profiles in a footer
+- Author contacts on a profile page
+
+<Source
+    code={`
+<template>
+  <SocialItem type="github" value="username"/>
+</template>
+  `}
+    language="html"
+/>
+
+> SocialItem turns a network type and a username into an accessible link.

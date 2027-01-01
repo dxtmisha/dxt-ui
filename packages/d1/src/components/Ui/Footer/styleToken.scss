@@ -1,0 +1,26 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as Footer;
+
+@include ui.initDesignBasic('d1.footer') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include Footer.mixinFooter;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-footer-paddingX: var(--d1-layout-paddingX);
+    --d1-footer-paddingY: var(--d1-layout-paddingY);
+    --d1-footer-gap: var(--d1-layout-gapY);
+    --d1-footer-borderWidth: var(--d1-sys-spacing-outline);
+    
+    @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+    @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

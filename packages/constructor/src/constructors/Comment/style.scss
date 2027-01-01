@@ -1,0 +1,50 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinComment {
+  display: flex;
+  align-items: flex-start;
+  box-sizing: border-box;
+  min-width: 0;
+
+  &__avatar {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__header,
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+  }
+
+  &__author,
+  &__content {
+    @include ui.wrapAnywhere;
+  }
+
+  &__content {
+    white-space: pre-line;
+  }
+
+  &__replies {
+    min-width: 0;
+
+    /* A reply slot that renders nothing takes no space */
+    &:empty {
+      display: none;
+    }
+  }
+
+  &--disabled {
+    @include ui.forcedColorsDisabled;
+  }
+}

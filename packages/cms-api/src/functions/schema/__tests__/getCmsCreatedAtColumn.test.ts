@@ -9,7 +9,7 @@ describe('getCmsCreatedAtColumn', () => {
     const tableB = pgTable('test_created_at_b', { ...getCmsCreatedAtColumn() })
 
     expect(tableA.createdAt.name).toBe('created_at')
-    expect(tableA.createdAt.dataType).toBe('date')
+    expect(tableA.createdAt.dataType).toBe('object date')
     expect(tableA.createdAt.notNull).toBe(true)
     expect(tableA.createdAt.hasDefault).toBe(true)
     expect(tableA.createdAt).not.toBe(tableB.createdAt)

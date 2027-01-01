@@ -1,0 +1,20 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinFooter {
+  @include ui.initByCustom('paddingX', 0);
+  @include ui.initByCustom('paddingY', 0);
+  @include ui.initByCustom('gap', 0);
+
+  box-sizing: border-box;
+  @include ui.flexStretchY;
+  @include ui.fluid;
+
+  gap: ui.v('??gap');
+  @include ui.paddingX(ui.v('??paddingX'));
+  @include ui.paddingY(ui.v('??paddingY'));
+
+  &--divider {
+    border-top-style: solid;
+    border-top-width: ui.v('??borderWidth');
+  }
+}

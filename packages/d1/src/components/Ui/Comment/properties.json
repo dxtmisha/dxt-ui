@@ -1,0 +1,41 @@
+{
+  "main": "{d.comment}",
+  "gap": "{sys.spacing.sm}",
+  "paddingY": "{sys.spacing.xs}",
+  "color": "{sys.palette.onSurface}",
+  "color-opacity": "{sys.opacity.surface.high}",
+  "#body": {
+    "gap": "{sys.spacing.x}"
+  },
+  "#header": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#author": {
+    "link|font": "{font.labelLarge}"
+  },
+  "#time": {
+    "link|font": "{font.labelSmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#content": {
+    "link|font": "{font.bodyMedium}"
+  },
+  "#actions": {
+    "gap": "{sys.spacing.x}"
+  },
+  "#replies": {
+    "padding-top": "{sys.spacing.xs}",
+    "media-max|sm": {
+      "margin-inline-start": "calc(0px - {ref.spacing.6})"
+    }
+  },
+  "disabled": {
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}",
+    "#time": {
+      "color": "{sys.palette.onSurface}",
+      "color-opacity": "{sys.opacity.surface.medium}"
+    }
+  }
+}

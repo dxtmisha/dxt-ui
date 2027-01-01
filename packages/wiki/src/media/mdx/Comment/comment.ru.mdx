@@ -1,0 +1,32 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `Comment` показывает один комментарий или отзыв. О действиях он сообщает событиями и сам данные не меняет.
+
+**Основные возможности:**
+
+- **Отзыв:** `rating` показывает оценку только для чтения
+- **Действия:** `likeable`, `replyable`, `editable`, `removable`
+- **Ответы:** слот `replies` располагается под комментарием
+
+**Где применяется:**
+
+- Отзывы о товарах
+- Обсуждения под статьями
+
+<Source
+    code={`
+<template>
+  <Comment
+    author-name="Anna"
+    time="2 hours ago"
+    content="Fast delivery, thank you!"
+    :rating="5"
+    likeable
+    replyable
+    @like="onLike"
+    @reply="onReply"
+  />
+</template>
+  `}
+    language="html"
+/>

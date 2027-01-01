@@ -1,4 +1,4 @@
-import { inArray } from 'drizzle-orm'
+import { inArray, type InferInsertModel } from 'drizzle-orm'
 import type { PgTable } from 'drizzle-orm/pg-core'
 import { uniqueArray } from '@dxtmisha/functional-basic'
 
@@ -43,7 +43,7 @@ export async function seedCmsRelationByCode<
 
   const targetIdByCode = new Map(targets.map(target => [target.code, target.id]))
   const seenPairs = new Set<string>()
-  const rows: TRelationTable['$inferInsert'][] = []
+  const rows: InferInsertModel<TRelationTable>[] = []
 
   for (const link of links) {
     for (const code of link.targetCodes) {
@@ -58,7 +58,7 @@ export async function seedCmsRelationByCode<
         rows.push({
           [sourceKey]: link.sourceId,
           [targetKey]: targetId
-        } as TRelationTable['$inferInsert'])
+        } as InferInsertModel<TRelationTable>)
       }
     }
   }

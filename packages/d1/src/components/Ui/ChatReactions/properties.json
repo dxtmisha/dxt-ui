@@ -1,0 +1,4 @@
+{
+  "main": "{d.chatReactions}",
+  "gap": "{sys.spacing.x}"
+}

@@ -88,8 +88,12 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Chat" name="component-chat"/>
         <DemoLink label="ChatChoices" name="component-chat-choices"/>
         <DemoLink label="ChatComposer" name="component-chat-composer"/>
+        <DemoLink label="ChatDivider" name="component-chat-divider"/>
+        <DemoLink label="ChatList" name="component-chat-list"/>
+        <DemoLink label="ChatListItem" name="component-chat-list-item"/>
         <DemoLink label="ChatMessage" name="component-chat-message"/>
         <DemoLink label="ChatQuote" name="component-chat-quote"/>
+        <DemoLink label="ChatReactions" name="component-chat-reactions"/>
         <DemoLink label="Checkbox" name="component-checkbox"/>
         <DemoLink label="Chip" name="component-chip"/>
         <DemoLink label="ChipGroup" name="component-chip-group"/>
@@ -100,6 +104,8 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Collage" name="component-collage"/>
         <DemoLink label="CollageBar" name="component-collage-bar"/>
         <DemoLink label="CollageItem" name="component-collage-item"/>
+        <DemoLink label="Comment" name="component-comment"/>
+        <DemoLink label="CommentList" name="component-comment-list"/>
         <DemoLink label="ComponentOutlet" name="component-component-outlet"/>
         <DemoLink label="Container" name="component-container"/>
         <DemoLink label="CropArea" name="component-crop-area"/>
@@ -115,6 +121,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="FieldCounter" name="component-field-counter"/>
         <DemoLink label="FieldLabel" name="component-field-label"/>
         <DemoLink label="FieldMessage" name="component-field-message"/>
+        <DemoLink label="Footer" name="component-footer"/>
         <DemoLink label="Form" name="component-form"/>
         <DemoLink label="Formatted" name="component-formatted"/>
         <DemoLink label="FormattedDate" name="component-formatted-date"/>
@@ -187,8 +194,11 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="NavigationPanel" name="component-navigation-panel"/>
         <DemoLink label="NavigationRail" name="component-navigation-rail"/>
         <DemoLink label="NavigationRailItem" name="component-navigation-rail-item"/>
+        <DemoLink label="NotificationItem" name="component-notification-item"/>
+        <DemoLink label="NotificationList" name="component-notification-list"/>
         <DemoLink label="Page" name="component-page"/>
         <DemoLink label="Page Area" name="component-page-area"/>
+        <DemoLink label="Page Main" name="component-page-main"/>
         <DemoLink label="Pagination" name="component-pagination"/>
         <DemoLink label="Panel" name="component-panel"/>
         <DemoLink label="Placeholder" name="component-placeholder"/>
@@ -218,6 +228,8 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Snackbar" name="component-snackbar"/>
         <DemoLink label="SnackbarItem" name="component-snackbar-item"/>
         <DemoLink label="Snippet" name="component-snippet"/>
+        <DemoLink label="SocialItem" name="component-social-item"/>
+        <DemoLink label="SocialList" name="component-social-list"/>
         <DemoLink label="Steps" name="component-steps"/>
         <DemoLink label="Surface" name="component-surface"/>
         <DemoLink label="Swatch" name="component-swatch"/>

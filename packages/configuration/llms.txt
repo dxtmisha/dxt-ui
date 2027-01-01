@@ -22,6 +22,7 @@ Provides centralized and standardized Vite configs, Rollup plugins, and TypeScri
 
 - [vitePluginComponents](functions/vitePluginComponents.js): Post-build Vite plugin injecting component styles (`styleToken.css`) into output chunks.
 - [vitePluginLibrary](functions/vitePluginLibrary.js): Post-build Vite plugin injecting library CSS imports (`style.css`) into entry bundles.
+- [vitePluginLicenses](functions/vitePluginLicenses.js) writes THIRD_PARTY_LICENSES.md for viteBasicBase and standalone apps or embeds dependency licenses in each viteFigma output. Check static assets and prebuilt bundles separately.
 - [vitePluginPurgeCss](functions/vitePluginPurgeCss.js): Post-build Vite plugin for removing unused CSS selectors using PurgeCSS.
 
 ## TypeScript Presets

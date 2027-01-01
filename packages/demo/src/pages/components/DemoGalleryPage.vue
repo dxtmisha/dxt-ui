@@ -50,23 +50,23 @@ const brokenList = [
   { image: toDemoGallery(1)[0]!.image }
 ]
 
-/** PNG images of an external source, only the items with `download` get the button / PNG-изображения из внешнего источника, кнопка есть только у элементов с `download` */
+/** Images of an external source, only the items with `download` get the button / Изображения из внешнего источника, кнопка есть только у элементов с `download` */
 const pngList = [
   {
-    image: 'https://upload.wikimedia.org/wikipedia/commons/4/47/PNG_transparency_demonstration_1.png',
-    alt: 'Transparent dice',
-    caption: 'Transparent PNG, the file of this site is downloaded',
+    image: 'https://picsum.photos/id/10/1600/1000',
+    alt: 'Mountain photo',
+    caption: 'The file of this site is downloaded',
     download: '/image-demo.pdf'
   },
   {
-    image: 'https://upload.wikimedia.org/wikipedia/commons/6/6a/PNG_Test.png',
-    alt: 'PNG test pattern',
+    image: 'https://picsum.photos/id/11/1600/1000',
+    alt: 'Landscape photo',
     caption: 'A file of another site opens in a new tab',
-    download: 'https://upload.wikimedia.org/wikipedia/commons/6/6a/PNG_Test.png'
+    download: 'https://picsum.photos/id/11/1600/1000'
   },
   {
-    image: 'https://upload.wikimedia.org/wikipedia/commons/4/47/PNG_transparency_demonstration_1.png',
-    alt: 'Dice without a file',
+    image: 'https://picsum.photos/id/10/1600/1000',
+    alt: 'Photo without a file',
     caption: 'No download property, no button'
   }
 ]
@@ -252,10 +252,10 @@ onUnmounted(() => {
         </D1Gallery>
       </D1Group>
 
-      <D1Group label="PNG images and the download button (item.download)">
+      <D1Group label="External images and the download button (item.download)">
         <D1Gallery :list="pngList">
           <template #control="{ openAt }">
-            <D1Button label="Open PNG" data-testid="demo-gallery-png" @click="openAt(1)"/>
+            <D1Button label="Open external" data-testid="demo-gallery-png" @click="openAt(1)"/>
           </template>
         </D1Gallery>
       </D1Group>

@@ -1,0 +1,50 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as NotificationItem from './D1NotificationItem.stories'
+import {NotificationItemWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={NotificationItem}/>
+<StorybookMain
+    name={NotificationItemWikiStorybook.getName()}
+    description={NotificationItemWikiStorybook.getDescription()}
+    story={NotificationItem.NotificationItem}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'NotificationItem'} type={'notificationItem'}/>
+
+<StorybookDescriptions componentName={'NotificationItem'} type={'unread'}/>
+<Canvas of={NotificationItem.NotificationItemUnread}/>
+
+<StorybookDescriptions componentName={'NotificationItem'} type={'autoHide'}/>
+<Canvas of={NotificationItem.NotificationItemAutoHide}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'NotificationItem'} type={'event.remove'}/>
+<Canvas of={NotificationItem.NotificationItemEventRemove}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+<StorybookDescriptions componentName={'NotificationItem'} type={'slots'}/>
+<Canvas of={NotificationItem.NotificationItemSlots}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

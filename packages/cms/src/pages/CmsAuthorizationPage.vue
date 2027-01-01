@@ -34,7 +34,8 @@ const {
 </script>
 
 <template>
-  <main
+  <ComponentStorageOutlet
+    name="page-main"
     class="cms-authorization-page"
     :class="`cms-authorization-page--${authorizationBackgroundTimeOfDay}`"
   >
@@ -48,20 +49,19 @@ const {
       }"
     />
 
-    <header
+    <ComponentStorageOutlet
       v-if="title"
+      name="header"
       class="cms-authorization-page__header"
-    >
-      <ComponentStorageOutlet
-        name="header"
-        class="cms-authorization-page__title"
-        :props="{
-          label: title
-        }"
-      />
-    </header>
+      :props="{
+        label: title
+      }"
+    />
 
-    <section class="cms-authorization-page__content">
+    <ComponentStorageOutlet
+      name="section"
+      class="cms-authorization-page__content"
+    >
       <ComponentStorageOutlet
         name="surface-card"
         class="cms-authorization-page__card"
@@ -72,7 +72,7 @@ const {
           @password-reset-success="emit('password-reset-success')"
         />
       </ComponentStorageOutlet>
-    </section>
+    </ComponentStorageOutlet>
 
     <ComponentStorageOutlet
       v-if="footer"
@@ -83,19 +83,14 @@ const {
         description: footer
       }"
     />
-  </main>
+  </ComponentStorageOutlet>
 </template>
 
 <style lang="scss">
 .cms-authorization-page {
   position: relative;
   isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  gap: var(--cms-page-gap);
   min-height: var(--cms-page-min-height);
-  padding: var(--cms-page-padding-block) var(--cms-page-padding-inline);
-  box-sizing: border-box;
   overflow: clip;
 
   &__background {

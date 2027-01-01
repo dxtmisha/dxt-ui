@@ -9,7 +9,7 @@ describe('getCmsUpdatedAtColumn', () => {
     const tableB = pgTable('test_updated_at_b', { ...getCmsUpdatedAtColumn() })
 
     expect(tableA.updatedAt.name).toBe('updated_at')
-    expect(tableA.updatedAt.dataType).toBe('date')
+    expect(tableA.updatedAt.dataType).toBe('object date')
     expect(tableA.updatedAt.notNull).toBe(true)
     expect(tableA.updatedAt.hasDefault).toBe(true)
     expect(tableA.updatedAt).not.toBe(tableB.updatedAt)

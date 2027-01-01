@@ -82,7 +82,7 @@ export interface OpenStreetMapLoaderOptions extends MapLoaderOptions {
   readonly nominatimUrl?: string
   /** Custom tile URL template for roadmap / Шаблон URL тайлов для обычной карты */
   readonly tileUrl?: string
-  /** Tile attribution HTML-free text / Текст атрибуции тайлов */
+  /** Plain text added to built-in credits or used alone for custom tiles / Текст в дополнение к стандартной атрибуции или отдельная подпись для своих тайлов */
   readonly attribution?: string
   /** Optional custom tile URL templates by map type / Пользовательские шаблоны URL тайлов по типу карты */
   readonly tileUrls?: Partial<Record<MapType, string>>
