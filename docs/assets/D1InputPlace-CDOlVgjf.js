@@ -1,0 +1,29 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{R as p,T as e,f,n as d,s,z as h}from"./blocks-C1quEkYq.js";import{n as u,r,t}from"./storybook-BUGJd5Xg.js";import{a,c,i,l,n as m,o,r as g,s as _,t as v}from"./D1InputPlace.stories-DegLymUr.js";function y(n){let p={h2:`h2`,...h(),...n.components};return x.jsxs(x.Fragment,{children:[x.jsx(s,{of:v}),`
+`,x.jsx(t,{name:c.getName(),description:c.getDescription(),story:m}),`
+`,x.jsx(r,{componentName:`InputPlace`,type:`inputPlace`}),`
+`,x.jsx(r,{componentName:`InputPlace`,type:`placeTypes`}),`
+`,x.jsx(d,{of:a}),`
+`,x.jsx(r,{componentName:`InputPlace`,type:`hiddenPrefix`}),`
+`,x.jsx(d,{of:i}),`
+`,x.jsx(r,{componentName:`InputPlace`,type:`valueModes`}),`
+`,x.jsx(d,{of:o}),`
+`,x.jsx(p.h2,{id:`events`,children:`Events`}),`
+`,x.jsx(r,{componentName:`InputPlace`,type:`event.select`}),`
+`,x.jsx(d,{of:g}),`
+`,x.jsx(r,{componentName:`InputPlace`,type:`event.suggestions`}),`
+`,x.jsx(r,{componentName:`InputPlace`,type:`event.error`}),`
+`,x.jsx(r,{componentName:`Event`,type:`input`}),`
+`,x.jsx(r,{componentName:`Event`,type:`focus`}),`
+`,x.jsx(p.h2,{id:`expose`,children:`Expose`}),`
+`,x.jsx(r,{componentName:`Expose`,type:`value`}),`
+`,x.jsx(r,{componentName:`Expose`,type:`getValue`}),`
+`,x.jsx(r,{componentName:`Expose`,type:`setValue`}),`
+`,x.jsx(r,{componentName:`Expose`,type:`clear`}),`
+`,x.jsx(r,{componentName:`Expose`,type:`checkValidity`}),`
+`,x.jsx(p.h2,{id:`slots`,children:`Slots`}),`
+`,x.jsx(r,{componentName:`Slot`,type:`label`}),`
+`,x.jsx(r,{componentName:`Slot`,type:`prefix`}),`
+`,x.jsx(r,{componentName:`Slot`,type:`suffix`}),`
+`,x.jsx(r,{componentName:`Slot`,type:`caption`}),`
+`,x.jsx(r,{componentName:`Slot`,type:`leading`}),`
+`,x.jsx(r,{componentName:`Slot`,type:`trailing`})]})}function b(n={}){let{wrapper:p}={...h(),...n.components};return p?x.jsx(p,{...n,children:x.jsx(y,{...n})}):y(n)}var x;function S(){return(S=n((()=>{x=e(),p(),f(),u(),_(),l()})))()}S();export{b as default};

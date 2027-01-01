@@ -1,0 +1,19 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{R as t,T as e,f as r,s,z as a}from"./blocks-C1quEkYq.js";function o(n){let t={code:`code`,h1:`h1`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...a(),...n.components};return c.jsxs(c.Fragment,{children:[c.jsx(s,{title:`@dxtmisha/ru/functional-basic/Functions/Типы и проверки/isIntegerBetween - Проверка вхождения в целочисленный интервал`}),`
+`,c.jsx(t.h1,{id:`isintegerbetween`,children:c.jsx(t.code,{children:`isIntegerBetween`})}),`
+`,c.jsxs(t.p,{children:[`Проверяет, входит ли число в полуоткрытый интервал, заданный `,c.jsx(t.code,{children:`between`}),`.`]}),`
+`,c.jsxs(t.p,{children:[`Нижняя граница равна `,c.jsx(t.code,{children:`Math.floor(between)`}),` с округлением к минус бесконечности. Нижняя граница включена, верхняя исключена. Если любой аргумент равен `,c.jsx(t.code,{children:`NaN`}),` или бесконечности, функция возвращает `,c.jsx(t.code,{children:`false`}),`.`]}),`
+`,c.jsxs(t.p,{children:[`Формула: `,c.jsx(t.code,{children:`floor(between) <= value < floor(between) + 1`})]}),`
+`,c.jsx(t.p,{children:c.jsx(t.strong,{children:`Параметры:`})}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`value: number`}),` — Проверяемое число.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`between: number`}),` — Базовое число, определяющее интервал после округления вниз.`]}),`
+`]}),`
+`,c.jsxs(t.p,{children:[c.jsx(t.strong,{children:`Возвращает:`}),`
+`,c.jsx(t.code,{children:`boolean`}),` — `,c.jsx(t.code,{children:`true`}),`, если число находится в заданном целочисленном диапазоне.`]}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-typescript`,children:`import { isIntegerBetween } from '@dxtmisha/functional-basic'
+
+// Интервал [5, 6)
+console.log(isIntegerBetween(5.2, 5.8)) // true (Math.floor(5.8) = 5)
+console.log(isIntegerBetween(5.99, 5))  // true
+console.log(isIntegerBetween(6, 5))     // false
+`})})]})}function i(n={}){let{wrapper:t}={...a(),...n.components};return t?c.jsx(t,{...n,children:c.jsx(o,{...n})}):o(n)}var c;function l(){return(l=n((()=>{c=e(),t(),r()})))()}l();export{i as default};

@@ -1,1 +1,0 @@
-import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{n as t}from"./CheckboxDesign-BgaMbVfz-B1vzt--a.js";var e;function r(){return(r=n((()=>{t(),e={modelValue:void 0,value:void 0,valueVariant:void 0,valueVariantHide:`0`,block:!0,itemCenter:!0}})))()}export{r as n,e as t};

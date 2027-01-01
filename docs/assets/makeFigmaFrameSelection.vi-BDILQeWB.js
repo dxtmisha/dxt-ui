@@ -1,0 +1,12 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{R as t,T as e,f as r,s,z as a}from"./blocks-C1quEkYq.js";function o(n){let t={code:`code`,h1:`h1`,h2:`h2`,p:`p`,pre:`pre`,strong:`strong`,...a(),...n.components};return c.jsxs(c.Fragment,{children:[c.jsx(s,{title:`@dxtmisha/vi/figma-code/Functions/makeFigmaFrameSelection - Theo dõi vùng chọn`}),`
+`,c.jsx(t.h1,{id:`makefigmaframeselection`,children:c.jsx(t.code,{children:`makeFigmaFrameSelection`})}),`
+`,c.jsxs(t.p,{children:[`Kích hoạt một trình lắng nghe toàn cục cho sự kiện `,c.jsx(t.code,{children:`selectionchange`}),` trong Figma. Được sử dụng để đồng bộ hóa trạng thái của các phần tử được chọn giữa sandbox Figma (Backend) và giao diện của plugin (Frontend).`]}),`
+`,c.jsxs(t.p,{children:[`Hàm này được thiết kế để sử dụng trong mã code (Backend) của plugin Figma. Nó tự động đăng ký các thay đổi về vùng chọn của người dùng. Mỗi khi vùng chọn thay đổi, dữ liệu về các phần tử được chọn (bao gồm tên, ID và ảnh chụp màn hình JPG) sẽ được thu thập và gửi đến Giao diện Người dùng (UI) thông qua `,c.jsx(t.code,{children:`FigmaPluginMessenger`}),`. Điều này giúp loại bỏ việc phải thiết lập các trình lắng nghe sự kiện thủ công và xử lý xuất hình ảnh cho từng đối tượng được chọn.`]}),`
+`,c.jsxs(t.p,{children:[c.jsx(t.strong,{children:`Trả về:`}),`
+`,c.jsx(t.code,{children:`void`})]}),`
+`,c.jsx(t.h2,{id:`ví-dụ`,children:`Ví dụ`}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-typescript`,children:`import { makeFigmaFrameSelection } from '@dxtmisha/figma-code'
+
+// Khởi tạo trong mã plugin (Backend)
+makeFigmaFrameSelection()
+`})})]})}function i(n={}){let{wrapper:t}={...a(),...n.components};return t?c.jsx(t,{...n,children:c.jsx(o,{...n})}):o(n)}var c;function l(){return(l=n((()=>{c=e(),t(),r()})))()}l();export{i as default};

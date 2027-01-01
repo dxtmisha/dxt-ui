@@ -1,0 +1,32 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{R as t,T as e,f as r,s,z as a}from"./blocks-C1quEkYq.js";function o(n){let t={a:`a`,code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...a(),...n.components};return c.jsxs(c.Fragment,{children:[c.jsx(s,{title:`@dxtmisha/vi/functional-basic/# Giới thiệu`}),`
+`,c.jsx(t.h1,{id:`dxtmishafunctional-basic`,children:c.jsx(t.a,{href:`https://github.com/dxtmisha/dxt-ui/tree/main/packages/functional-basic`,rel:`nofollow`,children:`@dxtmisha/functional-basic`})}),`
+`,c.jsxs(t.p,{children:[c.jsx(t.code,{children:`@dxtmisha/functional-basic`}),` là một tập hợp các hàm và lớp tiện ích nhỏ cho phát triển web hàng ngày. Thư viện không phụ thuộc vào framework và có thể sử dụng trong bất kỳ dự án TypeScript nào — từ Vue, React cho đến code trình duyệt thuần.`]}),`
+`,c.jsx(t.h2,{id:`cài-đặt`,children:`Cài đặt`}),`
+`,c.jsx(t.p,{children:`Để bắt đầu sử dụng thư viện trong dự án của bạn, hãy cài đặt qua npm:`}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-bash`,children:`npm i @dxtmisha/functional-basic
+`})}),`
+`,c.jsx(t.h2,{id:`tại-sao-cần-thư-viện-này`,children:`Tại sao cần thư viện này?`}),`
+`,c.jsx(t.p,{children:`Hầu hết các dự án web đều gặp các tác vụ tương tự nhau: yêu cầu API, xử lý ngày tháng, cookie hoặc trạng thái tải. Thay vì sao chép các hàm này giữa các dự án, chúng tôi tập hợp chúng lại ở đây để dễ dàng tái sử dụng.`}),`
+`,c.jsx(t.p,{children:`Đây không phải là một framework phức tạp, mà chỉ là một tập hợp các công cụ đơn giản: bạn có thể chọn chỉ những gì cần thiết cho tác vụ cụ thể của mình.`}),`
+`,c.jsx(t.h2,{id:`thư-viện-làm-được-gì`,children:`Thư viện làm được gì?`}),`
+`,c.jsx(t.p,{children:`Thư viện hỗ trợ các tác vụ phổ biến trong quá trình phát triển:`}),`
+`,c.jsxs(t.p,{children:[`Về `,c.jsx(t.strong,{children:`mạng`}),` — một HTTP client cơ bản hỗ trợ hook, bộ nhớ đệm và chỉ báo tải. Điều này cho phép bạn xử lý các yêu cầu mà không cần thêm các dependency bên ngoài nặng nề.`]}),`
+`,c.jsxs(t.p,{children:[`Về `,c.jsx(t.strong,{children:`bản địa hóa và địa lý`}),` — phát hiện quốc gia và ngôn ngữ người dùng, mã điện thoại, cờ quốc gia và định dạng dữ liệu qua API `,c.jsx(t.code,{children:`Intl`}),`. Nó cũng bao gồm các công cụ dịch thuật giao diện.`]}),`
+`,c.jsxs(t.p,{children:[`Về `,c.jsx(t.strong,{children:`quản lý trạng thái`}),` — các wrapper đơn giản cho `,c.jsx(t.code,{children:`localStorage`}),`, `,c.jsx(t.code,{children:`sessionStorage`}),`, `,c.jsx(t.code,{children:`cookie`}),` và URL hash. Chúng giúp lưu trữ dữ liệu giữa các phiên làm việc với hỗ trợ của TypeScript.`]}),`
+`,c.jsxs(t.p,{children:[`Về `,c.jsx(t.strong,{children:`SEO`}),` — công cụ quản lý thẻ `,c.jsx(t.code,{children:`<title>`}),`, Open Graph và Twitter Card. Giúp cập nhật các thẻ meta trong cả môi trường trình duyệt và SSR.`]}),`
+`,c.jsxs(t.p,{children:[`Về `,c.jsx(t.strong,{children:`xử lý dữ liệu`}),` — các tiện ích để sao chép sâu đối tượng, xử lý mảng, chuyển đổi kiểu an toàn và định dạng chuỗi.`]}),`
+`,c.jsxs(t.p,{children:[`Về `,c.jsx(t.strong,{children:`tìm kiếm và lọc`}),` — các hàm để khớp văn bản và tìm kiếm dễ dàng qua các danh sách dữ liệu phức tạp.`]}),`
+`,c.jsxs(t.p,{children:[`Về `,c.jsx(t.strong,{children:`sự kiện và phát tin`}),` — các công cụ để giao tiếp giữa các thành phần hoặc các tab trình duyệt (qua `,c.jsx(t.code,{children:`BroadcastChannel`}),`).`]}),`
+`,c.jsxs(t.p,{children:[`Về `,c.jsx(t.strong,{children:`DOM và UI`}),` — các hàm helper để làm việc với phần tử, thuộc tính, hình ảnh, clipboard và cuộn trang.`]}),`
+`,c.jsx(t.h2,{id:`dành-cho-ai`,children:`Dành cho ai?`}),`
+`,c.jsx(t.p,{children:`Thư viện dành cho các nhà phát triển muốn sử dụng các giải pháp phổ biến cho các tác vụ đơn giản thay vì phải viết lại từ đầu mỗi lần. Nó hoạt động tốt cho cả các script nhỏ và các ứng dụng lớn hơn.`}),`
+`,c.jsxs(t.p,{children:[`Mặc dù là một phần của hệ sinh thái `,c.jsx(t.code,{children:`@dxtmisha`}),`, nó có thể được sử dụng độc lập trong bất kỳ dự án nào.`]}),`
+`,c.jsx(t.h2,{id:`nguyên-tắc`,children:`Nguyên tắc`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`Tối giản`}),` — thư viện không sử dụng dependency bên ngoài, giúp việc bảo trì dễ dàng hơn.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`Hỗ trợ TypeScript`}),` — tất cả các công cụ đều được định nghĩa kiểu dữ liệu để cải thiện trải nghiệm lập trình.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`API rõ ràng`}),` — tên phương thức và hành vi của chúng được thiết kế để dễ dự đoán.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`Được kiểm thử`}),` — các chức năng chính được kiểm thử đầy đủ để đảm bảo tính ổn định cơ bản.`]}),`
+`]}),`
+`,c.jsx(t.h2,{id:`git`,children:`Git`}),`
+`,c.jsx(t.p,{children:c.jsx(t.a,{href:`https://github.com/dxtmisha/dxt-ui/tree/main/packages/functional-basic`,rel:`nofollow`,children:`https://github.com/dxtmisha/dxt-ui/tree/main/packages/functional-basic`})})]})}function i(n={}){let{wrapper:t}={...a(),...n.components};return t?c.jsx(t,{...n,children:c.jsx(o,{...n})}):o(n)}var c;function l(){return(l=n((()=>{c=e(),t(),r()})))()}l();export{i as default};

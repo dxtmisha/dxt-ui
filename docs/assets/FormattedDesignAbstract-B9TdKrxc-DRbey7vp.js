@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{O as t,Vn as e,b as r,fr as i,or as a}from"./iframe-iCmjGDZ9.js";var o;function s(){return(s=n((()=>{e(),r(),o=class extends t{item;constructor(n,t,e,r){super(n,t,e),this.item=this.createLogic(r)}initRender(){return a(`span`,i(this.getAttrs(),this.getRootBindings()),this.item.item)}}})))()}export{o as n,s as t};

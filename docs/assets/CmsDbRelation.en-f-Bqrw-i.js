@@ -1,0 +1,107 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{R as t,T as e,f as r,s,z as a}from"./blocks-C1quEkYq.js";function o(n){let t={code:`code`,h1:`h1`,h2:`h2`,h3:`h3`,h4:`h4`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...a(),...n.components};return c.jsxs(c.Fragment,{children:[c.jsx(s,{title:`@dxtmisha/en/cms-api/Classes/CmsDbRelation - Junction Relation Loader & Cache`}),`
+`,c.jsx(t.h1,{id:`cmsdbrelation-class`,children:`CmsDbRelation Class`}),`
+`,c.jsxs(t.p,{children:[`The `,c.jsx(t.code,{children:`CmsDbRelation`}),` class manages `,c.jsx(t.strong,{children:`lazy loading, item wrapping, and per-entity caching`}),` of related CMS entity lists queried through PostgreSQL junction tables via `,c.jsx(t.code,{children:`CmsDbQuery.findByRelation()`}),`.`]}),`
+`,c.jsx(t.h2,{id:`key-features`,children:`Key Features`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`Source-Scoped Cache Invalidation`}),` — tracks the source entity ID for each cached relation key and automatically reloads when `,c.jsx(t.code,{children:`getSourceId()`}),` changes or evicts the key when `,c.jsx(t.code,{children:`getSourceId()`}),` becomes invalid.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`Async Race-Condition Protection`}),` — skips caching stale in-flight query results if `,c.jsx(t.code,{children:`getSourceId()`}),` changes while the database query is pending.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`Immutable Returned Lists`}),` — returns shallow copies (`,c.jsx(t.code,{children:`[...items]`}),`) on every `,c.jsx(t.code,{children:`getItems()`}),` call so external array mutations cannot corrupt the internal cache.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`Granular & Full Cache Reset`}),` — supports resetting a single relation key via `,c.jsx(t.code,{children:`reset(key)`}),` (including falsy empty-string keys) or clearing all cached relations via `,c.jsx(t.code,{children:`reset()`}),`.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`SSR-Safe Default Database Resolution`}),` — defaults `,c.jsx(t.code,{children:`databaseInstance`}),` to `,c.jsx(t.code,{children:`useCmsDb().cmsDbInstance`}),` (request-isolated via `,c.jsx(t.code,{children:`ServerStorage`}),`) when omitted.`]}),`
+`]}),`
+`,c.jsx(t.h2,{id:`constructor`,children:`Constructor`}),`
+`,c.jsx(t.h3,{id:`new-cmsdbrelation`,children:c.jsx(t.code,{children:`new CmsDbRelation`})}),`
+`,c.jsxs(t.p,{children:[`Initializes a relation loader and cache helper bound to a dynamic source ID callback, database instance manager, and optional `,c.jsx(t.code,{children:`ErrorCenter`}),` error group.`]}),`
+`,c.jsx(t.p,{children:c.jsx(t.strong,{children:`Parameters:`})}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`getSourceId: () => number | undefined`}),` — Callback returning the current source entity identifier.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`databaseInstance: CmsDbInstance = useCmsDb().cmsDbInstance`}),` — Optional CMS database instance manager.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`errorGroup?: string`}),` — Optional `,c.jsx(t.code,{children:`ErrorCenter`}),` error group forwarded to `,c.jsx(t.code,{children:`CmsDbQuery.findByRelation()`}),`.`]}),`
+`]}),`
+`,c.jsxs(t.p,{children:[c.jsx(t.strong,{children:`Returns:`}),` `,c.jsx(t.code,{children:`CmsDbRelation`}),` — Relation loader and cache helper instance.`]}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-typescript`,children:`import { CmsDbRelation } from '@dxtmisha/cms-api'
+
+const relation = new CmsDbRelation(
+  () => role.getId(),
+  databaseInstance,
+  'cms-role'
+)
+`})}),`
+`,c.jsx(t.h2,{id:`methods`,children:`Methods`}),`
+`,c.jsx(t.h3,{id:`cache-inspection--loading`,children:`Cache Inspection & Loading`}),`
+`,c.jsx(t.h4,{id:`has`,children:c.jsx(t.code,{children:`has`})}),`
+`,c.jsx(t.p,{children:`Checks whether a cached entry exists for the specified relation key.`}),`
+`,c.jsx(t.p,{children:c.jsx(t.strong,{children:`Parameters:`})}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`key: string`}),` — Relation cache key.`]}),`
+`]}),`
+`,c.jsxs(t.p,{children:[c.jsx(t.strong,{children:`Returns:`}),` `,c.jsx(t.code,{children:`boolean`}),` — `,c.jsx(t.code,{children:`true`}),` if the relation key is currently cached, otherwise `,c.jsx(t.code,{children:`false`}),`.`]}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-typescript`,children:`if (relation.has('permissions')) {
+  // Relation list is already cached
+}
+`})}),`
+`,c.jsx(t.h4,{id:`getitems`,children:c.jsx(t.code,{children:`getItems`})}),`
+`,c.jsxs(t.p,{children:[`Loads (or returns from cache) related entity items linked to the current source entity through a junction table. Returns an empty array without querying the database and evicts `,c.jsx(t.code,{children:`options.key`}),` when `,c.jsx(t.code,{children:`getSourceId()`}),` is not a valid positive integer.`]}),`
+`,c.jsx(t.p,{children:c.jsx(t.strong,{children:`Parameters:`})}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`options: CmsDbRelationItemsOptions<TTargetTable, TItem>`}),` — Relation key, junction table, source/target join columns, target table, `,c.jsx(t.code,{children:`ItemClass`}),` constructor, and optional `,c.jsx(t.code,{children:`orderBy`}),`.`]}),`
+`]}),`
+`,c.jsxs(t.p,{children:[c.jsx(t.strong,{children:`Returns:`}),` `,c.jsx(t.code,{children:`Promise<TItem[]>`}),` — Shallow-copied list of wrapped related entity item instances.`]}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-typescript`,children:`import { CmsPermissionItem } from '@dxtmisha/cms-api'
+
+const permissionItems = await relation.getItems({
+  key: 'permissions',
+  relationTable: rolePermissions,
+  sourceColumn: rolePermissions.roleId,
+  targetColumn: rolePermissions.permissionId,
+  targetTable: permissions,
+  ItemClass: CmsPermissionItem
+})
+`})}),`
+`,c.jsx(t.h4,{id:`reset`,children:c.jsx(t.code,{children:`reset`})}),`
+`,c.jsxs(t.p,{children:[`Clears cached relation items for a specific relation key when `,c.jsx(t.code,{children:`key !== undefined`}),`, or clears the entire relation cache when `,c.jsx(t.code,{children:`key`}),` is omitted.`]}),`
+`,c.jsx(t.p,{children:c.jsx(t.strong,{children:`Parameters:`})}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`key?: string`}),` — Optional relation cache key to clear.`]}),`
+`]}),`
+`,c.jsxs(t.p,{children:[c.jsx(t.strong,{children:`Returns:`}),` `,c.jsx(t.code,{children:`this`}),` — Current relation helper instance for method chaining.`]}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-typescript`,children:`relation.reset('permissions')
+relation.reset()
+`})}),`
+`,c.jsx(t.h3,{id:`protected-hooks`,children:`Protected Hooks`}),`
+`,c.jsx(t.h4,{id:`getrecords`,children:c.jsx(t.code,{children:`getRecords`})}),`
+`,c.jsxs(t.p,{children:[`Queries raw target table records from PostgreSQL for the given `,c.jsx(t.code,{children:`sourceId`}),` via `,c.jsx(t.code,{children:`CmsDbQuery.findByRelation()`}),`.`]}),`
+`,c.jsx(t.p,{children:c.jsx(t.strong,{children:`Parameters:`})}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`sourceId: number`}),` — Validated positive integer source entity identifier.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`options: CmsDbRelationItemsOptions<TTargetTable, TItem>`}),` — Junction relation query options.`]}),`
+`]}),`
+`,c.jsxs(t.p,{children:[c.jsx(t.strong,{children:`Returns:`}),` `,c.jsx(t.code,{children:`Promise<TTargetTable['$inferSelect'][]>`}),` — Raw related target table records.`]}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-typescript`,children:`const records = await this.getRecords(2, options)
+`})}),`
+`,c.jsx(t.h4,{id:`wrapitems`,children:c.jsx(t.code,{children:`wrapItems`})}),`
+`,c.jsxs(t.p,{children:[`Wraps raw target table records into entity item instances using `,c.jsx(t.code,{children:`options.ItemClass`}),` and the helper's `,c.jsx(t.code,{children:`databaseInstance`}),`.`]}),`
+`,c.jsx(t.p,{children:c.jsx(t.strong,{children:`Parameters:`})}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`records: readonly TTargetTable['$inferSelect'][]`}),` — List of target table records.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`options: CmsDbRelationItemsOptions<TTargetTable, TItem>`}),` — Junction relation options providing `,c.jsx(t.code,{children:`ItemClass`}),`.`]}),`
+`]}),`
+`,c.jsxs(t.p,{children:[c.jsx(t.strong,{children:`Returns:`}),` `,c.jsx(t.code,{children:`TItem[]`}),` — List of wrapped entity item instances.`]}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-typescript`,children:`const items = this.wrapItems(records, options)
+`})}),`
+`,c.jsx(t.h2,{id:`types`,children:`Types`}),`
+`,c.jsx(t.h3,{id:`cmsdbrelationitemsoptions`,children:`CmsDbRelationItemsOptions`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`key: string`}),` — Cache key identifying the relation on this helper.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`relationTable: PgTable`}),` — Junction relation table schema.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`sourceColumn: PgColumn`}),` — Source identifier column on the junction table.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`targetColumn: PgColumn`}),` — Target identifier column on the junction table.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`targetTable: TTargetTable`}),` — Target table schema (`,c.jsx(t.code,{children:`TTargetTable extends CmsIdTable`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`ItemClass: CmsDbItemConstructor<TTargetTable['$inferSelect'] & CmsDbIdData, TItem>`}),` — Entity item constructor used to wrap each target record.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`orderBy?: SQL | readonly SQL[]`}),` — Optional SQL order-by expression or list; defaults to ascending target table `,c.jsx(t.code,{children:`id`}),`.`]}),`
+`]}),`
+`,c.jsx(t.h3,{id:`cmsdbrelationcacheentry`,children:`CmsDbRelationCacheEntry`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`id: number`}),` — Source entity identifier for which the relation was loaded.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`items: TItem[]`}),` — Cached list of related item instances.`]}),`
+`]})]})}function i(n={}){let{wrapper:t}={...a(),...n.components};return t?c.jsx(t,{...n,children:c.jsx(o,{...n})}):o(n)}var c;function l(){return(l=n((()=>{c=e(),t(),r()})))()}l();export{i as default};

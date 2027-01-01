@@ -1,0 +1,60 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{R as t,T as e,f as r,s,z as a}from"./blocks-C1quEkYq.js";function o(n){let t={code:`code`,h1:`h1`,h2:`h2`,h3:`h3`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...a(),...n.components};return c.jsxs(c.Fragment,{children:[c.jsx(s,{title:`@dxtmisha/en/functional/8. Lazy Element Loading`}),`
+`,c.jsx(t.h1,{id:`element-visibility-tracking-lazy-loading`,children:`Element Visibility Tracking (Lazy Loading)`}),`
+`,c.jsxs(t.p,{children:[`This family of hooks provides a highly performant wrapper around the native browser `,c.jsx(t.code,{children:`IntersectionObserver`}),` API. They are used to track when DOM elements enter the visible viewport (or a specified margin area).`]}),`
+`,c.jsx(t.p,{children:`Main use cases:`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`Lazy loading images`}),`: Load heavy assets only when the user scrolls close to them.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`Infinite Scrolling`}),`: Fetch new data when nearing the end of a list.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`Scroll animations`}),`: Trigger visual effects exactly when a block becomes visible.`]}),`
+`]}),`
+`,c.jsx(t.h2,{id:`features-and-which-hook-to-choose`,children:`Features and Which Hook to Choose?`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsxs(t.strong,{children:[c.jsx(t.code,{children:`useLazyItemByMarginRef`}),` (Recommended)`]}),`: A "smart" singleton hook. It `,c.jsx(t.strong,{children:`reuses`}),` the exact same `,c.jsx(t.code,{children:`IntersectionObserver`}),` instance for all elements that share identical `,c.jsx(t.code,{children:`rootMargin`}),` settings. This drastically reduces memory and CPU consumption. If your page has 1,000 lazy images, it creates just 1 shared observer instead of 1,000.`]}),`
+`,c.jsxs(t.li,{children:[c.jsxs(t.strong,{children:[c.jsx(t.code,{children:`useLazyRef`}),` (For complex tasks)`]}),`: The low-level base hook. It strictly creates an `,c.jsx(t.strong,{children:`individual`}),` `,c.jsx(t.code,{children:`IntersectionObserver`}),` scoped to your task. Useful when you need specific configurations (like complex `,c.jsx(t.code,{children:`threshold`}),` arrays, a custom `,c.jsx(t.code,{children:`root`}),` element) or complete manual control over the observer's lifecycle via the `,c.jsx(t.code,{children:`disconnect`}),` method.`]}),`
+`]}),`
+`,c.jsx(t.h2,{id:`usage-examples`,children:`Usage Examples`}),`
+`,c.jsxs(t.h3,{id:`1-mass-element-tracking-uselazyitembymarginref`,children:[`1. Mass Element Tracking (`,c.jsx(t.code,{children:`useLazyItemByMarginRef`}),`)`]}),`
+`,c.jsx(t.p,{children:`The most common approach. Pass your element ref and the desired viewport margin (when the trigger should fire). Returns a reactive visibility flag.`}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-vue`,children:`<script setup lang="ts">
+import { ref } from 'vue'
+import { useLazyItemByMarginRef } from '@dxtmisha/functional'
+
+const imageRef = ref<HTMLElement>()
+
+// '128px' means the status becomes true 
+// when the element is 128px away from entering the viewport.
+const { lazyItemStatus } = useLazyItemByMarginRef(imageRef, '128px')
+<\/script>
+
+<template>
+  <!-- Render heavy content only when we get close -->
+  <img 
+    ref="imageRef" 
+    :src="lazyItemStatus ? 'heavy-image.jpg' : 'placeholder.jpg'" 
+  />
+</template>
+`})}),`
+`,c.jsxs(t.h3,{id:`2-isolated-observer-uselazyref`,children:[`2. Isolated Observer (`,c.jsx(t.code,{children:`useLazyRef`}),`)`]}),`
+`,c.jsxs(t.p,{children:[`Used for fine-grained tasks requiring specific `,c.jsx(t.code,{children:`IntersectionObserver`}),` configurations.`]}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-typescript`,children:`import { ref } from 'vue'
+import { useLazyRef } from '@dxtmisha/functional'
+
+const myContainer = ref<HTMLElement>()
+
+// 1. Create a unique observer
+const observer = useLazyRef({
+  root: document.getElementById('scrollable-area'),
+  rootMargin: '0px',
+  threshold: [0, 0.5, 1.0] // Track every 50% visibility stage
+})
+
+// 2. Add an element to watch
+const isVisible = observer.addLazyItem(myContainer)
+
+// 3. You can extract raw IntersectionObserverEntry data:
+// observer.getItem(myContainer.value)
+
+// 4. Manual cleanup if necessary:
+// observer.removeLazyItem(myContainer.value)
+// observer.disconnectLazy()
+`})})]})}function i(n={}){let{wrapper:t}={...a(),...n.components};return t?c.jsx(t,{...n,children:c.jsx(o,{...n})}):o(n)}var c;function l(){return(l=n((()=>{c=e(),t(),r()})))()}l();export{i as default};

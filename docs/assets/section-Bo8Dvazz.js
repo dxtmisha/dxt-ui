@@ -1,1 +1,0 @@
-import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{n as e,r,t}from"./BlockDesign-BWeoQdXl-DVkC4FxN.js";var i,a,o;function s(){return(s=n((()=>{e(),i=class extends r{},a=class extends t{constructor(n,e,r,t=i){super(n,e,r,t)}},o={area:`section`,tag:`section`,tagHeader:`h2`}})))()}export{s as n,a as r,o as t};

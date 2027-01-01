@@ -1,0 +1,21 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{R as t,T as e,f as r,s,z as a}from"./blocks-C1quEkYq.js";function o(n){let t={code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,strong:`strong`,ul:`ul`,...a(),...n.components};return c.jsxs(c.Fragment,{children:[c.jsx(s,{title:`@dxtmisha/ru/cms-api/Classes/CmsDbListLimitAbstract - Пагинация и лимиты (Abstract)`}),`
+`,c.jsx(t.h1,{id:`класс-cmsdblistlimitabstract`,children:`Класс CmsDbListLimitAbstract`}),`
+`,c.jsxs(t.p,{children:[`Класс `,c.jsx(t.code,{children:`CmsDbListLimitAbstract`}),` — это `,c.jsx(t.strong,{children:`абстрактный базовый класс`}),`, расширяющий `,c.jsx(t.code,{children:`CmsDbListSelectAbstract<TTable>`}),` в `,c.jsx(t.code,{children:`@dxtmisha/cms-api`}),`. Он добавляет управление лимитом (`,c.jsx(t.code,{children:`limit`}),` через `,c.jsx(t.code,{children:`toLimit()`}),`) и смещением (`,c.jsx(t.code,{children:`offset`}),` через `,c.jsx(t.code,{children:`toOffset()`}),`) для постраничной выборки.`]}),`
+`,c.jsx(t.h2,{id:`методы`,children:`Методы`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`getLimit(): number`}),` — возвращает текущий ограниченный лимит выборки (по умолчанию `,c.jsx(t.code,{children:`20`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`getOffset(): number`}),` — возвращает текущее неотрицательное смещение выборки (по умолчанию `,c.jsx(t.code,{children:`0`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`getPage(): number`}),` — возвращает текущий номер страницы (начиная с `,c.jsx(t.code,{children:`1`}),`), вычисленный из `,c.jsx(t.code,{children:`offset`}),` и `,c.jsx(t.code,{children:`limit`}),`.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`setLimit(limit?: number): this`}),` — ограничивает и обновляет лимит выборки (`,c.jsx(t.code,{children:`1..200`}),`, по умолчанию `,c.jsx(t.code,{children:`20`}),` при некорректных значениях или `,c.jsx(t.code,{children:`undefined`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`setOffset(offset?: number): this`}),` — нормализует и обновляет смещение (`,c.jsx(t.code,{children:`>= 0`}),`, по умолчанию `,c.jsx(t.code,{children:`0`}),` при некорректных значениях или `,c.jsx(t.code,{children:`undefined`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`setPage(page?: number, limit?: number): this`}),` — задаёт пагинацию по номеру страницы с `,c.jsx(t.code,{children:`1`}),` (и опциональному `,c.jsx(t.code,{children:`limit`}),`), вычисляя `,c.jsx(t.code,{children:`(page - 1) * limit`}),`.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`nextPage(step?: number): this`}),` — переключает пагинацию вперёд на `,c.jsx(t.code,{children:`step`}),` страниц (по умолчанию `,c.jsx(t.code,{children:`1`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`prevPage(step?: number): this`}),` — переключает пагинацию назад на `,c.jsx(t.code,{children:`step`}),` страниц (по умолчанию `,c.jsx(t.code,{children:`1`}),`) с ограничением не ниже `,c.jsx(t.code,{children:`1`}),`.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`reset(): this`}),` — сбрасывает `,c.jsx(t.code,{children:`limit`}),` к `,c.jsx(t.code,{children:`20`}),`, `,c.jsx(t.code,{children:`offset`}),` к `,c.jsx(t.code,{children:`0`}),` и очищает проекцию колонок через `,c.jsx(t.code,{children:`super.reset()`}),`.`]}),`
+`]}),`
+`,c.jsx(t.h2,{id:`иерархия-наследования`,children:`Иерархия наследования`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`CmsDbAbstract<TTable>`}),` -> `,c.jsx(t.code,{children:`CmsDbListSelectAbstract<TTable>`}),` — базовая привязка таблицы и проекция колонок (`,c.jsx(t.code,{children:`select`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`CmsDbListLimitAbstract<TTable>`}),` — добавляет пагинацию `,c.jsx(t.code,{children:`limit`}),` и `,c.jsx(t.code,{children:`offset`}),`.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`CmsDbListOrderAbstract<TTable>`}),` — расширяет `,c.jsx(t.code,{children:`CmsDbListLimitAbstract`}),` сортировкой SQL `,c.jsx(t.code,{children:`ORDER BY`}),`.`]}),`
+`]})]})}function i(n={}){let{wrapper:t}={...a(),...n.components};return t?c.jsx(t,{...n,children:c.jsx(o,{...n})}):o(n)}var c;function l(){return(l=n((()=>{c=e(),t(),r()})))()}l();export{i as default};

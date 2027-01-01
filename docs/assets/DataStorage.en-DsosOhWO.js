@@ -1,0 +1,72 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{R as t,T as e,f as r,s,z as a}from"./blocks-C1quEkYq.js";function o(n){let t={blockquote:`blockquote`,code:`code`,h1:`h1`,h2:`h2`,h3:`h3`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...a(),...n.components};return c.jsxs(c.Fragment,{children:[c.jsx(s,{title:`@dxtmisha/en/functional-basic/Classes/DataStorage - Local and Session Storage Wrapper`}),`
+`,c.jsx(t.h1,{id:`datastorage-class`,children:`DataStorage Class`}),`
+`,c.jsxs(t.p,{children:[`A versatile class for interacting with the browser's `,c.jsx(t.code,{children:`localStorage`}),` and `,c.jsx(t.code,{children:`sessionStorage`}),`. It features built-in prefixes, cache expiration, memory caching for active instances, and automatic JSON serialization.`]}),`
+`,c.jsxs(t.blockquote,{children:[`
+`,c.jsxs(t.p,{children:[c.jsx(t.code,{children:`DataStorage`}),` is an `,c.jsx(t.strong,{children:`auxiliary class`}),`, designed for low-level interaction with browser storage. In most cases, it is recommended to use higher-level classes like `,c.jsx(t.code,{children:`Cookie`}),` or `,c.jsx(t.code,{children:`Api`}),` for specific data needs.`]}),`
+`]}),`
+`,c.jsx(t.h2,{id:`key-features`,children:`Key Features`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`Automatic Serialization`}),` — seamlessly handles JSON parsing and stringifying for stored configurations and objects.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`Time-based Caching`}),` — allows saving objects with timestamps and respects age constraints during data retrieval.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`Prefix Management`}),` — uses an application-wide prefix to group storage keys.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`Memory Efficiency`}),` — creates singletons for identical keys, avoiding duplicate reads from disk.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`SSR Ready`}),` — uses request-specific isolation during server-side rendering to prevent data leaks between parallel requests.`]}),`
+`]}),`
+`,c.jsx(t.h2,{id:`initialization`,children:`Initialization`}),`
+`,c.jsxs(t.p,{children:[`To initialize the object, call the `,c.jsx(t.code,{children:`DataStorage(name, isSession)`}),` constructor.`]}),`
+`,c.jsx(t.h3,{id:`generic-constraints`,children:`Generic Constraints`}),`
+`,c.jsx(t.p,{children:`The class supports the following generic to ensure strict typing of the stored value:`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`T`}),` — The type of the value being stored.`]}),`
+`]}),`
+`,c.jsx(t.p,{children:c.jsx(t.strong,{children:`Parameters:`})}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`name: string`}),` — the name of the storage key.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`isSession: boolean = false`}),` — whether to use `,c.jsx(t.code,{children:`sessionStorage`}),` (defaults to `,c.jsx(t.code,{children:`localStorage`}),`).`]}),`
+`]}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-typescript`,children:`import { DataStorage } from '@dxtmisha/functional-basic'
+
+// 1. Create an instance for localStorage
+const settings = new DataStorage('settings')
+
+// 2. Create an instance for sessionStorage
+const session = new DataStorage('user_session', true)
+`})}),`
+`,c.jsx(t.h2,{id:`methods`,children:`Methods`}),`
+`,c.jsx(t.h3,{id:`storage-access`,children:`Storage Access`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`get(defaultValue?: D, cache?: number): DataStorageGet<T, D>`}),` — Returns a current saved value. For missing or expired data, the method uses the supplied default or returns `,c.jsx(t.code,{children:`undefined`}),`.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`set(value?: T | (() => T)): T | undefined`}),` — Sets or updates the value in the storage mechanism. Passing `,c.jsx(t.code,{children:`null`}),` or `,c.jsx(t.code,{children:`undefined`}),` deletes the item.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`getIndex(): string`}),` — Retrieves the prefixed storage key name.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`remove(): this`}),` — Clears the corresponding key from the storage environment and the memory instance.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`update(): this`}),` — Forces the memory instance to synchronize with the current raw data inside the physical Storage APIs.`]}),`
+`]}),`
+`,c.jsx(t.h3,{id:`configuration`,children:`Configuration`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`static setPrefix(newPrefix: string): void`}),` — Changes the global prefix used to construct storage keys. The default prefix is `,c.jsx(t.code,{children:`ui-storage`}),`. Should be called once during application startup.`]}),`
+`]}),`
+`,c.jsxs(t.blockquote,{children:[`
+`,c.jsxs(t.p,{children:[c.jsx(t.strong,{children:`SSR Note`}),`: The prefix is intentionally stored at module level as an application-wide setting across the entire runtime process. In SSR environments, it applies globally to the entire Node.js process rather than being isolated per individual request.`]}),`
+`]}),`
+`,c.jsx(t.h2,{id:`ssr-and-hydration`,children:`SSR and Hydration`}),`
+`,c.jsxs(t.p,{children:[`The `,c.jsx(t.code,{children:`DataStorage`}),` class is fully compatible with Server-Side Rendering (SSR). It uses a special registry to isolate instances between different HTTP requests on the server.`]}),`
+`,c.jsxs(t.blockquote,{children:[`
+`,c.jsx(t.p,{children:`On the server, values are held in memory for the current request. Read browser storage after mounting when its contents affect rendered HTML.`}),`
+`]}),`
+`,c.jsx(t.h2,{id:`examples`,children:`Examples`}),`
+`,c.jsx(t.h3,{id:`using-default-values-and-cache`,children:`Using Default Values and Cache`}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-javascript`,children:`const settings = new DataStorage('user_settings')
+
+// Get data, falling back to an empty object if not found
+const currentSettings = settings.get({})
+
+// Get data only if it was saved within the last 60 seconds
+const cachedItem = settings.get(undefined, 60)
+`})}),`
+`,c.jsx(t.h3,{id:`manual-synchronization`,children:`Manual Synchronization`}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-javascript`,children:`const storage = new DataStorage('shared_data')
+
+// ... data might be changed in another tab or part of the app
+storage.update() // Sync memory instance with disk
+console.log(storage.get())
+`})})]})}function i(n={}){let{wrapper:t}={...a(),...n.components};return t?c.jsx(t,{...n,children:c.jsx(o,{...n})}):o(n)}var c;function l(){return(l=n((()=>{c=e(),t(),r()})))()}l();export{i as default};

@@ -1,0 +1,88 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{R as t,T as e,f as r,s,z as a}from"./blocks-C1quEkYq.js";function o(n){let t={code:`code`,em:`em`,h1:`h1`,h2:`h2`,h3:`h3`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...a(),...n.components};return c.jsxs(c.Fragment,{children:[c.jsx(s,{title:`@dxtmisha/vi/2. AI/10. Cấu hình (design.config.json)`}),`
+`,c.jsx(t.h1,{id:`cấu-hình-designconfigjson-cho-ai--tạo-kiểu-dữ-liệu`,children:`Cấu hình design.config.json cho AI & Tạo kiểu dữ liệu`}),`
+`,c.jsxs(t.p,{children:[`Tệp `,c.jsx(t.code,{children:`design.config.json`}),` là trung tâm điều khiển tập trung để quản lý các tham số tạo tài liệu AI, biên dịch khai báo kiểu TypeScript (`,c.jsx(t.code,{children:`.d.ts`}),`), quét mã nguồn và kết nối các mô hình ngôn ngữ.`]}),`
+`,c.jsxs(t.p,{children:[`Tệp cấu hình được đặt ở thư mục gốc của monorepo hoặc thư mục gốc của từng package. Các package có thể ghi đè cài đặt cơ sở và kế thừa thông qua cơ chế `,c.jsx(t.code,{children:`"extends"`}),`.`]}),`
+`,c.jsx(t.h2,{id:`ví-dụ-cấu-hình-tối-thiểu-cho-ai`,children:`Ví dụ cấu hình tối thiểu cho AI`}),`
+`,c.jsxs(t.p,{children:[`Để bộ sinh `,c.jsx(t.code,{children:`dxt-types`}),` và bộ tổng hợp lời nhắc `,c.jsx(t.code,{children:`dxt-prompt`}),` hoạt động, chỉ cần chỉ định thông tin nhà cung cấp AI:`]}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-json`,children:`{
+  "aiType": "gemini",
+  "aiModel": "gemini-3.7-flash",
+  "aiKey": "AIzaSy...",
+  "aiConfig": {
+    "temperature": 0.2
+  }
+}
+`})}),`
+`,c.jsx(t.h2,{id:`ví-dụ-cấu-hình-đầy-đủ-cho-dts--kiểu-ai`,children:`Ví dụ cấu hình đầy đủ cho .d.ts & Kiểu AI`}),`
+`,c.jsx(t.p,{children:`Dưới đây là ví dụ cấu hình đầy đủ bao gồm toàn bộ các tham số kiểm soát quá trình biên dịch khai báo và xây dựng ngữ cảnh AI:`}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-json`,children:`{
+  "extends": "../../design.config.json",
+  "packagePrefix": "@dxtmisha",
+  "typesPaths": [
+    "src"
+  ],
+  "typesMatch": [
+    "Button",
+    "Input"
+  ],
+  "typesExclude": [
+    "\\\\.wiki\\\\.(d\\\\.)?ts$",
+    "wiki/",
+    "library/"
+  ],
+  "typesWithoutVue": false,
+  "typesDir": "ai-types-temp",
+  "distDir": "dist",
+  "aiResourcesDir": "ai-resources",
+  "promptScanDepth": 6,
+  "aiType": "gemini",
+  "aiModel": "gemini-3.7-flash",
+  "aiKey": "AIzaSy...",
+  "aiConfig": {
+    "temperature": 0.2
+  },
+  "aiTypesConcurrency": 8
+}
+`})}),`
+`,c.jsx(t.h2,{id:`giải-thích-các-thuộc-tính-cho-ai--tạo-kiểu-dữ-liệu`,children:`Giải thích các thuộc tính cho AI & Tạo kiểu dữ liệu`}),`
+`,c.jsx(t.h3,{id:`1-cài-đặt-kết-nối-nhà-cung-cấp-ai`,children:`1. Cài đặt kết nối nhà cung cấp AI`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:c.jsx(t.code,{children:`aiType`})}),` (`,c.jsx(t.code,{children:`string`}),`, mặc định: `,c.jsx(t.code,{children:`'gemini'`}),`) — Nhà cung cấp trí tuệ nhân tạo để tối ưu hóa JSDoc và tạo mô tả (xem phần `,c.jsx(t.em,{children:`«11. Các nhà cung cấp AI được hỗ trợ»`}),` để biết chi tiết). Hỗ trợ:`,`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`gemini`}),` — Google Gemini API chính thức (qua `,c.jsx(t.code,{children:`@google/genai`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`gemini-cli`}),` — Gọi qua giao diện dòng lệnh Gemini CLI cục bộ (`,c.jsx(t.code,{children:`gemini`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`antigravity-cli`}),` — Gọi qua giao diện dòng lệnh Google Antigravity CLI (`,c.jsx(t.code,{children:`agy`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`claude`}),` — Anthropic Claude API chính thức (qua `,c.jsx(t.code,{children:`@anthropic-ai/sdk`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`claude-cli`}),` — Gọi qua công cụ dòng lệnh Claude Code CLI (`,c.jsx(t.code,{children:`claude`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`claude-agent`}),` — Chế độ tác tử tự trị qua Anthropic Claude Agent SDK (`,c.jsx(t.code,{children:`@anthropic-ai/claude-agent-sdk`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`openai`}),` — Các mô hình OpenAI (GPT-4o, GPT-4o-mini và các endpoint tương thích).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`zai`}),` — Các mô hình xAI Grok (qua `,c.jsx(t.code,{children:`@ai-sdk/xai`}),` và Vercel AI SDK).`]}),`
+`]}),`
+`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:c.jsx(t.code,{children:`aiModel`})}),` (`,c.jsx(t.code,{children:`string`}),`) — Định danh chính xác của mô hình AI (ví dụ: `,c.jsx(t.code,{children:`gemini-3.7-flash`}),`, `,c.jsx(t.code,{children:`gpt-4o`}),`, `,c.jsx(t.code,{children:`claude-3-7-sonnet`}),`, `,c.jsx(t.code,{children:`grok-4.5`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:c.jsx(t.code,{children:`aiKey`})}),` (`,c.jsx(t.code,{children:`string`}),`) — Khóa API để xác thực với nhà cung cấp đã chọn.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:c.jsx(t.code,{children:`aiConfig`})}),` (`,c.jsx(t.code,{children:`object`}),`) — Đối tượng tùy chỉnh nâng cao (ví dụ: nhiệt độ tạo `,c.jsx(t.code,{children:`temperature: 0.2`}),`, giới hạn token, tiêu đề tùy chỉnh).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:c.jsx(t.code,{children:`aiTypesConcurrency`})}),` (`,c.jsx(t.code,{children:`number`}),`, mặc định: `,c.jsx(t.code,{children:`8`}),`) — Số lượng tệp định nghĩa kiểu tối đa được AI xử lý đồng thời trong quá trình chạy `,c.jsx(t.code,{children:`dxt-types`}),`.`]}),`
+`]}),`
+`,c.jsx(t.h3,{id:`2-tham-số-quét-và-biên-dịch-dts`,children:`2. Tham số quét và biên dịch .d.ts`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:c.jsx(t.code,{children:`typesPaths`})}),` (`,c.jsx(t.code,{children:`string[]`}),`, mặc định: `,c.jsx(t.code,{children:`['src']`}),`) — Mảng đường dẫn thư mục mã nguồn được quét để trích xuất khai báo TypeScript.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:c.jsx(t.code,{children:`typesMatch`})}),` (`,c.jsx(t.code,{children:`string | string[]`}),`) — Chuỗi mẫu hoặc biểu thức chính quy để lọc và chỉ đưa vào các component hoặc tệp cụ thể.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:c.jsx(t.code,{children:`typesExclude`})}),` (`,c.jsx(t.code,{children:`string | string[]`}),`) — Mảng biểu thức chính quy hoặc đường dẫn loại trừ tệp phụ trợ, tiện ích kiểm thử và wiki nội bộ khỏi phân tích kiểu (ví dụ: `,c.jsx(t.code,{children:`["\\\\.wiki\\\\.(d\\\\.)?ts$", "wiki/", "library/"]`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:c.jsx(t.code,{children:`typesWithoutVue`})}),` (`,c.jsx(t.code,{children:`boolean`}),`, mặc định: `,c.jsx(t.code,{children:`false`}),`) — Chuyển đổi chế độ biên dịch. Đặt thành `,c.jsx(t.code,{children:`true`}),` cho các package thuần TypeScript/JavaScript không có component `,c.jsx(t.code,{children:`.vue`}),` để bỏ qua `,c.jsx(t.code,{children:`vue-tsc`}),` và sử dụng `,c.jsx(t.code,{children:`tsc`}),` tiêu chuẩn.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:c.jsx(t.code,{children:`typesDir`})}),` (`,c.jsx(t.code,{children:`string`}),`, mặc định: `,c.jsx(t.code,{children:`'ai-types-temp'`}),`) — Tên thư mục tạm nơi `,c.jsx(t.code,{children:`dxt-types`}),` trích xuất tệp `,c.jsx(t.code,{children:`.d.ts`}),` thô trước khi lọc AST và loại bỏ thuộc tính private.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:c.jsx(t.code,{children:`distDir`})}),` (`,c.jsx(t.code,{children:`string`}),`, mặc định: `,c.jsx(t.code,{children:`'dist'`}),`) — Thư mục chứa bundle đã build, được bộ tạo sử dụng để đối chiếu chữ ký export.`]}),`
+`]}),`
+`,c.jsx(t.h3,{id:`3-tích-hợp-vào-lời-nhắc-hệ-thống`,children:`3. Tích hợp vào lời nhắc hệ thống`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:c.jsx(t.code,{children:`aiResourcesDir`})}),` (`,c.jsx(t.code,{children:`string`}),`, mặc định: `,c.jsx(t.code,{children:`'ai-resources'`}),`) — Thư mục chứa hướng dẫn chuyên sâu. `,c.jsx(t.code,{children:`dxt-types`}),` quét thư mục này và điền vào khối `,c.jsx(t.code,{children:`## Mandatory Rules`}),` trong `,c.jsx(t.code,{children:`ai-description.md`}),`.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:c.jsx(t.code,{children:`promptScanDepth`})}),` (`,c.jsx(t.code,{children:`number`}),`, mặc định: `,c.jsx(t.code,{children:`6`}),`) — Độ sâu quét đệ quy tối đa khi tìm kiếm package và tổng hợp `,c.jsx(t.code,{children:`ai-prompt.md`}),`.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:c.jsx(t.code,{children:`packagePrefix`})}),` (`,c.jsx(t.code,{children:`string`}),`) — Tiền tố scope của monorepo (ví dụ: `,c.jsx(t.code,{children:`@dxtmisha`}),` hoặc `,c.jsx(t.code,{children:`@my-org`}),`) dùng để định dạng đường dẫn import trong prompt.`]}),`
+`]}),`
+`,c.jsx(t.h2,{id:`kế-thừa-và-bảo-mật-khóa-api-cục-bộ-local`,children:`Kế thừa và Bảo mật Khóa API cục bộ (.local)`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsxs(t.strong,{children:[`Kế thừa (`,c.jsx(t.code,{children:`extends`}),`):`]}),`
+Trong monorepo, cấu hình cơ sở nằm ở thư mục gốc, các package trong `,c.jsx(t.code,{children:`packages/*`}),` kế thừa qua `,c.jsx(t.code,{children:`"extends": "../../design.config.json"`}),`, chỉ ghi đè các tham số đặc thù của mình (`,c.jsx(t.code,{children:`typesWithoutVue`}),`, `,c.jsx(t.code,{children:`typesPaths`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsxs(t.strong,{children:[`Khóa cục bộ (`,c.jsx(t.code,{children:`design.config.local.json`}),`):`]}),`
+Để tránh commit API key cá nhân (`,c.jsx(t.code,{children:`aiKey`}),`) lên Git, hãy tạo tệp `,c.jsx(t.code,{children:`design.config.local.json`}),` cạnh tệp cấu hình chính. Các script sẽ tự động ghi đè thuộc tính cục bộ lên cấu hình cơ sở. Đảm bảo `,c.jsx(t.code,{children:`*.local.json`}),` đã có trong `,c.jsx(t.code,{children:`.gitignore`}),`.`]}),`
+`]})]})}function i(n={}){let{wrapper:t}={...a(),...n.components};return t?c.jsx(t,{...n,children:c.jsx(o,{...n})}):o(n)}var c;function l(){return(l=n((()=>{c=e(),t(),r()})))()}l();export{i as default};

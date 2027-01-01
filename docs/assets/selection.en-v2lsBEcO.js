@@ -1,0 +1,46 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{R as t,T as e,f as r,s,z as a}from"./blocks-C1quEkYq.js";function o(n){let t={code:`code`,h1:`h1`,h2:`h2`,h4:`h4`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...a(),...n.components};return c.jsxs(c.Fragment,{children:[c.jsx(s,{title:`@dxtmisha/en/3. Figma/3. Frame Selection`}),`
+`,c.jsx(t.h1,{id:`working-with-selection`,children:`Working with Selection`}),`
+`,c.jsx(t.p,{children:`The selection system provides a connection between the Figma canvas and the plugin interface. It allows the application to react to user actions in the editor and manage focus programmatically.`}),`
+`,c.jsx(t.h2,{id:`backend-backend--plugincodets`,children:`Backend (Backend / plugin/code.ts)`}),`
+`,c.jsx(t.p,{children:`On the plugin's code side, it is necessary to initialize synchronization mechanisms and, if needed, use functions for programmatic focus.`}),`
+`,c.jsx(t.h4,{id:`initialization`,children:`Initialization`}),`
+`,c.jsx(t.p,{children:`Call one of the functions depending on the required level of control:`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:c.jsx(t.code,{children:`setupFrameSelection()`})}),` — Recommended. Sets up bidirectional communication (tracking + programmatic selection from the UI).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:c.jsx(t.code,{children:`makeFigmaFrameSelection()`})}),` — Sets up only tracking of changes on the Figma canvas (Backend -> UI).`]}),`
+`]}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-typescript`,children:`import { setupFrameSelection } from '@dxtmisha/figma-code'
+
+// Called once during plugin startup
+setupFrameSelection()
+`})}),`
+`,c.jsx(t.h4,{id:`programmatic-management`,children:`Programmatic Management`}),`
+`,c.jsx(t.p,{children:`If you need to select an object and focus the camera on it directly from the backend code:`}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-typescript`,children:`import { toFrameSelection } from '@dxtmisha/figma-code'
+
+await toFrameSelection('12:34')
+`})}),`
+`,c.jsx(t.h2,{id:`interface-ui--iframe`,children:`Interface (UI / Iframe)`}),`
+`,c.jsx(t.p,{children:`Tools for retrieving current selection data and commanding changes from the plugin interface.`}),`
+`,c.jsx(t.h4,{id:`reactive-usage-vue`,children:`Reactive Usage (Vue)`}),`
+`,c.jsxs(t.p,{children:[`The most convenient way is through the `,c.jsx(t.code,{children:`useFigmaFrameSelection`}),` composable.`]}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-typescript`,children:`import { useFigmaFrameSelection } from '@dxtmisha/figma-ref'
+
+const { 
+  selection,    // List of selected frames (ComputedRef)
+  setSelection, // Method to change selection: setSelection(id)
+  loading       // Loading state
+} = useFigmaFrameSelection()
+`})}),`
+`,c.jsx(t.h4,{id:`direct-control-javascript`,children:`Direct Control (JavaScript)`}),`
+`,c.jsx(t.p,{children:`If you are not using Vue, you can send a command or manually subscribe to changes:`}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-typescript`,children:`import { sendFrameSelection, fetchFrameSelection } from '@dxtmisha/figma'
+
+// Change selection
+sendFrameSelection('12:34')
+
+// Subscribe to changes manually
+fetchFrameSelection((selection) => {
+  console.log('Current selection:', selection)
+})
+`})})]})}function i(n={}){let{wrapper:t}={...a(),...n.components};return t?c.jsx(t,{...n,children:c.jsx(o,{...n})}):o(n)}var c;function l(){return(l=n((()=>{c=e(),t(),r()})))()}l();export{i as default};

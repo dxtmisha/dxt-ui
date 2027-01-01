@@ -1,0 +1,7 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{R as l,T as e,f,n as d,s,z as p}from"./blocks-C1quEkYq.js";import{n as u,r,t}from"./storybook-BUGJd5Xg.js";import{a,i,n as c,o,r as m,s as h,t as g}from"./D1SocialItem.stories-Bl3d3k3V.js";function _(n){return y.jsxs(y.Fragment,{children:[y.jsx(s,{of:g}),`
+`,y.jsx(t,{name:o.getName(),description:o.getDescription(),story:c}),`
+`,y.jsx(r,{componentName:`SocialItem`,type:`socialItem`}),`
+`,y.jsx(r,{componentName:`SocialItem`,type:`label`}),`
+`,y.jsx(d,{of:i}),`
+`,y.jsx(r,{componentName:`SocialItem`,type:`href`}),`
+`,y.jsx(d,{of:m})]})}function v(n={}){let{wrapper:l}={...p(),...n.components};return l?y.jsx(l,{...n,children:y.jsx(_,{...n})}):_(n)}var y;function b(){return(b=n((()=>{y=e(),l(),f(),u(),a(),h()})))()}b();export{v as default};

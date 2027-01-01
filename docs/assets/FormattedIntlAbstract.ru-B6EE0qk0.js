@@ -1,9 +1,0 @@
-import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{i,r,t}from"./jsx-runtime-wrd1nktq.js";import{f as e,s}from"./blocks-umuVUz35.js";function o(n){let r={code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,strong:`strong`,ul:`ul`,...i(),...n.components};return c.jsxs(c.Fragment,{children:[c.jsx(s,{title:`@dxtmisha/ru/1. UI/Classes/FormattedIntlAbstract - Базовая логика локального форматирования`}),`
-`,c.jsx(r.h1,{id:`класс-formattedintlabstract`,children:`Класс FormattedIntlAbstract`}),`
-`,c.jsxs(r.p,{children:[`Класс `,c.jsx(r.code,{children:`FormattedIntlAbstract`}),` наследует `,c.jsx(r.code,{children:`DesignLogicAbstract`}),` и выбирает `,c.jsx(r.strong,{children:`общий форматтер локали`}),` для компонентов с необязательным prop `,c.jsx(r.code,{children:`language`}),`. Это основа `,c.jsx(r.code,{children:`FormattedGeo`}),`, `,c.jsx(r.code,{children:`FormattedPlural`}),` и подобных классов.`]}),`
-`,c.jsx(r.h2,{id:`методы`,children:`Методы`}),`
-`,c.jsxs(r.ul,{children:[`
-`,c.jsxs(r.li,{children:[c.jsx(r.code,{children:`protected getIntl(): GeoIntl`}),` — форматтер для `,c.jsx(r.code,{children:`props.language`}),` или для реактивной глобальной локали.`]}),`
-`]}),`
-`,c.jsx(r.h2,{id:`пример`,children:`Пример`}),`
-`,c.jsxs(r.p,{children:[`Наследуйте класс и вызывайте `,c.jsx(r.code,{children:`getIntl()`}),` внутри `,c.jsx(r.code,{children:`computed`}),`, чтобы значение обновлялось при смене локали.`]})]})}function a(n={}){let{wrapper:r}={...i(),...n.components};return r?c.jsx(r,{...n,children:c.jsx(o,{...n})}):o(n)}var c;function l(){return(l=n((()=>{c=t(),r(),e()})))()}l();export{a as default};
