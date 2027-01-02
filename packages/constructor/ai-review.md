@@ -1214,3 +1214,10 @@ src/constructors/Plate/PlateDesign.tsx
 src/constructors/Plate
 src/constructors/Actions/ActionsInclude.ts
 src/constructors/Result/Result.ts
+src/constructors/FeatureCard/FeatureCard.ts
+src/constructors/FeatureCard/FeatureCardDesign.tsx
+src/constructors/FeatureCard
+src/constructors/PricingCard/PricingCard.ts
+src/constructors/PricingCard/PricingCardDesign.tsx
+src/constructors/PricingCard/PricingCardFeatures.ts
+src/constructors/PricingCard

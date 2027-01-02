@@ -13277,6 +13277,38 @@
           }
         }
       },
+      "featureCard": {
+        "name": "d1-featureCard",
+        "type": "component",
+        "value": {
+          "paddingX": {
+            "name": "--d1-featureCard-paddingX",
+            "type": "var",
+            "value": "{sys.spacing.md}"
+          },
+          "paddingY": {
+            "name": "--d1-featureCard-paddingY",
+            "type": "var",
+            "value": "{sys.spacing.md}"
+          },
+          "gap": {
+            "name": "--d1-featureCard-gap",
+            "type": "var",
+            "value": "{sys.spacing.sm}"
+          },
+          "horizontal": {
+            "name": "&--horizontal",
+            "type": "state",
+            "value": {
+              "gap": {
+                "name": "--d1-featureCard-gap",
+                "type": "var",
+                "value": "{sys.spacing.md}"
+              }
+            }
+          }
+        }
+      },
       "field": {
         "name": "d1-field",
         "type": "component",
@@ -15409,6 +15441,32 @@
             "name": "--d1-plate-paddingY",
             "type": "var",
             "value": "{layout.paddingY}"
+          }
+        }
+      },
+      "pricingCard": {
+        "name": "d1-pricingCard",
+        "type": "component",
+        "value": {
+          "paddingX": {
+            "name": "--d1-pricingCard-paddingX",
+            "type": "var",
+            "value": "{sys.spacing.lg}"
+          },
+          "paddingY": {
+            "name": "--d1-pricingCard-paddingY",
+            "type": "var",
+            "value": "{sys.spacing.lg}"
+          },
+          "gap": {
+            "name": "--d1-pricingCard-gap",
+            "type": "var",
+            "value": "{sys.spacing.md}"
+          },
+          "featureGap": {
+            "name": "--d1-pricingCard-featureGap",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
           }
         }
       },

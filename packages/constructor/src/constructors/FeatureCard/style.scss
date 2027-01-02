@@ -1,0 +1,104 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinFeatureCard {
+  @include ui.initByCustom('paddingX', 0);
+  @include ui.initByCustom('paddingY', 0);
+  @include ui.initByCustom('gap', 0);
+  @include ui.initByCustom('imageAspectRatio', #{16/9});
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: ui.v('??gap');
+  min-width: 0;
+  @include ui.paddingX(ui.v('??paddingX'));
+  @include ui.paddingY(ui.v('??paddingY'));
+  text-align: start;
+
+  &__media {
+    flex-shrink: 0;
+    max-width: 100%;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    flex-grow: 1;
+    align-items: inherit;
+    gap: ui.v('??gap');
+    min-width: 0;
+  }
+
+  &__label,
+  &__description {
+    @include ui.wrapAnywhere;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  &__link {
+    color: inherit;
+    text-decoration: none;
+
+    // The whole card becomes the link target
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+  }
+
+  // Own controls stay above the stretched link
+  &__actions,
+  :where(&__description, &__extra) :where(a, button, input, select, textarea, label, summary, [tabindex]) {
+    position: relative;
+    z-index: 2;
+  }
+
+  // Keeps the buttons of cards of different heights on one line
+  &__actions {
+    max-width: 100%;
+    margin-top: auto;
+  }
+
+  // The image fills its box, so the box takes the size
+  &--image {
+    > .#{ui.n('?featureCard__media')} {
+      position: relative;
+      align-self: stretch;
+      overflow: hidden;
+      aspect-ratio: ui.v('??imageAspectRatio');
+    }
+
+    &.#{ui.n('?featureCard--horizontal')} > .#{ui.n('?featureCard__media')} {
+      align-self: flex-start;
+      width: 33%;
+    }
+  }
+
+  &--horizontal {
+    flex-direction: row;
+
+    > .#{ui.n('?featureCard__body')} {
+      flex: 1 1 0;
+    }
+  }
+
+  &--align--center {
+    align-items: center;
+    text-align: center;
+
+    // `Actions` takes the whole width, so it is shrunk to stay in the center
+    .#{ui.n('?featureCard__actions')} {
+      width: auto;
+    }
+  }
+}

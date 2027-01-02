@@ -1,0 +1,39 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as FeatureCard from './D1FeatureCard.stories'
+import {FeatureCardWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={FeatureCard}/>
+<StorybookMain
+    name={FeatureCardWikiStorybook.getName()}
+    description={FeatureCardWikiStorybook.getDescription()}
+    story={FeatureCard.FeatureCard}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'FeatureCard'} type={'featureCard'}/>
+
+<StorybookDescriptions componentName={'FeatureCard'} type={'link'}/>
+<Canvas of={FeatureCard.FeatureCardLink}/>
+
+<StorybookDescriptions componentName={'FeatureCard'} type={'slots'}/>
+<Canvas of={FeatureCard.FeatureCardSlots}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

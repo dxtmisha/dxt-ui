@@ -1,0 +1,87 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinPricingCard {
+  @include ui.initByCustom('paddingX', 0);
+  @include ui.initByCustom('paddingY', 0);
+  @include ui.initByCustom('gap', 0);
+  @include ui.initByCustom('featureGap', 0);
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: ui.v('??gap');
+  min-width: 0;
+  @include ui.paddingX(ui.v('??paddingX'));
+  @include ui.paddingY(ui.v('??paddingY'));
+  text-align: start;
+  @include ui.wrapAnywhere;
+
+  &__header {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: ui.v('??featureGap');
+  }
+
+  &__label,
+  &__description {
+    max-width: 100%;
+    margin: 0;
+  }
+
+  // The billing period stays next to the current price, the old price and the discount follow it
+  &__price > :where(.#{ui.n('?price__old')}, .#{ui.n('?price__discount')}) {
+    order: 1;
+  }
+
+  &__features {
+    display: flex;
+    flex-direction: column;
+    gap: ui.v('??featureGap');
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: flex;
+    align-items: flex-start;
+    gap: ui.v('??featureGap');
+
+    > :first-child {
+      flex-shrink: 0;
+    }
+  }
+
+  &__text {
+    min-width: 0;
+  }
+
+  &__status {
+    @include ui.visuallyHidden;
+  }
+
+  // Keeps the buttons of cards of different heights on one line
+  &__actions {
+    margin-top: auto;
+  }
+
+  &--align--center {
+    align-items: center;
+    text-align: center;
+
+    > .#{ui.n('?pricingCard__header')} {
+      align-items: center;
+    }
+
+    // A wrapped feature stays aligned to its icon
+    > .#{ui.n('?pricingCard__features')} {
+      text-align: start;
+    }
+
+    > .#{ui.n('?pricingCard__actions')} {
+      width: auto;
+    }
+  }
+}

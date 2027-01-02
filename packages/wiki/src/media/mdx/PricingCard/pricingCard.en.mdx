@@ -1,0 +1,36 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `PricingCard` component presents one plan: its name, a badge, a description, the price with a billing period, the list of features and buttons. Cards are placed side by side to compare plans.
+
+**Key features:**
+
+- **Price:** `price`, `price-old`, `currency`, `period`
+- **Features:** `features` takes strings or `{ label, included }`
+- **Accent:** `featured` and `badge` mark the recommended plan
+- **Accessibility:** a missing feature is named by hidden text, not only by its icon; the badge follows the plan name in the reading order
+- **Loading:** `is-skeleton`
+
+**Common use cases:**
+
+- Subscription plans
+- Service packages
+
+<Source
+    code={`
+<template>
+  <PricingCard
+    label="Pro"
+    badge="Popular"
+    :price="12"
+    currency="USD"
+    period="/ month"
+    :features="['10 projects', { label: 'Support', included: false }]"
+    :actions-list="[{ label: 'Choose', value: 'pro' }]"
+    featured
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> PricingCard makes plans easy to compare.

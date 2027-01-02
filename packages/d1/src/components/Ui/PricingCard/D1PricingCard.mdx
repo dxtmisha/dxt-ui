@@ -1,0 +1,39 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as PricingCard from './D1PricingCard.stories'
+import {PricingCardWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={PricingCard}/>
+<StorybookMain
+    name={PricingCardWikiStorybook.getName()}
+    description={PricingCardWikiStorybook.getDescription()}
+    story={PricingCard.PricingCard}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'PricingCard'} type={'pricingCard'}/>
+
+<StorybookDescriptions componentName={'PricingCard'} type={'features'}/>
+<Canvas of={PricingCard.PricingCardFeatures}/>
+
+<StorybookDescriptions componentName={'PricingCard'} type={'slots'}/>
+<Canvas of={PricingCard.PricingCardSlots}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

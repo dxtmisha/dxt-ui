@@ -1,0 +1,27 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `FeatureCard` component presents one advantage of a product or a service: an icon or an illustration, a title, a short description and buttons. Cards are usually placed in a row of three or four.
+
+**Key features:**
+
+- **Content:** `icon` or `image`, `label`, `description`, `actions-list`
+- **Link:** with `href` or `to` the title is a link stretched to the whole card, buttons stay above it
+- **Layout:** `horizontal` and `align`
+- **Semantics:** an `article` named by its `h3` title; `tag` and `tag-header` change both
+- **Loading:** `is-skeleton`
+
+**Common use cases:**
+
+- Advantages on a landing page
+- A list of services with links to their pages
+
+<Source
+    code={`
+<template>
+  <FeatureCard icon="bolt" label="Fast delivery" description="We deliver within one day." href="/delivery"/>
+</template>
+  `}
+    language="html"
+/>
+
+> FeatureCard tells about one advantage at a glance.

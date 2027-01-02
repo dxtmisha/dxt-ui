@@ -125,6 +125,8 @@ import DemoCardMediaPage from './pages/components/DemoCardMediaPage.vue'
 import DemoFormattedDatePage from './pages/components/DemoFormattedDatePage.vue'
 import DemoPricePage from './pages/components/DemoPricePage.vue'
 import DemoProductCardPage from './pages/components/DemoProductCardPage.vue'
+import DemoFeatureCardPage from './pages/components/DemoFeatureCardPage.vue'
+import DemoPricingCardPage from './pages/components/DemoPricingCardPage.vue'
 import DemoArticleCardPage from './pages/components/DemoArticleCardPage.vue'
 import DemoArticleContentPage from './pages/components/DemoArticleContentPage.vue'
 import DemoArticleMetaPage from './pages/components/DemoArticleMetaPage.vue'
@@ -844,6 +846,16 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-product-card',
     name: 'component-product-card',
     component: DemoProductCardPage
+  },
+  {
+    path: '/component-feature-card',
+    name: 'component-feature-card',
+    component: DemoFeatureCardPage
+  },
+  {
+    path: '/component-pricing-card',
+    name: 'component-pricing-card',
+    component: DemoPricingCardPage
   },
   {
     path: '/component-article-card',

@@ -1,0 +1,60 @@
+{
+  "main": "{d.pricingCard}",
+  "gap": "{sys.spacing.md}",
+  "featureGap": "{sys.spacing.xs}",
+  "paddingX": "{sys.spacing.lg}",
+  "paddingY": "{sys.spacing.lg}",
+  "border-radius": "{sys.rounded.xl}",
+  "border-style": "solid",
+  "border-width": "{sys.spacing.outline}",
+  "border-color": "{sys.palette.outline}",
+  "border-opacity": "{sys.opacity.border}",
+  "color": "{sys.palette.onSurface}",
+  "background-color": "{sys.palette.surface}",
+  "#label": {
+    "link|font": "{font.titleMedium}"
+  },
+  "#description": {
+    "link|font": "{font.bodyMedium}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#price": {
+    "link|font": "{font.headlineMedium}"
+  },
+  "#item": {
+    "link|font": "{font.bodyMedium}"
+  },
+  "& .??__item:not(.??__item--excluded) > :first-child": {
+    "palette-color": "{sys.palette.primary}"
+  },
+  "& .??__item--excluded": {
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#extra": {
+    "link|font": "{font.bodySmall}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#actions": {
+    "display": "flex",
+    "flex-wrap": "wrap",
+    "gap": "{sys.spacing.xs}"
+  },
+  "featured": {
+    "border-width": "{ref.spacing.2px}",
+    "palette-border": "{sys.palette.primary}",
+    "border-opacity": "1"
+  },
+  "#header": {
+    "flex-direction": "row",
+    "flex-wrap": "wrap",
+    "justify-content": "space-between",
+    "align-items": "center"
+  },
+  "~align": {
+    "center": {
+      "#header": {
+        "justify-content": "center"
+      }
+    }
+  }
+}

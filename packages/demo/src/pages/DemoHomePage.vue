@@ -206,6 +206,8 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Plate" name="component-plate"/>
         <DemoLink label="Price" name="component-price"/>
         <DemoLink label="ProductCard" name="component-product-card"/>
+        <DemoLink label="FeatureCard" name="component-feature-card"/>
+        <DemoLink label="PricingCard" name="component-pricing-card"/>
         <DemoLink label="ArticleCard" name="component-article-card"/>
         <DemoLink label="ArticleContent" name="component-article-content"/>
         <DemoLink label="ArticleMeta" name="component-article-meta"/>

@@ -1,0 +1,27 @@
+{
+  "paddingX": {
+    "_type": "var"
+  },
+  "paddingY": {
+    "_type": "var"
+  },
+  "gap": {
+    "_type": "var"
+  },
+  "imageAspectRatio": {
+    "_type": "var"
+  },
+  "#media": {},
+  "#body": {},
+  "#label": {},
+  "#link": {},
+  "#description": {},
+  "#extra": {},
+  "#actions": {},
+  "~horizontal": {},
+  "~align": {
+    "~start": {},
+    "~center": {},
+    "_default": "start"
+  }
+}

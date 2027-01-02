@@ -93,6 +93,7 @@ export type TextIndex = 'actions'
   | 'noData'
   | 'noEvents'
   | 'notFound'
+  | 'notIncluded'
   | 'notificationEmpty'
   | 'notifications'
   | 'ok'
@@ -720,6 +721,12 @@ export type TextNotFoundPropsInclude = {
   textNotFound?: TextValue
 }
 
+/** Interface for including not included text/ Интерфейс для включения текста «не входит» */
+export type TextNotIncludedPropsInclude = {
+  /** Not included text for screen readers/ Текст «не входит» для программ чтения с экрана */
+  textNotIncluded?: TextValue
+}
+
 /** Interface for including empty notification list text / Интерфейс для включения текста пустого списка уведомлений */
 export type TextNotificationEmptyPropsInclude = {
   /** Empty notification list text / Текст пустого списка уведомлений */
@@ -1228,6 +1235,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextNoDataPropsInclude
   & TextNoEventsPropsInclude
   & TextNotFoundPropsInclude
+  & TextNotIncludedPropsInclude
   & TextNotificationEmptyPropsInclude
   & TextNotificationsPropsInclude
   & TextOkPropsInclude

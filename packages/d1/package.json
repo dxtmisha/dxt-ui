@@ -1091,6 +1091,14 @@
     "./D1Hero": {
       "types": "./dist/library/D1Hero.d.ts",
       "default": "./dist/library/D1Hero.js"
+    },
+    "./D1FeatureCard": {
+      "types": "./dist/library/D1FeatureCard.d.ts",
+      "default": "./dist/library/D1FeatureCard.js"
+    },
+    "./D1PricingCard": {
+      "types": "./dist/library/D1PricingCard.d.ts",
+      "default": "./dist/library/D1PricingCard.js"
     }
   },
   "buildOptions": {

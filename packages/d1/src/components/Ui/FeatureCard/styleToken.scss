@@ -1,0 +1,99 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as FeatureCard;
+
+@include ui.initDesignBasic('d1.featureCard') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include FeatureCard.mixinFeatureCard;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-featureCard-paddingX: var(--d1-sys-spacing-md);
+    --d1-featureCard-paddingY: var(--d1-sys-spacing-md);
+    --d1-featureCard-gap: var(--d1-sys-spacing-sm);
+    
+    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    
+    @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+    
+    border-radius: var(--d1-sys-rounded-xl);
+    border-width: var(--d1-sys-spacing-outline);
+    border-style: solid;
+    @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+    @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    
+    &__media {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-md)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-md)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__label {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-md)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-md)});
+      letter-spacing: var(--d1-sys-letterSpacing-sm);
+    }
+    
+    &__link {
+      &:focus-visible::after {
+        border-radius: var(--d1-sys-rounded-xl);
+        outline-width: var(--d1-ref-spacing-2px);
+        outline-style: solid;
+        @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+        outline-offset: var(--d1-ref-spacing-2px);
+      }
+      
+      &:focus-visible {
+        outline: none;
+      }
+    }
+    
+    &__description {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-md);
+      
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
+    }
+    
+    &__extra {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-lg);
+    }
+    
+    &__actions {
+      display: flex;
+      
+      flex-wrap: wrap;
+      gap: var(--d1-sys-spacing-xs);
+      
+      padding-top: var(--d1-sys-spacing-xs);
+    }
+    
+    &--horizontal {
+      --d1-featureCard-gap: var(--d1-sys-spacing-md);
+    }
+    
+    & > .d1-featureCard__media {
+      border-radius: var(--d1-sys-rounded-md);
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

@@ -100,6 +100,7 @@ import _D1DraggableWrapper from '../components/Ui/DraggableWrapper/D1DraggableWr
 import _D1Drawer from '../components/Ui/Drawer/D1Drawer.vue'
 import _D1Dropzone from '../components/Ui/Dropzone/D1Dropzone.vue'
 import _D1Dummy from '../components/Ui/Dummy/D1Dummy.vue'
+import _D1FeatureCard from '../components/Ui/FeatureCard/D1FeatureCard.vue'
 import _D1Field from '../components/Ui/Field/D1Field.vue'
 import _D1FieldCounter from '../components/Ui/FieldCounter/D1FieldCounter.vue'
 import _D1FieldLabel from '../components/Ui/FieldLabel/D1FieldLabel.vue'
@@ -189,6 +190,7 @@ import _D1Panel from '../components/Ui/Panel/D1Panel.vue'
 import _D1Placeholder from '../components/Ui/Placeholder/D1Placeholder.vue'
 import _D1Plate from '../components/Ui/Plate/D1Plate.vue'
 import _D1Price from '../components/Ui/Price/D1Price.vue'
+import _D1PricingCard from '../components/Ui/PricingCard/D1PricingCard.vue'
 import _D1ProductCard from '../components/Ui/ProductCard/D1ProductCard.vue'
 import _D1Progress from '../components/Ui/Progress/D1Progress.vue'
 import _D1ProgressBar from '../components/Ui/ProgressBar/D1ProgressBar.vue'
@@ -349,6 +351,7 @@ declare module '@vue/runtime-core' {
     D1Drawer: typeof _D1Drawer
     D1Dropzone: typeof _D1Dropzone
     D1Dummy: typeof _D1Dummy
+    D1FeatureCard: typeof _D1FeatureCard
     D1Field: typeof _D1Field
     D1FieldCounter: typeof _D1FieldCounter
     D1FieldLabel: typeof _D1FieldLabel
@@ -438,6 +441,7 @@ declare module '@vue/runtime-core' {
     D1Placeholder: typeof _D1Placeholder
     D1Plate: typeof _D1Plate
     D1Price: typeof _D1Price
+    D1PricingCard: typeof _D1PricingCard
     D1ProductCard: typeof _D1ProductCard
     D1Progress: typeof _D1Progress
     D1ProgressBar: typeof _D1ProgressBar

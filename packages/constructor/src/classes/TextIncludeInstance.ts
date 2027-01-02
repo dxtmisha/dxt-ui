@@ -101,6 +101,7 @@ export class TextIncludeInstance {
     noData: 'No data',
     noEvents: 'No events',
     notFound: 'Nothing found',
+    notIncluded: 'Not included',
     notificationEmpty: 'No notifications',
     notifications: 'Notifications',
     ok: 'OK',

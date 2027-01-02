@@ -19,3 +19,7 @@ src/components/Ui/ChartTooltip/D1ChartTooltip.vue
 src/components/Ui/ChartTooltip
 src/components/Ui/Plate/D1Plate.vue
 src/components/Ui/Plate
+src/components/Ui/FeatureCard/D1FeatureCard.vue
+src/components/Ui/FeatureCard
+src/components/Ui/PricingCard/D1PricingCard.vue
+src/components/Ui/PricingCard

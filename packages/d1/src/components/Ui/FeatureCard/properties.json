@@ -1,0 +1,51 @@
+{
+  "main": "{d.featureCard}",
+  "gap": "{sys.spacing.sm}",
+  "paddingX": "{sys.spacing.md}",
+  "paddingY": "{sys.spacing.md}",
+  "border-radius": "{sys.rounded.xl}",
+  "border-style": "solid",
+  "border-width": "{sys.spacing.outline}",
+  "border-color": "{sys.palette.outline}",
+  "border-opacity": "{sys.opacity.border}",
+  "color": "{sys.palette.onSurface}",
+  "background-color": "{sys.palette.surface}",
+  "#media": {
+    "link|font": "{font.bodyLarge}",
+    "palette-color": "{sys.palette.primary}"
+  },
+  "& > .??__media": {
+    "border-radius": "{sys.rounded.md}"
+  },
+  "#label": {
+    "link|font": "{font.titleMedium}"
+  },
+  "#description": {
+    "link|font": "{font.bodyMedium}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#link": {
+    "&:focus-visible::after": {
+      "outline-style": "solid",
+      "outline-width": "{ref.spacing.2px}",
+      "outline-color": "{sys.palette.primary}",
+      "outline-offset": "{ref.spacing.2px}",
+      "border-radius": "{sys.rounded.xl}"
+    },
+    "&:focus-visible": {
+      "outline": "none"
+    }
+  },
+  "#extra": {
+    "link|font": "{font.bodySmall}"
+  },
+  "#actions": {
+    "display": "flex",
+    "flex-wrap": "wrap",
+    "gap": "{sys.spacing.xs}",
+    "padding-top": "{sys.spacing.xs}"
+  },
+  "~horizontal": {
+    "gap": "{sys.spacing.md}"
+  }
+}

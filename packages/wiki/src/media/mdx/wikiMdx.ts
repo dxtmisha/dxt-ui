@@ -12,6 +12,7 @@ import { wikiMdxComment } from './Comment/wikiMdxComment'
 import { wikiMdxCommentList } from './CommentList/wikiMdxCommentList'
 import { wikiMdxEvent } from './event/wikiMdxEvent'
 import { wikiMdxExpose } from './expose/wikiMdxExpose'
+import { wikiMdxFeatureCard } from './FeatureCard/wikiMdxFeatureCard'
 import { wikiMdxFigure } from './Figure/wikiMdxFigure'
 import { wikiMdxFooter } from './Footer/wikiMdxFooter'
 import { wikiMdxFormattedDate } from './FormattedDate/wikiMdxFormattedDate'
@@ -19,6 +20,7 @@ import { wikiMdxNotificationItem } from './NotificationItem/wikiMdxNotificationI
 import { wikiMdxNotificationList } from './NotificationList/wikiMdxNotificationList'
 import { wikiMdxPlate } from './Plate/wikiMdxPlate'
 import { wikiMdxPrice } from './Price/wikiMdxPrice'
+import { wikiMdxPricingCard } from './PricingCard/wikiMdxPricingCard'
 import { wikiMdxProductCard } from './ProductCard/wikiMdxProductCard'
 import { wikiMdxQuote } from './Quote/wikiMdxQuote'
 import { wikiMdxRating } from './Rating/wikiMdxRating'
@@ -265,6 +267,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxCommentList,
   wikiMdxEvent,
   wikiMdxExpose,
+  wikiMdxFeatureCard,
   wikiMdxFigure,
   wikiMdxFooter,
   wikiMdxFormattedDate,
@@ -272,6 +275,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxNotificationList,
   wikiMdxPlate,
   wikiMdxPrice,
+  wikiMdxPricingCard,
   wikiMdxProductCard,
   wikiMdxQuote,
   wikiMdxRating,

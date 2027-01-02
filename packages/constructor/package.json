@@ -1079,6 +1079,14 @@
     "./Hero": {
       "types": "./dist/constructors/Hero/index.d.ts",
       "default": "./dist/hero.js"
+    },
+    "./FeatureCard": {
+      "types": "./dist/constructors/FeatureCard/index.d.ts",
+      "default": "./dist/featureCard.js"
+    },
+    "./PricingCard": {
+      "types": "./dist/constructors/PricingCard/index.d.ts",
+      "default": "./dist/pricingCard.js"
     }
   },
   "buildOptions": {

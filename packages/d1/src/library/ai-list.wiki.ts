@@ -100,6 +100,7 @@ import D1DraggableWrapper from '../../src/components/Ui/DraggableWrapper/D1Dragg
 import D1Drawer from '../../src/components/Ui/Drawer/D1DrawerAiWiki.vue'
 import D1Dropzone from '../../src/components/Ui/Dropzone/D1DropzoneAiWiki.vue'
 import D1Dummy from '../../src/components/Ui/Dummy/D1DummyAiWiki.vue'
+import D1FeatureCard from '../../src/components/Ui/FeatureCard/D1FeatureCardAiWiki.vue'
 import D1Field from '../../src/components/Ui/Field/D1FieldAiWiki.vue'
 import D1FieldCounter from '../../src/components/Ui/FieldCounter/D1FieldCounterAiWiki.vue'
 import D1FieldLabel from '../../src/components/Ui/FieldLabel/D1FieldLabelAiWiki.vue'
@@ -189,6 +190,7 @@ import D1Panel from '../../src/components/Ui/Panel/D1PanelAiWiki.vue'
 import D1Placeholder from '../../src/components/Ui/Placeholder/D1PlaceholderAiWiki.vue'
 import D1Plate from '../../src/components/Ui/Plate/D1PlateAiWiki.vue'
 import D1Price from '../../src/components/Ui/Price/D1PriceAiWiki.vue'
+import D1PricingCard from '../../src/components/Ui/PricingCard/D1PricingCardAiWiki.vue'
 import D1ProductCard from '../../src/components/Ui/ProductCard/D1ProductCardAiWiki.vue'
 import D1Progress from '../../src/components/Ui/Progress/D1ProgressAiWiki.vue'
 import D1ProgressBar from '../../src/components/Ui/ProgressBar/D1ProgressBarAiWiki.vue'
@@ -348,6 +350,7 @@ export const aiList: any[] = [
   D1Drawer,
   D1Dropzone,
   D1Dummy,
+  D1FeatureCard,
   D1Field,
   D1FieldCounter,
   D1FieldLabel,
@@ -437,6 +440,7 @@ export const aiList: any[] = [
   D1Placeholder,
   D1Plate,
   D1Price,
+  D1PricingCard,
   D1ProductCard,
   D1Progress,
   D1ProgressBar,

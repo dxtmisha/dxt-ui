@@ -532,6 +532,11 @@ export class TextInclude {
     return this.get('textNoEvents')
   }
 
+  /** Not included text / Текст «не входит» */
+  get notIncluded(): string | undefined {
+    return this.get('textNotIncluded')
+  }
+
   /** Nothing found text / Текст о том, что ничего не найдено */
   get notFound(): string | undefined {
     return this.get('textNotFound')

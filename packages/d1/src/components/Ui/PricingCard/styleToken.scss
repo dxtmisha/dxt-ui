@@ -1,0 +1,113 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as PricingCard;
+
+@include ui.initDesignBasic('d1.pricingCard') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include PricingCard.mixinPricingCard;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-pricingCard-paddingX: var(--d1-sys-spacing-lg);
+    --d1-pricingCard-paddingY: var(--d1-sys-spacing-lg);
+    --d1-pricingCard-gap: var(--d1-sys-spacing-md);
+    --d1-pricingCard-featureGap: var(--d1-sys-spacing-xs);
+    
+    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    
+    @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+    
+    border-radius: var(--d1-sys-rounded-xl);
+    border-width: var(--d1-sys-spacing-outline);
+    border-style: solid;
+    @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+    @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    
+    &__header {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      @include ui.justifyContent(#{space-between});
+    }
+    
+    &__label {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-md)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-md)});
+      letter-spacing: var(--d1-sys-letterSpacing-sm);
+    }
+    
+    &__description {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-md);
+      
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
+    }
+    
+    &__price {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-headlineMedium)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-headlineMedium)});
+      letter-spacing: var(--d1-sys-letterSpacing-none);
+    }
+    
+    &__item {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-md);
+    }
+    
+    &__extra {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-lg);
+      
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
+    }
+    
+    &__actions {
+      display: flex;
+      
+      flex-wrap: wrap;
+      gap: var(--d1-sys-spacing-xs);
+    }
+    
+    &--featured {
+      border-width: var(--d1-ref-spacing-2px);
+      @include ui.borderOpacity(#{1}); @include ui.borderColor('init');
+      @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &--align {
+      &--center {
+        & .d1-pricingCard__header {
+          @include ui.justifyContent(#{center});
+        }
+      }
+    }
+    
+    & .d1-pricingCard__item:not(.d1-pricingCard__item--excluded) > :first-child {
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+    }
+    
+    & .d1-pricingCard__item--excluded {
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

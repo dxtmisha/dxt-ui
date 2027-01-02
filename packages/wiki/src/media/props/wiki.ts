@@ -3,9 +3,11 @@ import type { StorybookArgsToList } from '../../types/storybookTypes'
 import { wikiAria } from './wikiAria'
 import { wikiAttributes } from './wikiAttributes'
 import { wikiCardMedia } from './wikiCardMedia'
+import { wikiFeatureCard } from './wikiFeatureCard'
 import { wikiForm } from './wikiForm'
 import { wikiFormattedDate } from './wikiFormattedDate'
 import { wikiPrice } from './wikiPrice'
+import { wikiPricingCard } from './wikiPricingCard'
 import { wikiProductCard } from './wikiProductCard'
 import { wikiRating } from './wikiRating'
 import { wikiSocialItem } from './wikiSocialItem'
@@ -190,9 +192,11 @@ export const wiki: StorybookArgsToList = {
   ...wikiAria,
   ...wikiAttributes,
   ...wikiCardMedia,
+  ...wikiFeatureCard,
   ...wikiForm,
   ...wikiFormattedDate,
   ...wikiPrice,
+  ...wikiPricingCard,
   ...wikiProductCard,
   ...wikiRating,
   ...wikiSocialItem,

@@ -99,6 +99,7 @@ import { wikiDescriptionsDraggableWrapper } from './wikiDescriptionsDraggableWra
 import { wikiDescriptionsDrawer } from './wikiDescriptionsDrawer'
 import { wikiDescriptionsDropzone } from './wikiDescriptionsDropzone'
 import { wikiDescriptionsDummy } from './wikiDescriptionsDummy'
+import { wikiDescriptionsFeatureCard } from './wikiDescriptionsFeatureCard'
 import { wikiDescriptionsField } from './wikiDescriptionsField'
 import { wikiDescriptionsFieldCounter } from './wikiDescriptionsFieldCounter'
 import { wikiDescriptionsFieldLabel } from './wikiDescriptionsFieldLabel'
@@ -188,6 +189,7 @@ import { wikiDescriptionsPanel } from './wikiDescriptionsPanel'
 import { wikiDescriptionsPlaceholder } from './wikiDescriptionsPlaceholder'
 import { wikiDescriptionsPlate } from './wikiDescriptionsPlate'
 import { wikiDescriptionsPrice } from './wikiDescriptionsPrice'
+import { wikiDescriptionsPricingCard } from './wikiDescriptionsPricingCard'
 import { wikiDescriptionsProductCard } from './wikiDescriptionsProductCard'
 import { wikiDescriptionsProgress } from './wikiDescriptionsProgress'
 import { wikiDescriptionsProgressBar } from './wikiDescriptionsProgressBar'
@@ -347,6 +349,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsDrawer,
   wikiDescriptionsDropzone,
   wikiDescriptionsDummy,
+  wikiDescriptionsFeatureCard,
   wikiDescriptionsField,
   wikiDescriptionsFieldCounter,
   wikiDescriptionsFieldLabel,
@@ -436,6 +439,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsPlaceholder,
   wikiDescriptionsPlate,
   wikiDescriptionsPrice,
+  wikiDescriptionsPricingCard,
   wikiDescriptionsProductCard,
   wikiDescriptionsProgress,
   wikiDescriptionsProgressBar,

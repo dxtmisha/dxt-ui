@@ -1,0 +1,32 @@
+{
+  "paddingX": {
+    "_type": "var"
+  },
+  "paddingY": {
+    "_type": "var"
+  },
+  "gap": {
+    "_type": "var"
+  },
+  "featureGap": {
+    "_type": "var"
+  },
+  "#header": {},
+  "#label": {},
+  "#description": {},
+  "#price": {},
+  "#features": {},
+  "#item": {},
+  "#text": {},
+  "#status": {},
+  "#extra": {},
+  "#actions": {},
+  "featured": {
+    "_type": "state"
+  },
+  "~align": {
+    "~start": {},
+    "~center": {},
+    "_default": "start"
+  }
+}
