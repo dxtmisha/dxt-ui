@@ -1,0 +1,55 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{R as t,T as e,f as r,s,z as a}from"./blocks-Cup6idoX.js";function o(n){let t={code:`code`,h1:`h1`,h2:`h2`,h3:`h3`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...a(),...n.components};return c.jsxs(c.Fragment,{children:[c.jsx(s,{title:`@dxtmisha/vi/scripts/Classes/PackageFile - Quản lý package.json`}),`
+`,c.jsx(t.h1,{id:`lớp-packagefile`,children:`Lớp PackageFile`}),`
+`,c.jsxs(t.p,{children:[`Lớp `,c.jsx(t.code,{children:`PackageFile`}),` là một `,c.jsx(t.strong,{children:`lớp bọc cấu hình gói`}),` được thiết kế để đọc và phân tích các tập tin `,c.jsx(t.code,{children:`package.json`}),` trong không gian làm việc. Lớp này phân tích siêu dữ liệu, kịch bản lệnh (scripts), phiên bản và các cờ xác minh của gói, hỗ trợ tự động hóa luồng xây dựng (build) và phát hành (publish) trong các không gian làm việc mono-repo.`]}),`
+`,c.jsx(t.h2,{id:`các-tính-năng-chính`,children:`Các tính năng chính`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`Giải quyết siêu dữ liệu`}),` — Trích xuất các chi tiết tiêu chuẩn như tên, phiên bản và các cờ tùy chỉnh.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`Kiểm tra xác minh`}),` — Kiểm tra tính nhất quán của phiên bản và trạng thái gói kiểm thử hoặc gói không phát hành.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`Tổng hợp lệnh`}),` — Xác định các lệnh xây dựng và phát hành dựa trên các kịch bản lệnh có sẵn trong `,c.jsx(t.code,{children:`package.json`}),`.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.strong,{children:`Tích hợp đường dẫn`}),` — Tương tác với `,c.jsx(t.code,{children:`PropertiesFile`}),` để tải nội dung tập tin một cách đồng bộ.`]}),`
+`]}),`
+`,c.jsx(t.h2,{id:`khởi-tạo`,children:`Khởi tạo`}),`
+`,c.jsxs(t.p,{children:[`Khởi tạo bằng cách truyền đường dẫn của thư mục chứa tập tin `,c.jsx(t.code,{children:`package.json`}),`.`]}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-typescript`,children:`import { PackageFile } from '@dxtmisha/scripts'
+
+// Khởi tạo đối tượng cho một thư mục gói cụ thể
+const pkg = new PackageFile('packages/constructor')
+
+if (pkg.is()) {
+  console.log(pkg.getName()) // "@dxtmisha/constructor"
+}
+`})}),`
+`,c.jsx(t.h2,{id:`phương-thức`,children:`Phương thức`}),`
+`,c.jsx(t.h3,{id:`xác-minh`,children:`Xác minh`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`is(): boolean`}),` — Kiểm tra xem thư mục có chứa tập tin `,c.jsx(t.code,{children:`package.json`}),` hợp lệ hay không.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`isVersionConsistency(version?: string): boolean`}),` — Kiểm tra xem phiên bản của gói có khớp với phiên bản đích đã chỉ định hay không.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`isTest(): boolean`}),` — Kiểm tra xem gói có được đánh dấu là gói kiểm thử hay không (cờ `,c.jsx(t.code,{children:`ui-test`}),` là true).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`isNoPublish(): boolean`}),` — Kiểm tra xem gói có bị cấm phát hành hay không (cờ `,c.jsx(t.code,{children:`ui-no-publish`}),` hoặc `,c.jsx(t.code,{children:`private`}),` là true).`]}),`
+`]}),`
+`,c.jsx(t.h3,{id:`dữ-liệu--đường-dẫn`,children:`Dữ liệu & Đường dẫn`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`get(): Record<string, any>`}),` — Trả về nội dung JSON đã được phân tích của gói.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`getName(): string`}),` — Trả về tên gói, hoặc mặc định là đường dẫn thư mục được liên kết nếu không được xác định.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`getVersion(): string`}),` — Trả về phiên bản của gói (mặc định là `,c.jsx(t.code,{children:`'0.0.0'`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`getScripts(): Record<string, string>`}),` — Trả về các kịch bản lệnh được định nghĩa trong `,c.jsx(t.code,{children:`package.json`}),`.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`getDir(): string[]`}),` — Trả về các phân đoạn đường dẫn thư mục của gói.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`getPath(): string[]`}),` — Trả về các phân đoạn đường dẫn tuyệt đối trỏ đến tập tin `,c.jsx(t.code,{children:`package.json`}),` của gói.`]}),`
+`]}),`
+`,c.jsx(t.h3,{id:`giải-quyết-lệnh`,children:`Giải quyết lệnh`}),`
+`,c.jsx(t.h3,{id:`getcodebuildorrecovery`,children:c.jsx(t.code,{children:`getCodeBuildOrRecovery`})}),`
+`,c.jsxs(t.p,{children:[`Xác định tên kịch bản lệnh cần thực thi để xây dựng gói, ưu tiên kịch bản lệnh phục hồi (`,c.jsx(t.code,{children:`build-recovery`}),`) hơn kịch bản lệnh xây dựng tiêu chuẩn (`,c.jsx(t.code,{children:`build`}),`).`]}),`
+`,c.jsx(t.p,{children:c.jsx(t.strong,{children:`Ví dụ:`})}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-typescript`,children:`const pkg = new PackageFile('packages/core')
+const buildCmd = pkg.getCodeBuildOrRecovery()
+// Trả về: "build-recovery" (nếu có) hoặc "build" (nếu có) hoặc undefined
+`})}),`
+`,c.jsxs(t.p,{children:[c.jsx(t.strong,{children:`Trả về:`}),` `,c.jsx(t.code,{children:`string | undefined`})]}),`
+`,c.jsx(t.h3,{id:`getcodepublish`,children:c.jsx(t.code,{children:`getCodePublish`})}),`
+`,c.jsx(t.p,{children:`Tổng hợp lệnh dòng lệnh cần thiết để phát hành gói lên kho đăng ký npm.`}),`
+`,c.jsx(t.p,{children:c.jsx(t.strong,{children:`Ví dụ:`})}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-typescript`,children:`const pkg = new PackageFile('packages/core')
+const publishCmd = pkg.getCodePublish()
+// Trả về: "npm run publish-to-npm" (nếu kịch bản tồn tại) hoặc "npm publish --access public"
+`})}),`
+`,c.jsxs(t.p,{children:[c.jsx(t.strong,{children:`Trả về:`}),` `,c.jsx(t.code,{children:`string`})]})]})}function i(n={}){let{wrapper:t}={...a(),...n.components};return t?c.jsx(t,{...n,children:c.jsx(o,{...n})}):o(n)}var c;function l(){return(l=n((()=>{c=e(),t(),r()})))()}l();export{i as default};

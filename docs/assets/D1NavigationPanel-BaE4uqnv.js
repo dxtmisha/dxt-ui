@@ -1,2 +1,0 @@
-import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{R as l,T as e,f,s,z as c}from"./blocks-C1quEkYq.js";import{n as o,t}from"./storybook-BUGJd5Xg.js";import{a,i,n as u,r,t as d}from"./D1NavigationPanel.stories-C6359K3a.js";function p(n){return h.jsxs(h.Fragment,{children:[h.jsx(s,{of:d}),`
-`,h.jsx(t,{name:i.getName(),description:i.getDescription(),story:u})]})}function m(n={}){let{wrapper:l}={...c(),...n.components};return l?h.jsx(l,{...n,children:h.jsx(p,{...n})}):p(n)}var h;function g(){return(g=n((()=>{h=e(),l(),f(),o(),r(),a()})))()}g();export{m as default};

@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-article-and-news-properties.md",
+  "md5": "1b37d70a57c37acb51b98d1f1c213197",
+  "name": "Article and News: `properties.json`",
+  "description": "Per-component properties.json setup for ArticleCard, ArticleContent, ArticleMeta, Figure, Quote, Share, TableOfContents, Ticker. Use when configuring news, blog or article pages in a UI library; for JSON syntax use `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md`."
+}

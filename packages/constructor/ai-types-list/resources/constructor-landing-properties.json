@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-landing-properties.md",
+  "md5": "7368b565552b52c4fa873981cf6bd288",
+  "name": "Landing: `properties.json`",
+  "description": "Per-component properties.json setup for Hero, Plate, FeatureCard, PricingCard. Use when configuring landing pages, feature blocks or pricing plans in a UI library; for JSON syntax use `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md`."
+}

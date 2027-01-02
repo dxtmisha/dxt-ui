@@ -1,3 +1,0 @@
-import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{R as c,T as e,f,s,z as l}from"./blocks-C1quEkYq.js";import{n as o,r,t}from"./storybook-BUGJd5Xg.js";import{a,i,n as d,r as u,t as p}from"./D1FormattedPlural.stories-DMF3KNc1.js";function m(n){return g.jsxs(g.Fragment,{children:[g.jsx(s,{of:p}),`
-`,g.jsx(t,{name:i.getName(),description:i.getDescription(),story:d}),`
-`,g.jsx(r,{componentName:`FormattedPlural`,type:`formattedPlural`})]})}function h(n={}){let{wrapper:c}={...l(),...n.components};return c?g.jsx(c,{...n,children:g.jsx(m,{...n})}):m(n)}var g;function _(){return(_=n((()=>{g=e(),c(),f(),o(),u(),a()})))()}_();export{h as default};

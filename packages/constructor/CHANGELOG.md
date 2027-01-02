@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.7.0] - 2027-01-02
+
+### Added
+- **Article and landing constructors**: `ArticleCard`, `ArticleContent`, `ArticleMeta`, `FeatureCard`, `Figure`, `Hero`, `Plate`, `PricingCard`, `Quote`, `Share`, `TableOfContents`, `Ticker`.
+- `align` for `Header` and `Footer`.
+- Default texts for copy link, email, share, source, reading time, views, table of contents, ticker and excluded features.
+- `ai-resources/`: usage, mechanics and `properties.json` skills for the article and landing groups and `properties.json` skills for the other groups.
+
+### Fixed
+- Skeleton state of action buttons in `Result`.
+- `Result` hides its empty parts.
+- `Chart` tooltip stays over the point on a stretched canvas.
+
 ## [2.6.0] - 2027-01-01
 
 ### Added

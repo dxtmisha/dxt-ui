@@ -1,0 +1,1 @@
+@keyframes chatMessageTypingDot{0%,80%,to{opacity:.3;transform:scale(.85)}40%{opacity:1;transform:scale(1)}}@keyframes chatMessageCursorBlink{to{opacity:0}}@keyframes ticker-run{to{transform:translateX(calc(-50% * var(--d-dir,1)))}}.d1-formattedFileSize{--d1-formattedFileSize-main:var(--d-formattedFileSize);unicode-bidi:plaintext}

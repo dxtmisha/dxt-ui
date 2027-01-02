@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.124.0] - 2027-01-02
+
+### Added
+- **New components**: `D1ArticleCard`, `D1ArticleContent`, `D1ArticleMeta`, `D1FeatureCard`, `D1Figure`, `D1Hero`, `D1Plate`, `D1PricingCard`, `D1Quote`, `D1Share`, `D1TableOfContents`, `D1Ticker`.
+
+### Changed
+- Synchronized design tokens, generated components, stories, documentation and `ai-resources/`.
+- **Dependencies**: Updated `@dxtmisha/constructor` (`>=2.7.0`).
+- Updated component screenshots in `ai-screenshot/`.
+
 ## [0.123.0] - 2027-01-01
 
 ### Added

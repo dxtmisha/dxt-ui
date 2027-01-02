@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{r}from"./ListItemDesign-BA89rCmQ-CU2ZestO.js";var e;function t(){return(t=n((()=>{r(),e={tabindex:`-1`,role:`option`,selectionStyle:`none`,lazyCacheHeight:!0,iconAlign:`center`,controlPosition:`end`}})))()}export{t as n,e as t};

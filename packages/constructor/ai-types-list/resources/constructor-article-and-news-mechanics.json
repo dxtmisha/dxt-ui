@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-article-and-news-mechanics.md",
+  "md5": "9f70fe690dc8ea0907ec6ee0eb084ca2",
+  "name": "Article and News Mechanics",
+  "description": "Article and news mechanics — stretched card link, schema markup, HTML sanitizing, byline formatting, share URLs, scroll tracking, ticker animation. Use when building on these constructors or debugging them. For usage use `ui-article-and-news-content.md`."
+}

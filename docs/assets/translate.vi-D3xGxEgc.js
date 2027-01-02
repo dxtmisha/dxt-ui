@@ -1,0 +1,55 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{R as t,T as e,f as r,s,z as a}from"./blocks-Cup6idoX.js";function o(n){let t={code:`code`,h1:`h1`,h2:`h2`,h3:`h3`,li:`li`,ol:`ol`,p:`p`,pre:`pre`,...a(),...n.components};return c.jsxs(c.Fragment,{children:[c.jsx(s,{title:`@dxtmisha/vi/functional-basic/4. Dịch thuật`}),`
+`,c.jsx(t.h1,{id:`dịch-thuật`,children:`Dịch thuật`}),`
+`,c.jsxs(t.p,{children:[`Lớp `,c.jsx(t.code,{children:`Translate`}),` là một hệ thống tập trung để quản lý nội dung đa ngôn ngữ. Nó hỗ trợ tự động lấy các khóa còn thiếu thông qua API, lưu trữ caching, chèn biến và hệ thống dự phòng đa cấp (fallback).`]}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-javascript`,children:`import { Translate } from '@dxtmisha/functional-basic'
+
+// 1. Cấu hình API (mặc định là /api/translate)
+Translate.setUrl('/api/v1/dictionary')
+
+// 2. Lấy bản dịch (Bất đồng bộ)
+// Nếu khóa không có trong cache, nó sẽ tự động được yêu cầu từ máy chủ
+const text = await Translate.get('welcome_message', { name: 'Admin' })
+
+// 3. Lấy bản dịch đồng bộ (từ cache)
+const label = Translate.getSync('save_button')
+`})}),`
+`,c.jsx(t.h2,{id:`chèn-biến-interpolation`,children:`Chèn biến (Interpolation)`}),`
+`,c.jsxs(t.p,{children:[`Lớp hỗ trợ hệ thống chèn linh hoạt thông qua hàm `,c.jsx(t.code,{children:`applyTemplate`}),`. Bạn có thể sử dụng các khóa có tên, dấu mốc vị trí hoặc các trình bao bọc chức năng.`]}),`
+`,c.jsx(t.h3,{id:`khóa-và-dấu-mốc`,children:`Khóa và Dấu mốc`}),`
+`,c.jsxs(t.p,{children:[`Cả dấu ngoặc nhọn `,c.jsx(t.code,{children:`{}`}),` và ngoặc vuông `,c.jsx(t.code,{children:`[]`}),` đều được hỗ trợ cho các khóa có tên, cùng với dấu `,c.jsx(t.code,{children:`%`}),` cho các đối số theo thứ tự.`]}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-javascript`,children:`// 1. Khóa có tên (đối tượng)
+// Văn bản: "Xin chào, {name}!"
+await Translate.get('hi', { name: 'Alex' }) // Xin chào, Alex!
+
+// 2. Dấu mốc vị trí (mảng)
+// Văn bản: "Tệp %d trên %e"
+Translate.getSync('status', false, ['1', '10']) // Tệp 1 trên 10
+// %d — phần tử thứ 1, %e — thứ 2, %f — thứ 3, v.v.
+`})}),`
+`,c.jsx(t.h3,{id:`gắn-thẻ-tagging`,children:`Gắn thẻ (Tagging)`}),`
+`,c.jsxs(t.p,{children:[`Cho phép bao bọc văn bản trong các thẻ HTML hoặc các thành phần bổ sung. Văn bản bên trong thẻ sẽ được đưa vào biến `,c.jsx(t.code,{children:`{content}`}),`.`]}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-javascript`,children:`// Văn bản: "{link}Đọc thêm{/link} tại nguồn."
+const replacement = { 
+  link: '<a href="/news">{content}</a>' 
+}
+Translate.getSync('more', false, replacement)
+// <a href="/news">Đọc thêm</a> tại nguồn.
+`})}),`
+`,c.jsx(t.h2,{id:`quản-lý-dữ-liệu`,children:`Quản lý dữ liệu`}),`
+`,c.jsx(t.p,{children:`Bạn có thể thêm các bản dịch vào registry một cách thủ công, điều này hữu ích cho các hằng số tĩnh hoặc khởi tạo từ các tệp cục bộ.`}),`
+`,c.jsx(t.pre,{children:c.jsx(t.code,{className:`language-javascript`,children:`// Thêm danh sách bản dịch
+Translate.addSync({
+  'vi-button_ok': 'Ok',
+  'vi-button_cancel': 'Hủy'
+})
+
+// Tải trước hàng loạt các khóa từ máy chủ
+await Translate.add(['title', 'description', 'footer_text'])
+`})}),`
+`,c.jsx(t.h2,{id:`thứ-tự-tìm-kiếm`,children:`Thứ tự tìm kiếm`}),`
+`,c.jsx(t.p,{children:`Khi tìm kiếm một bản dịch, hệ thống sẽ tuân theo một thứ tự nghiêm ngặt:`}),`
+`,c.jsxs(t.ol,{children:[`
+`,c.jsxs(t.li,{children:[`Locale hiện tại (ví dụ: `,c.jsx(t.code,{children:`vi-VN-key`}),`)`]}),`
+`,c.jsxs(t.li,{children:[`Ngôn ngữ hiện tại (`,c.jsx(t.code,{children:`vi-key`}),`)`]}),`
+`,c.jsxs(t.li,{children:[`Tiền tố toàn cục (`,c.jsx(t.code,{children:`global-key`}),`)`]}),`
+`]})]})}function i(n={}){let{wrapper:t}={...a(),...n.components};return t?c.jsx(t,{...n,children:c.jsx(o,{...n})}):o(n)}var c;function l(){return(l=n((()=>{c=e(),t(),r()})))()}l();export{i as default};

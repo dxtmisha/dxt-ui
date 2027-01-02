@@ -18,6 +18,9 @@ Concise index of all `@dxtmisha/d1` components grouped by role. Import from `@dx
 - **`D1PageMain`**: Bare `<main>` landmark that sets the `page` area, without a heading.
 - **`D1Footer`**: `<footer>` landmark that sets the `footer` area, optional top divider.
 - **`D1Hero`**: First screen of a page: headline, `h1` title, description, action buttons and media on any side or behind the content.
+- **`D1FeatureCard`**: Feature or benefit with icon or image, heading, text and optional whole-card link.
+- **`D1PricingCard`**: Tariff plan with badge, price, feature list and action buttons.
+- **`D1Plate`**: Padded wrapper for a block of content.
 - **`D1Area`**: Dynamic slot switcher driven by injected `"area"` context.
 - **`D1Container`**: Layout wrapper constraining content width with configurable horizontal alignment.
 - **`D1Grid`**: Responsive CSS Grid container (12 columns by default) for multi-column layouts.
@@ -38,6 +41,14 @@ Concise index of all `@dxtmisha/d1` components grouped by role. Import from `@dx
 - **`D1ScrollSticky`**: Synchronized sticky horizontal scrollbar helper at the bottom of a container/viewport.
 - **`D1WidgetGrid`**: Dashboard grid with moving and resizing of widgets.
 - **`D1Widget`**: Resizable cell of a `D1WidgetGrid`.
+- **`D1ArticleCard`**: News or blog preview card with media, rubric, title, description and byline.
+- **`D1ArticleContent`**: Article body rendered from sanitized HTML or a slot.
+- **`D1ArticleMeta`**: Author, date, reading time and views line.
+- **`D1Figure`**: Image with caption and source.
+- **`D1Quote`**: Quotation with author, role and photo.
+- **`D1Share`**: Share and copy-link buttons.
+- **`D1TableOfContents`**: Anchor list that highlights the current heading.
+- **`D1Ticker`**: Running strip of headlines with a pause button.
 
 ---
 

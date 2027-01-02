@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/ui-page-layout-grids-and-galleries.md",
-  "md5": "f7d28b9089c5a1f4830bbf8d1949ed92",
+  "md5": "dabc44fe512b540d96b08cdcc454b6fc",
   "name": "Layout Containers, Grids & Galleries",
   "description": "Page layout (Page, PageMain, Footer, Section, Block, Group, Area), grids (Container, Grid, GridItem, Surface, Panel, Bleed, WidgetGrid), and galleries (`Collage`, `CollageItem`, `CollageBar`) in UI libraries on @dxtmisha/constructor. Use when structuring pages, nesting sections, building grids or widget dashboards, or rendering image collages."
 }

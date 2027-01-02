@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-landing-mechanics.md",
+  "md5": "60462a23fdc2fbce4915f49687a4fefe",
+  "name": "Landing Mechanics",
+  "description": "Landing mechanics — Hero media positions and alignment, whole-card link of FeatureCard, PricingCard feature list and price suffix, Plate. Use when building on these constructors or debugging them. For usage use `ui-landing-hero-feature-and-pricing.md`."
+}

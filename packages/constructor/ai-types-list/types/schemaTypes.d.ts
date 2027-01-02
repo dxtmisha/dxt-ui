@@ -1,20 +1,15 @@
-// md5:ed0a4f8ea2dab849a17585959a6ff047 true
-export type SchemaType = 'AggregateRating' | 'Answer' | 'Brand' | 'BreadcrumbList' | 'FAQPage' | 'ListItem' | 'Offer' | 'Product' | 'PropertyValue' | 'Question' | 'Rating';
-/** Schema.org microdata attributes for structured markup @keywords schema.org microdata itemscope itemtype itemprop */
+// md5:f2df94efaf9445e7f329993b97fe2de7 true
+/** Schema.org entity names used in microdata markup. @keywords schema.org microdata type entity */
+export type SchemaType = 'AggregateRating' | 'Answer' | 'Article' | 'Brand' | 'BreadcrumbList' | 'FAQPage' | 'ListItem' | 'Offer' | 'Person' | 'Product' | 'PropertyValue' | 'Question' | 'Rating';
+/** Schema.org microdata attributes applied to an element. @keywords schema.org microdata attributes itemscope itemtype itemprop */
 export type SchemaList = {
-    /** Starts a new item scope */
     itemscope?: '';
-    /** Address of the item type */
     itemtype?: string;
-    /** Name of the property */
     itemprop?: string;
-    /** Machine-readable value of a meta tag */
     content?: string;
-    /** Value of a link tag */
     href?: string;
 };
-/** Interface for including schema.org microdata @keywords schema.org microdata structured data */
+/** Option to enable schema.org microdata markup. @keywords schema.org microdata include option */
 export type SchemaPropsInclude = {
-    /** Adds schema.org microdata */
     schema?: boolean;
 };

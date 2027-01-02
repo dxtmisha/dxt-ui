@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/ui-article-and-news-content.md",
+  "md5": "35cd2f5bee784b947a4f01b56a026533",
+  "name": "Article and News Content",
+  "description": "Article and news components (`ArticleCard`, `ArticleContent`, `ArticleMeta`, `Figure`, `Quote`, `Share`, `TableOfContents`, `Ticker`). Use when building news feeds, blog or article pages, bylines, share buttons, contents lists or breaking-news strips."
+}

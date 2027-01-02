@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.10.0] - 2027-01-02
+
+### Added
+- Descriptions, MDX documentation and stories for `ArticleCard`, `ArticleContent`, `ArticleMeta`, `FeatureCard`, `Figure`, `Hero`, `Plate`, `PricingCard`, `Quote`, `Share`, `TableOfContents`, `Ticker`.
+
+### Changed
+- Updated existing component descriptions and stories.
+
 ## [1.9.0] - 2027-01-01
 
 ### Added

@@ -46,7 +46,7 @@ Related guides: `@dxtmisha/constructor:ui-data-tables-sort-filter-and-pagination
 ## Page Landmarks (`PageMain`, `Footer`)
 
 - `PageMain` is a bare `<main>` with area `page`, without a heading. Use `Page` when the page needs its own headline.
-- `Footer` is a `<footer>` with area `footer`; `divider` draws a top line.
+- `Footer` is a `<footer>` with area `footer`; `divider` draws a top line, `align` (`start`, `center`, `end`) positions the content.
 
 ```vue
 <UiPageMain>

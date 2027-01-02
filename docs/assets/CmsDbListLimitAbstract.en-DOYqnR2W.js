@@ -1,0 +1,21 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{R as t,T as e,f as r,s,z as a}from"./blocks-Cup6idoX.js";function o(n){let t={code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,strong:`strong`,ul:`ul`,...a(),...n.components};return c.jsxs(c.Fragment,{children:[c.jsx(s,{title:`@dxtmisha/en/cms-api/Classes/CmsDbListLimitAbstract - Pagination Limits (Abstract)`}),`
+`,c.jsx(t.h1,{id:`cmsdblistlimitabstract-class`,children:`CmsDbListLimitAbstract Class`}),`
+`,c.jsxs(t.p,{children:[`The `,c.jsx(t.code,{children:`CmsDbListLimitAbstract`}),` class is an `,c.jsx(t.strong,{children:`Abstract Base Class`}),` extending `,c.jsx(t.code,{children:`CmsDbListSelectAbstract<TTable>`}),` in `,c.jsx(t.code,{children:`@dxtmisha/cms-api`}),`. It adds clamped pagination `,c.jsx(t.code,{children:`limit`}),` (via `,c.jsx(t.code,{children:`toLimit()`}),`) and non-negative `,c.jsx(t.code,{children:`offset`}),` (via `,c.jsx(t.code,{children:`toOffset()`}),`) state for list queries.`]}),`
+`,c.jsx(t.h2,{id:`methods`,children:`Methods`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`getLimit(): number`}),` — Returns the current clamped pagination limit (default `,c.jsx(t.code,{children:`20`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`getOffset(): number`}),` — Returns the current non-negative pagination offset (default `,c.jsx(t.code,{children:`0`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`getPage(): number`}),` — Returns the active 1-based page number calculated from `,c.jsx(t.code,{children:`offset`}),` and `,c.jsx(t.code,{children:`limit`}),` (default `,c.jsx(t.code,{children:`1`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`setLimit(limit?: number): this`}),` — Clamps and updates the pagination limit (`,c.jsx(t.code,{children:`1..200`}),`, defaulting to `,c.jsx(t.code,{children:`20`}),` on invalid or `,c.jsx(t.code,{children:`undefined`}),` inputs).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`setOffset(offset?: number): this`}),` — Normalizes and updates the pagination offset (`,c.jsx(t.code,{children:`>= 0`}),`, defaulting to `,c.jsx(t.code,{children:`0`}),` on invalid or `,c.jsx(t.code,{children:`undefined`}),` inputs).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`setPage(page?: number, limit?: number): this`}),` — Sets pagination by 1-based page number (and optional `,c.jsx(t.code,{children:`limit`}),`), automatically computing `,c.jsx(t.code,{children:`(page - 1) * limit`}),` offset.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`nextPage(step?: number): this`}),` — Advances pagination forward by `,c.jsx(t.code,{children:`step`}),` pages (defaults to `,c.jsx(t.code,{children:`1`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`prevPage(step?: number): this`}),` — Moves pagination backward by `,c.jsx(t.code,{children:`step`}),` pages (defaults to `,c.jsx(t.code,{children:`1`}),`), clamping at page `,c.jsx(t.code,{children:`1`}),`.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`reset(): this`}),` — Resets `,c.jsx(t.code,{children:`limit`}),` to `,c.jsx(t.code,{children:`20`}),`, `,c.jsx(t.code,{children:`offset`}),` to `,c.jsx(t.code,{children:`0`}),`, and clears column projection via `,c.jsx(t.code,{children:`super.reset()`}),`.`]}),`
+`]}),`
+`,c.jsx(t.h2,{id:`inheritance-hierarchy`,children:`Inheritance Hierarchy`}),`
+`,c.jsxs(t.ul,{children:[`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`CmsDbAbstract<TTable>`}),` -> `,c.jsx(t.code,{children:`CmsDbListSelectAbstract<TTable>`}),` — Base database binding and column projection (`,c.jsx(t.code,{children:`select`}),`).`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`CmsDbListLimitAbstract<TTable>`}),` — Adds pagination `,c.jsx(t.code,{children:`limit`}),` and `,c.jsx(t.code,{children:`offset`}),`.`]}),`
+`,c.jsxs(t.li,{children:[c.jsx(t.code,{children:`CmsDbListOrderAbstract<TTable>`}),` — Extends `,c.jsx(t.code,{children:`CmsDbListLimitAbstract`}),` with SQL `,c.jsx(t.code,{children:`ORDER BY`}),` sorting.`]}),`
+`]})]})}function i(n={}){let{wrapper:t}={...a(),...n.components};return t?c.jsx(t,{...n,children:c.jsx(o,{...n})}):o(n)}var c;function l(){return(l=n((()=>{c=e(),t(),r()})))()}l();export{i as default};
