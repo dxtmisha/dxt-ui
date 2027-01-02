@@ -285,6 +285,7 @@
     "playwright": "^1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sass-embedded": "^1.109.0",
     "storybook": "^11.1.2",
     "typescript-eslint": "^8.79.0",
     "unctx": "^3.0.1",
