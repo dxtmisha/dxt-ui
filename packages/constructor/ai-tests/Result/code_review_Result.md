@@ -93,3 +93,10 @@
 
 - **`P3` — Возможная настройка `role` / `ariaLive` для статичных экранов `status="empty"`** ([Result.ts:152-165](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Result/Result.ts#L152-L165))
   - **Описание:** По умолчанию все статусы кроме `error` получают `role="status"` + `aria-live="polite"`. При желании в будущем можно расширить `ResultPropsBasic` интерфейсами `AriaRolePropsInclude` / `AriaLivePropsInclude` (как в `Alert`), чтобы позволить отключать live-озвучивание на статичных empty-экранах при первичной загрузке.
+
+## 4. Исправление после ревью `Hero` (2027-01-02)
+
+- **`P2` (исправлено)**: в режиме скелетона общие `buttonAttrs` / `buttonSecondaryAttrs` заменяли значения по умолчанию дизайн-компонента, и вторичная кнопка `D1Result` становилась залитой. `isSkeleton` ставится на элементы списков через `ActionsInclude.getSkeletonProps`. Описание прежнего исправления выше про слияние `buttonAttrs` устарело.
+- **`P3` (исправлено)**: обёртка слота, который ничего не вывел (`subtitle`, `image`, `icon`, `actions`, слот по умолчанию), занимала место (`style.scss`, `:empty`).
+- **Не менялись** три замечания `P3`, это решения, а не ошибки: настройка `role` / `aria-live` (новый публичный API), `aria-hidden` у слота `#icon` (иконка декоративна, для значимой графики есть `#image`), `ResultInclude.is` без `resultAttrs` (общее поведение всех `*Include`).
+- **Проверка**: тесты `Actions`, `Hero`, `Result` — 149 из 149, story-тесты `Hero` и `Result` — 11 из 11, axe на `/component-result` без нарушений, контраст не ниже 6.28.

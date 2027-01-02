@@ -189,6 +189,17 @@ describe('ProductCard', () => {
     }
   })
 
+  it('marks the buttons as skeleton even with shared button attributes', () => {
+    const element = mount({
+      label: 'Chair',
+      isSkeleton: true,
+      actionsList: [{ label: 'Buy' }],
+      actionsAttrs: { buttonAttrs: { primary: true } }
+    })
+
+    expect(element.querySelector('.d1-productCard__actions button')?.getAttribute('data-skeleton')).toBe('true')
+  })
+
   it('hides the brand, the rating and the availability text, also in the microdata', () => {
     const element = mount({ label: 'Chair', brand: 'Acme', rating: 4, ratingCount: 7, stock: 'In stock', brandHide: true, ratingHide: true, stockHide: true, schema: true })
 

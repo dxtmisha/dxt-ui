@@ -3,6 +3,7 @@ import type { AreaPropsInclude } from '../../types/areaTypes'
 /** Footer design token properties / Свойства дизайн-токенов Footer */
 type FooterPropsToken = {
   // :type [!] System label / Системная метка
+  align?: 'stretch' | 'start' | 'center' | 'end'
   divider?: boolean
   // :type [!] System label / Системная метка
 }
@@ -30,6 +31,7 @@ export const defaultsFooter = {
   tag: 'footer',
   ...{
     // :default [!] System label / Системная метка
+    align: 'stretch'
     // :default [!] System label / Системная метка
   }
 }

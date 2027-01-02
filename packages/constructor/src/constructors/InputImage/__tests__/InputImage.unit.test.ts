@@ -86,6 +86,28 @@ describe('InputImage (Unit)', () => {
     scope.stop()
   })
 
+  it('marks the buttons over the image as skeleton only in the loading state', () => {
+    const props = reactive<InputImageProps>({
+      value: 'https://example.com/photo.png',
+      isSkeleton: false
+    })
+    const scope = effectScope()
+    const instance = scope.run(() => new InputImage(
+      props,
+      ref<HTMLDivElement | undefined>(),
+      new DesignName('d1.inputImage')
+    ))!
+    const flags = () => instance.i('actions').binds.value.list?.map(item => item.isSkeleton)
+
+    expect(flags()).toEqual([undefined, undefined])
+
+    props.isSkeleton = true
+
+    expect(flags()).toEqual([true, true])
+
+    scope.stop()
+  })
+
   it('supports dependency injection overrides and mount/unmount lifecycle cleanup', async () => {
     const onMountedSpy = vi.fn()
     const onUnmountedSpy = vi.fn()

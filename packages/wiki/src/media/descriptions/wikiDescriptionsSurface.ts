@@ -79,6 +79,20 @@ await expect(component?.querySelector('[data-testid="surface-default-slot"]')).t
       `
     },
 
+    {
+      id: 'SurfaceInverse',
+      name: {
+        en: 'Inverse',
+        ru: 'Инверсия'
+      },
+      propsName: ['inverse'],
+      template: `
+        <DesignComponent inverse blur>
+          <p>Inverse surface</p>
+        </DesignComponent>
+      `
+    },
+
     // =========================================================================
     // TIER 2: TEST STORIES (Constructor Props Only)
     // =========================================================================
@@ -176,6 +190,11 @@ await waitFor(() => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Surface'} type={'surface'}/>
+
+<template prop="inverse">
+<StorybookDescriptions componentName={'Surface'} type={'inverse'}/>
+<Canvas of={Component.SurfaceInverse}/>
+</template>
 `,
     slots: `
 <Canvas of={Component.SurfaceSlots}/>

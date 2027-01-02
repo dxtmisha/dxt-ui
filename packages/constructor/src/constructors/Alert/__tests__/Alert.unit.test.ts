@@ -202,15 +202,17 @@ describe('Alert (Unit)', () => {
 
       expect(alert.i('button').binds.value.isSkeleton).toBeUndefined()
       expect(alert.i('buttonClose').binds.value.isSkeleton).toBeUndefined()
-      expect(alert.i('actions').binds.value.buttonAttrs).toBeUndefined()
+      expect(alert.i('actions').binds.value.list).toEqual([{ label: 'Accept' }])
 
       props.isSkeleton = true
       await nextTick()
 
       expect(alert.i('button').binds.value.isSkeleton).toBe(true)
       expect(alert.i('buttonClose').binds.value.isSkeleton).toBe(true)
-      expect(alert.i('actions').binds.value.buttonAttrs).toEqual({ isSkeleton: true })
-      expect(alert.i('actions').binds.value.buttonSecondaryAttrs).toEqual({ isSkeleton: true })
+      expect(alert.i('actions').binds.value.list).toEqual([{ label: 'Accept', isSkeleton: true }])
+      expect(alert.i('actions').binds.value.listSecondary).toEqual([{ label: 'Later', isSkeleton: true }])
+      expect(alert.i('actions').binds.value.buttonAttrs).toBeUndefined()
+      expect(alert.i('actions').binds.value.buttonSecondaryAttrs).toBeUndefined()
     })
   })
 

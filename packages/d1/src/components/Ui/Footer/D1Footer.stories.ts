@@ -47,6 +47,38 @@ export const Footer: Story = {
 }
 
 // :story-items [!] System label / Системная метка
+export const FooterAlign: Story = {
+  name: 'Выравнивание',
+  render: () => ({
+    components: { D1Footer },
+    template: `
+        
+        <div class="wiki-storybook-flex-column">
+          <D1Footer align="stretch">
+            <div>stretch</div>
+          </D1Footer>
+          <D1Footer align="start">
+            <div>start</div>
+          </D1Footer>
+          <D1Footer align="center">
+            <div>center</div>
+          </D1Footer>
+          <D1Footer align="end">
+            <div>end</div>
+          </D1Footer>
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const footers = canvasElement.querySelectorAll('.d1-footer')
+    await expect(footers.length).toBe(4)
+    await expect(footers[0]).toHaveClass('d1-footer--align--stretch')
+    await expect(footers[1]).toHaveClass('d1-footer--align--start')
+    await expect(footers[2]).toHaveClass('d1-footer--align--center')
+    await expect(footers[3]).toHaveClass('d1-footer--align--end')
+  }
+}
 export const FooterDivider: Story = {
   name: 'Разделитель',
   render: () => ({

@@ -72,7 +72,12 @@
 
   &--axis {
     &--x {
-      overflow-x: clip;
+      // Clip only while slides are in motion, so focus rings are not cut off at rest
+      // Обрезаем только во время движения слайдов, чтобы в покое не срезались кольца фокуса
+      &.#{ui.n('?motionAxis--start')},
+      &.#{ui.n('?motionAxis--move')} {
+        overflow-x: clip;
+      }
 
       > {
         @include ui.subclass('slide') {

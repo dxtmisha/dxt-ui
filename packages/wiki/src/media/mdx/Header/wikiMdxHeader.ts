@@ -1,5 +1,7 @@
 import type { StorybookComponentsMdxItem } from '../../../types/storybookTypes'
 
+import headerAlignEn from './align.en.mdx'
+import headerAlignRu from './align.ru.mdx'
 import headerEn from './header.en.mdx'
 import headerRu from './header.ru.mdx'
 
@@ -14,6 +16,10 @@ export const wikiMdxHeader: StorybookComponentsMdxItem = {
     header: {
       en: headerEn,
       ru: headerRu
+    },
+    align: {
+      en: headerAlignEn,
+      ru: headerAlignRu
     }
   }
 }

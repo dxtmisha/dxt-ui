@@ -1,0 +1,46 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as Plate from './D1Plate.stories'
+import {PlateWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={Plate}/>
+<StorybookMain
+    name={PlateWikiStorybook.getName()}
+    description={PlateWikiStorybook.getDescription()}
+    story={Plate.Plate}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'Plate'} type={'plate'}/>
+
+<StorybookDescriptions componentName={'Plate'} type={'overImage'}/>
+<Canvas of={Plate.PlateOverImage}/>
+
+<StorybookDescriptions componentName={'Plate'} type={'inverse'}/>
+  <Canvas of={Plate.PlateInverse}/>
+
+<StorybookDescriptions componentName={'Plate'} type={'tag'}/>
+<Canvas of={Plate.PlateTag}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

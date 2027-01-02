@@ -12,7 +12,7 @@ import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { DescriptionInclude } from '../../classes/DescriptionInclude'
 import { EventClickInclude } from '../../classes/EventClickInclude'
 import { TextInclude } from '../../classes/TextInclude'
-import { ActionsInclude } from '../Actions'
+import { ActionsInclude, type ActionsPropsInclude } from '../Actions'
 import { CardMediaAutoplayOnHover, CardMediaImage, CardMediaInclude } from '../CardMedia'
 import { PriceInclude } from '../Price'
 import { RatingInclude } from '../Rating'
@@ -74,7 +74,7 @@ export class ProductCard extends DesignLogicAbstract<
       item: ActionsInclude,
       canCreate: () => ActionsInclude.is(this.props),
       parameters: () => [
-        this.props,
+        () => this.getActionsProps(),
         this.naming,
         this.components,
         () => this.getActionsBinds(),
@@ -209,18 +209,22 @@ export class ProductCard extends DesignLogicAbstract<
     return this.i('text').unavailable
   }
 
-  /** Skeleton and inert state of the footer buttons / Состояния скелетона и `inert` кнопок подвала */
+  /** Inert state of the footer buttons / Состояние `inert` кнопок подвала */
   protected getActionsBinds(): ConstrBind {
     // Actions passes the state to its buttons only through their attributes
-    return {
-      ...this.props.unavailable ? { inert: true } : {},
-      ...this.props.isSkeleton
-        ? {
-            buttonAttrs: { ...this.props.actionsAttrs?.buttonAttrs, isSkeleton: true },
-            buttonSecondaryAttrs: { ...this.props.actionsAttrs?.buttonSecondaryAttrs, isSkeleton: true }
-          }
-        : {}
-    }
+    return this.props.unavailable ? { inert: true } : {}
+  }
+
+  /**
+   * Returns the button props, with skeleton buttons in the loading state.
+   *
+   * Возвращает свойства кнопок, в состоянии загрузки — с кнопками-скелетонами.
+   * @returns actions inclusion properties / свойства подключения действий
+   */
+  protected getActionsProps(): ActionsPropsInclude {
+    return this.props.isSkeleton
+      ? ActionsInclude.getSkeletonProps(this.props)
+      : this.props
   }
 
   /**

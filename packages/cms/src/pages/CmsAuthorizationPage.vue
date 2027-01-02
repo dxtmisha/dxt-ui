@@ -2,10 +2,10 @@
 import { ComponentStorageOutlet } from '@dxtmisha/functional'
 import { GlobalServer } from '@dxtmisha/functional-basic'
 
-import { useCmsAuthorizationBackground } from '../composables/useCmsAuthorizationBackground'
 import { CMS_GLOBAL_DEFAULTS } from '../functions/initCms/initCmsGlobal'
 
 import CmsAuthorization from '../components/CmsAuthorization/CmsAuthorization.vue'
+import CmsAuthorizationBackgroundImage from '../components/elements/CmsAuthorizationBackgroundImage/CmsAuthorizationBackgroundImage.vue'
 
 import {
   CmsAuthorizationPageDefaults,
@@ -21,42 +21,19 @@ defineOptions({
 withDefaults(defineProps<CmsAuthorizationPageProps>(), CmsAuthorizationPageDefaults)
 const emit = defineEmits<CmsAuthorizationPageEmits>()
 
-/** Top centered page title resolved from `GlobalServer` / Верхний заголовок по центру из `GlobalServer` */
+/** Bottom left page title resolved from `GlobalServer` / Заголовок внизу слева из `GlobalServer` */
 const title = GlobalServer.get(CmsGlobalKey.title, CMS_GLOBAL_DEFAULTS[CmsGlobalKey.title])
 
-/** Bottom centered footer text resolved from `GlobalServer` / Нижний текст по центру из `GlobalServer` */
+/** Bottom right footer text resolved from `GlobalServer` / Нижний текст справа из `GlobalServer` */
 const footer = GlobalServer.get(CmsGlobalKey.footer, CMS_GLOBAL_DEFAULTS[CmsGlobalKey.footer])
-
-const {
-  authorizationBackgroundImage,
-  authorizationBackgroundTimeOfDay
-} = useCmsAuthorizationBackground()
 </script>
 
 <template>
   <ComponentStorageOutlet
     name="page-main"
     class="cms-authorization-page"
-    :class="`cms-authorization-page--${authorizationBackgroundTimeOfDay}`"
   >
-    <ComponentStorageOutlet
-      v-if="authorizationBackgroundImage"
-      name="image-cover"
-      class="cms-authorization-page__background"
-      aria-hidden="true"
-      :props="{
-        value: authorizationBackgroundImage
-      }"
-    />
-
-    <ComponentStorageOutlet
-      v-if="title"
-      name="header"
-      class="cms-authorization-page__header"
-      :props="{
-        label: title
-      }"
-    />
+    <CmsAuthorizationBackgroundImage />
 
     <ComponentStorageOutlet
       name="section"
@@ -75,14 +52,29 @@ const {
     </ComponentStorageOutlet>
 
     <ComponentStorageOutlet
-      v-if="footer"
-      name="text-description-sm"
+      v-if="title || footer"
+      name="footer"
       class="cms-authorization-page__footer"
-      :props="{
-        tag: 'footer',
-        description: footer
-      }"
-    />
+    >
+      <ComponentStorageOutlet
+        name="plate-inverse"
+        class="cms-authorization-page__bar"
+      >
+        <div
+          v-if="title"
+          class="cms-authorization-page__title"
+        >
+          {{ title }}
+        </div>
+
+        <div
+          v-if="footer"
+          class="cms-authorization-page__copyright"
+        >
+          {{ footer }}
+        </div>
+      </ComponentStorageOutlet>
+    </ComponentStorageOutlet>
   </ComponentStorageOutlet>
 </template>
 
@@ -92,35 +84,6 @@ const {
   isolation: isolate;
   min-height: var(--cms-page-min-height);
   overflow: clip;
-
-  &__background {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-  }
-
-  &--morning &__background {
-    filter: var(--cms-background-filter-morning);
-  }
-
-  &--day &__background {
-    filter: var(--cms-background-filter-day);
-  }
-
-  &--evening &__background {
-    filter: var(--cms-background-filter-evening);
-  }
-
-  &--night &__background {
-    filter: var(--cms-background-filter-night);
-  }
-
-  &__header {
-    display: flex;
-    justify-content: center;
-    text-align: center;
-  }
 
   &__content {
     margin-block: auto;
@@ -132,8 +95,16 @@ const {
     margin-inline: auto;
   }
 
-  &__footer {
-    text-align: center;
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cms-header-gap);
+  }
+
+  &__copyright {
+    margin-inline-start: auto;
   }
 }
 </style>

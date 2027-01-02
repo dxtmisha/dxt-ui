@@ -1,0 +1,31 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Plate` component is a backing for content placed over images, video and other busy backgrounds.
+
+It renders a single root element and projects the default slot straight into it, without wrappers. The design system gives the plate its look, and the arrangement of the content stays with the caller.
+
+**Key features:**
+
+- **Readable content:** Separates text and controls from the picture behind them
+- **Free content:** Anything can be placed into the default slot
+- **No wrappers:** Layout rules applied to the root act on the content directly
+- **Semantic root:** The `tag` prop changes the root element
+
+**Common use cases:**
+
+- A page title or a copyright line over a background image
+- A caption on a photo or a video
+- Controls floating over a map or a gallery
+
+<Source
+    code={`
+<template>
+  <Plate tag="footer">
+    <span>© Company</span>
+  </Plate>
+</template>
+  `}
+    language="html"
+/>
+
+> Plate keeps content readable over any picture without dictating what the content is.

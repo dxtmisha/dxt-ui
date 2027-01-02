@@ -269,32 +269,27 @@ describe('Result (Unit)', () => {
       expect(aligned.i('actions').binds.value.align).toBe('left')
     })
 
-    it('preserves user actionsAttrs.buttonAttrs and buttonSecondaryAttrs while merging isSkeleton: true', () => {
+    it('marks the buttons as skeleton and keeps the shared button attributes untouched', () => {
       const { props, instance } = createOrchestrator({
         actionsList: [{ label: 'Retry' }],
-        actionsSecondary: [{ label: 'Back' }],
         actionsAttrs: {
           align: 'left',
-          buttonAttrs: { primary: true },
-          buttonSecondaryAttrs: { outline: true }
+          listSecondary: [{ label: 'Back' }],
+          buttonAttrs: { primary: true }
         },
         isSkeleton: false
       })
 
-      expect(instance.i('actions').binds.value.buttonAttrs).toEqual({ primary: true })
-      expect(instance.i('actions').binds.value.buttonSecondaryAttrs).toEqual({ outline: true })
+      expect(instance.i('actions').binds.value.list).toEqual([{ label: 'Retry' }])
+      expect(instance.i('actions').binds.value.listSecondary).toEqual([{ label: 'Back' }])
 
       props.isSkeleton = true
 
       expect(instance.i('actions').binds.value.align).toBe('left')
-      expect(instance.i('actions').binds.value.buttonAttrs).toEqual({
-        primary: true,
-        isSkeleton: true
-      })
-      expect(instance.i('actions').binds.value.buttonSecondaryAttrs).toEqual({
-        outline: true,
-        isSkeleton: true
-      })
+      expect(instance.i('actions').binds.value.list).toEqual([{ label: 'Retry', isSkeleton: true }])
+      expect(instance.i('actions').binds.value.listSecondary).toEqual([{ label: 'Back', isSkeleton: true }])
+      expect(instance.i('actions').binds.value.buttonAttrs).toEqual({ primary: true })
+      expect(instance.i('actions').binds.value.buttonSecondaryAttrs).toBeUndefined()
     })
   })
 

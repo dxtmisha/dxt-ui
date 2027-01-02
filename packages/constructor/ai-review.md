@@ -560,7 +560,6 @@ src/constructors/CarouselItem/CarouselItemData.ts
 src/constructors/CarouselItem/CarouselItem.ts
 src/constructors/CarouselItem/CarouselItemDesign.tsx
 src/constructors/CarouselItem
-src/constructors/Actions/ActionsInclude.ts
 src/constructors/Placeholder/Placeholder.ts
 src/constructors/Placeholder/PlaceholderDesign.tsx
 src/constructors/Placeholder
@@ -1018,7 +1017,6 @@ src/constructors/Drawer/Drawer.ts
 src/constructors/Drawer/DrawerDesign.tsx
 src/constructors/Drawer
 src/constructors/Result/ResultInclude.ts
-src/constructors/Result/Result.ts
 src/constructors/Result/ResultDesign.tsx
 src/constructors/Result
 src/constructors/SelectionCard/SelectionCardState.ts
@@ -1208,3 +1206,11 @@ src/constructors/SocialItem
 src/constructors/SocialList/SocialList.ts
 src/constructors/SocialList/SocialListDesign.tsx
 src/constructors/SocialList
+src/constructors/Hero/Hero.ts
+src/constructors/Hero/HeroDesign.tsx
+src/constructors/Hero
+src/constructors/Plate/Plate.ts
+src/constructors/Plate/PlateDesign.tsx
+src/constructors/Plate
+src/constructors/Actions/ActionsInclude.ts
+src/constructors/Result/Result.ts

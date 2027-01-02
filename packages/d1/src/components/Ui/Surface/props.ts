@@ -11,6 +11,7 @@ type PropsToken = {
   // :type [!] System label / Системная метка
   primary?: boolean
   secondary?: boolean
+  inverse?: boolean
   blur?: boolean
   elevation?: 'sm' | 'md' | 'lg'
   palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black'

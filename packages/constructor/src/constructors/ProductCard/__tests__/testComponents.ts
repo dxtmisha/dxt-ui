@@ -52,9 +52,12 @@ export const MockBadge = defineComponent({
 export const MockActions = defineComponent({
   props: ['list'],
   emits: ['click'],
-  setup: (props, { emit }) => () => h('div', (props.list as { label: string }[] | undefined)?.map(item => h(
+  setup: (props, { emit }) => () => h('div', (props.list as { label: string, isSkeleton?: boolean }[] | undefined)?.map(item => h(
     'button',
-    { onClick: (event: MouseEvent) => emit('click', event, { type: 'click', value: item.label }) },
+    {
+      'data-skeleton': item.isSkeleton ? 'true' : undefined,
+      'onClick': (event: MouseEvent) => emit('click', event, { type: 'click', value: item.label })
+    },
     item.label
   )))
 })

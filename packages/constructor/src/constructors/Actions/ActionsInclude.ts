@@ -66,6 +66,39 @@ export class ActionsInclude extends ComponentIncludeAbstract<
     return isFilled(listSecondary)
   }
 
+  /**
+   * Returns actions properties with every button marked as skeleton.
+   *
+   * The flag is set on the list items: shared `buttonAttrs` would replace the defaults of the design component.
+   *
+   * Возвращает свойства действий, в которых каждая кнопка помечена скелетоном.
+   *
+   * Флаг ставится на элементы списков: общие `buttonAttrs` заменили бы значения по умолчанию дизайн-компонента.
+   * @param props actions properties / свойства действий
+   * @returns actions inclusion properties / свойства подключения действий
+   */
+  static getSkeletonProps(props: ActionsPropsInclude): ActionsPropsInclude {
+    const { actionsAttrs, actionsHide, actionsList, actionsSecondary } = props
+
+    return {
+      actionsAttrs,
+      actionsHide,
+      actionsList: this.toSkeletonList(actionsList ?? actionsAttrs?.list),
+      actionsSecondary: this.toSkeletonList(actionsSecondary ?? actionsAttrs?.listSecondary)
+    }
+  }
+
+  /**
+   * Marks the buttons of a list as skeleton.
+   *
+   * Помечает кнопки списка скелетоном.
+   * @param list button list / список кнопок
+   * @returns marked list, or `undefined` when there is none / помеченный список или `undefined`, если его нет
+   */
+  static toSkeletonList(list: ActionsPropsInclude['actionsList']): ActionsPropsInclude['actionsList'] {
+    return list?.map(item => ({ ...item, isSkeleton: true }))
+  }
+
   /** Component name / Имя компонента */
   protected override readonly name = 'actions'
   /** Property name for attributes / Имя свойства для атрибутов */

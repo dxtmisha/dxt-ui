@@ -23,6 +23,14 @@
     "border-opacity": "{sys.opacity.border}",
     "_category": "style"
   },
+  "~inverse": {
+    "color": "{sys.palette.inverseOnSurface}",
+    "color-opacity": "{sys.opacity.primary.high}",
+    "background-color": "{sys.palette.inverseSurface}",
+    "background-opacity": "{sys.opacity.primary.medium}",
+    "border-opacity": "0",
+    "_category": "style"
+  },
   "~blur": {
     "backdrop-filter": "{sys.blur.xl}"
   },

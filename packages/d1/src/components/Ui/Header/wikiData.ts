@@ -5,6 +5,7 @@ import { defaults } from './props'
 
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
+  { name: 'align', type: 'string', option: ['stretch', 'start', 'center', 'end'] },
   { name: 'area', type: 'string' },
   { name: 'caption', type: 'string | number' },
   { name: 'captionDecorative', type: 'boolean' },

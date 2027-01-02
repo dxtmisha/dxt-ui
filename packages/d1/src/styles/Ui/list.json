@@ -13739,6 +13739,86 @@
           }
         }
       },
+      "hero": {
+        "name": "d1-hero",
+        "type": "component",
+        "value": {
+          "paddingX": {
+            "name": "--d1-hero-paddingX",
+            "type": "var",
+            "value": "{layout.paddingX}"
+          },
+          "paddingY": {
+            "name": "--d1-hero-paddingY",
+            "type": "var",
+            "value": "{sys.spacing.block.xl}"
+          },
+          "gap": {
+            "name": "--d1-hero-gap",
+            "type": "var",
+            "value": "{layout.gapX}"
+          },
+          "bodyGap": {
+            "name": "--d1-hero-bodyGap",
+            "type": "var",
+            "value": "{sys.spacing.md}"
+          },
+          "bodyWidth": {
+            "name": "--d1-hero-bodyWidth",
+            "type": "var",
+            "value": "{ref.spacing.px} * 640"
+          },
+          "columnWidth": {
+            "name": "--d1-hero-columnWidth",
+            "type": "var",
+            "value": "{ref.spacing.px} * 320"
+          },
+          "mediaAspectRatio": {
+            "name": "--d1-hero-mediaAspectRatio",
+            "type": "var",
+            "value": "4 / 3"
+          },
+          "mediaPosition": {
+            "name": "&--mediaPosition",
+            "type": "state",
+            "value": {
+              "background": {
+                "name": "&--background",
+                "type": "state",
+                "value": {
+                  "minHeight": {
+                    "name": "--d1-hero-minHeight",
+                    "type": "var",
+                    "value": "{ref.spacing.px} * 480"
+                  }
+                }
+              },
+              "top": {
+                "name": "&--top",
+                "type": "state",
+                "value": {
+                  "mediaAspectRatio": {
+                    "name": "--d1-hero-mediaAspectRatio",
+                    "type": "var",
+                    "value": "16 / 9"
+                  }
+                }
+              },
+              "bottom": {
+                "name": "&--bottom",
+                "type": "state",
+                "value": {
+                  "mediaAspectRatio": {
+                    "name": "--d1-hero-mediaAspectRatio",
+                    "type": "var",
+                    "value": "16 / 9"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "horizontalScroll": {
         "name": "d1-horizontalScroll",
         "type": "component",
@@ -15313,6 +15393,22 @@
                 "value": "{sys.spacing.size.4xl}"
               }
             }
+          }
+        }
+      },
+      "plate": {
+        "name": "d1-plate",
+        "type": "component",
+        "value": {
+          "paddingX": {
+            "name": "--d1-plate-paddingX",
+            "type": "var",
+            "value": "{layout.paddingX}"
+          },
+          "paddingY": {
+            "name": "--d1-plate-paddingY",
+            "type": "var",
+            "value": "{layout.paddingY}"
           }
         }
       },

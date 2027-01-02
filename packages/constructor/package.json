@@ -1071,6 +1071,14 @@
     "./Ticker": {
       "types": "./dist/constructors/Ticker/index.d.ts",
       "default": "./dist/ticker.js"
+    },
+    "./Plate": {
+      "types": "./dist/constructors/Plate/index.d.ts",
+      "default": "./dist/plate.js"
+    },
+    "./Hero": {
+      "types": "./dist/constructors/Hero/index.d.ts",
+      "default": "./dist/hero.js"
     }
   },
   "buildOptions": {

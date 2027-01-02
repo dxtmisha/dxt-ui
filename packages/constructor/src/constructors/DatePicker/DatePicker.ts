@@ -10,7 +10,7 @@ import {
 
 import { ModelValueInclude } from '../../classes/ModelValueInclude'
 import { TextInclude } from '../../classes/TextInclude'
-import { ActionsInclude } from '../Actions'
+import { ActionsInclude, type ActionsPropsInclude } from '../Actions'
 import { BarsInclude } from '../Bars'
 import type { CalendarValue } from '../Calendar'
 import { CalendarMultipleInclude } from '../CalendarMultiple'
@@ -69,11 +69,11 @@ export class DatePicker extends DesignLogicAbstract<
       item: ActionsInclude,
       canCreate: () => this.props.showActions !== false,
       parameters: () => [
-        this.props,
+        () => this.getActionsProps(),
         this.naming,
         this.components,
-        () => ({
-          list: [
+        () => {
+          const list = [
             {
               label: this.i('text').cancel,
               value: 'cancel',
@@ -89,7 +89,9 @@ export class DatePicker extends DesignLogicAbstract<
               onClick: () => this.i('state').confirm()
             }
           ]
-        }),
+
+          return { list: this.props.isSkeleton ? ActionsInclude.toSkeletonList(list) : list }
+        },
         undefined,
         this.emits
       ]
@@ -209,5 +211,17 @@ export class DatePicker extends DesignLogicAbstract<
     return {
       [this.naming.getStatusClass('inputMode')]: this.i('state').mode === 'input'
     }
+  }
+
+  /**
+   * Returns the button props, with skeleton buttons in the loading state.
+   *
+   * Возвращает свойства кнопок, в состоянии загрузки — с кнопками-скелетонами.
+   * @returns actions inclusion properties / свойства подключения действий
+   */
+  protected getActionsProps(): ActionsPropsInclude {
+    return this.props.isSkeleton
+      ? ActionsInclude.getSkeletonProps(this.props)
+      : this.props
   }
 }

@@ -1,0 +1,38 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as Plate;
+
+@include ui.initDesignBasic('d1.plate') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include Plate.mixinPlate;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-plate-paddingX: var(--d1-layout-paddingX);
+    --d1-plate-paddingY: var(--d1-layout-paddingY);
+    
+    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    
+    @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+    @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-medium)});
+    
+    border-radius: var(--d1-sys-rounded-lg);
+    
+    backdrop-filter: var(--d1-sys-blur-md);
+    
+    &--inverse {
+      @include ui.color(#{var(--d1-sys-palette-inverseOnSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-inverseSurface)});
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

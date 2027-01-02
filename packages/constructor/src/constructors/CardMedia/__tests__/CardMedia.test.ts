@@ -29,6 +29,14 @@ describe('CardMedia', () => {
     expect(onClick).toHaveBeenCalled()
   })
 
+  it('marks the action buttons as skeleton only in the loading state', () => {
+    const button = (isSkeleton: boolean) => mount({ image: 'photo.png', actionsList: [{ label: 'Like' }], isSkeleton })
+      .querySelector('.d1-cardMedia__actions button')
+
+    expect(button(false)?.getAttribute('data-skeleton')).toBeNull()
+    expect(button(true)?.getAttribute('data-skeleton')).toBe('true')
+  })
+
   it('omits empty areas and lets slots replace them', () => {
     expect(mount({}).querySelector('div > div > div')).toBeNull()
 

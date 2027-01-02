@@ -104,6 +104,7 @@ import { wikiFormattedPhone } from './wikiFormattedPhone'
 import { wikiFormattedName } from './wikiFormattedName'
 import { wikiGridItem } from './wikiGridItem'
 import { wikiHeadroom } from './wikiHeadroom'
+import { wikiHero } from './wikiHero'
 import { wikiIcon } from './wikiIcon'
 import { wikiImage } from './wikiImage'
 import { wikiImageCrop } from './wikiImageCrop'
@@ -290,6 +291,7 @@ export const wiki: StorybookArgsToList = {
   ...wikiFormattedName,
   ...wikiGridItem,
   ...wikiHeadroom,
+  ...wikiHero,
   ...wikiIcon,
   ...wikiImage,
   ...wikiImageCrop,

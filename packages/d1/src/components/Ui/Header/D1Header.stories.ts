@@ -94,11 +94,35 @@ export const HeaderIcons: Story = {
 
     await step('Toggle icon turn state', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Toggle Icon Turn' }))
-      await waitFor(() => {
+      await waitFor(async () => {
         const iconElement = components[0]?.querySelector('.d1-header__icon')
-        expect(iconElement?.className).toContain('--turn')
+        await expect(iconElement?.className).toContain('--turn')
       })
     })
+  }
+}
+export const HeaderAlign: Story = {
+  name: 'Выравнивание',
+  render: () => ({
+    components: { D1Header },
+    template: `
+        
+        <div class="wiki-storybook-flex-column">
+          <D1Header align="stretch" label="stretch"/>
+          <D1Header align="start" label="start"/>
+          <D1Header align="center" label="center"/>
+          <D1Header align="end" label="end"/>
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const headers = canvasElement.querySelectorAll('.d1-header')
+    await expect(headers.length).toBe(4)
+    await expect(headers[0]).toHaveClass('d1-header--align--stretch')
+    await expect(headers[1]).toHaveClass('d1-header--align--start')
+    await expect(headers[2]).toHaveClass('d1-header--align--center')
+    await expect(headers[3]).toHaveClass('d1-header--align--end')
   }
 }
 export const HeaderSlots: Story = {
@@ -162,23 +186,23 @@ export const HeaderTestPropsAndStates: Story = {
     `
   }),
   play: async ({ canvasElement }) => {
-    await waitFor(() => {
+    await waitFor(async () => {
       const coupled = canvasElement.querySelector('[data-testid="header-coupled-icon"]')
       const labelElement = coupled?.querySelector('#custom-header-label-id')
-      expect(labelElement?.tagName).toBe('H3')
-      expect(labelElement).toHaveTextContent('Coupled Icon Props')
+      await expect(labelElement?.tagName).toBe('H3')
+      await expect(labelElement).toHaveTextContent('Coupled Icon Props')
 
       const iconElement = coupled?.querySelector('.d1-header__icon')
-      expect(iconElement).toBeInTheDocument()
-      expect(iconElement?.className).toContain('--turn')
-      expect(iconElement?.className).toContain('--hide')
-      expect(iconElement?.className).toContain('--dir')
-      expect(iconElement?.className).toContain('--asPalette')
-      expect(iconElement).toHaveAttribute('data-custom-icon', 'verified')
+      await expect(iconElement).toBeInTheDocument()
+      await expect(iconElement?.className).toContain('--turn')
+      await expect(iconElement?.className).toContain('--hide')
+      await expect(iconElement?.className).toContain('--dir')
+      await expect(iconElement?.className).toContain('--asPalette')
+      await expect(iconElement).toHaveAttribute('data-custom-icon', 'verified')
 
       const zeroHeader = canvasElement.querySelector('[data-testid="header-numeric-zero"]')
-      expect(zeroHeader?.querySelector('.d1-header__label')).toHaveTextContent('0')
-      expect(zeroHeader?.querySelector('.d1-header__caption')).toHaveTextContent('0')
+      await expect(zeroHeader?.querySelector('.d1-header__label')).toHaveTextContent('0')
+      await expect(zeroHeader?.querySelector('.d1-header__caption')).toHaveTextContent('0')
     })
   }
 }

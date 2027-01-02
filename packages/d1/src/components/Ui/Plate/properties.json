@@ -1,0 +1,17 @@
+{
+  "main": "{d.plate}",
+  "paddingX": "{layout.paddingX}",
+  "paddingY": "{layout.paddingY}",
+  "border-radius": "{sys.rounded.lg}",
+  "color": "{sys.palette.onSurface}",
+  "color-opacity": "{sys.opacity.surface.high}",
+  "background-color": "{sys.palette.surface}",
+  "background-opacity": "{sys.opacity.primary.medium}",
+  "backdrop-filter": "{sys.blur.md}",
+  "~inverse": {
+    "color": "{sys.palette.inverseOnSurface}",
+    "color-opacity": "{sys.opacity.primary.high}",
+    "background-color": "{sys.palette.inverseSurface}",
+    "_category": "style"
+  }
+}

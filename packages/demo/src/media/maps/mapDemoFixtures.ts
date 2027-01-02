@@ -521,10 +521,6 @@ function filterDemoPlaces(
       return false
     }
 
-    if (options?.type && options.strict && record.placeKind !== options.type) {
-      return false
-    }
-
     if (options?.city && record.city && record.city.toLowerCase() !== options.city.toLowerCase()) {
       return false
     }
@@ -818,10 +814,14 @@ export function createDemoMapView(options: DemoMapViewOptions = {}): MapViewAny 
   const computeBounds = (): MapBounds => {
     const halfSpan = getDegreesSpan() / 2
     return {
-      north: Math.min(85, currentCenter.latitude + halfSpan),
-      south: Math.max(-85, currentCenter.latitude - halfSpan),
-      east: currentCenter.longitude + halfSpan * 1.5,
-      west: currentCenter.longitude - halfSpan * 1.5
+      northeast: {
+        latitude: Math.min(85, currentCenter.latitude + halfSpan),
+        longitude: currentCenter.longitude + halfSpan * 1.5
+      },
+      southwest: {
+        latitude: Math.max(-85, currentCenter.latitude - halfSpan),
+        longitude: currentCenter.longitude - halfSpan * 1.5
+      }
     }
   }
 
@@ -1071,7 +1071,7 @@ export function createDemoMapView(options: DemoMapViewOptions = {}): MapViewAny 
         latitude: Number((currentCenter.latitude - relativeY * span).toFixed(4)),
         longitude: Number((currentCenter.longitude + relativeX * span * 1.5).toFixed(4))
       }
-      clickListeners.forEach(listener => listener({ coordinates: clickedCoordinates, originalEvent: domEvent }))
+      clickListeners.forEach(listener => listener({ coordinates: clickedCoordinates }))
     })
 
     hostElement.appendChild(canvas)
@@ -1159,8 +1159,8 @@ export function createDemoMapView(options: DemoMapViewOptions = {}): MapViewAny 
       } else if (!Array.isArray(target)) {
         const boundsTarget = target as MapBounds
         currentCenter = {
-          latitude: (boundsTarget.north + boundsTarget.south) / 2,
-          longitude: (boundsTarget.east + boundsTarget.west) / 2
+          latitude: (boundsTarget.northeast.latitude + boundsTarget.southwest.latitude) / 2,
+          longitude: (boundsTarget.northeast.longitude + boundsTarget.southwest.longitude) / 2
         }
         paint()
         emitViewport()

@@ -83,6 +83,13 @@ export const cmsComponentAppearanceList: ComponentStorageList = [
     }
   },
   {
+    name: 'plate-inverse',
+    component: () => ComponentStorage.getComponent('plate'),
+    props: {
+      inverse: true
+    }
+  },
+  {
     name: 'segment-control-icon',
     component: () => ComponentStorage.getComponent('segment-control'),
     props: {

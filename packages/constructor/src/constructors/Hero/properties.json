@@ -1,0 +1,47 @@
+{
+  "paddingX": {
+    "_type": "var"
+  },
+  "paddingY": {
+    "_type": "var"
+  },
+  "gap": {
+    "_type": "var"
+  },
+  "bodyGap": {
+    "_type": "var"
+  },
+  "bodyWidth": {
+    "_type": "var"
+  },
+  "columnWidth": {
+    "_type": "var"
+  },
+  "minHeight": {
+    "_type": "var"
+  },
+  "mediaAspectRatio": {
+    "_type": "var"
+  },
+  "#body": {},
+  "#headline": {},
+  "#label": {},
+  "#description": {},
+  "#extra": {},
+  "#actions": {},
+  "#media": {},
+  "~mediaPosition": {
+    "~background": {},
+    "~start": {},
+    "~end": {},
+    "~top": {},
+    "~bottom": {},
+    "_default": "end"
+  },
+  "~align": {
+    "~start": {},
+    "~center": {},
+    "~end": {},
+    "_default": "start"
+  }
+}

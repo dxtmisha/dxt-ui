@@ -11,5 +11,18 @@
   "borderWidth": {
     "_type": "var"
   },
+  "~align": {
+    "~stretch": {},
+    "~start": {
+      "align-items": "flex-start"
+    },
+    "~center": {
+      "align-items": "center"
+    },
+    "~end": {
+      "align-items": "flex-end"
+    },
+    "_default": "stretch"
+  },
   "~divider": {}
 }

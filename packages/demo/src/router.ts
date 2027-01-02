@@ -203,11 +203,13 @@ import DemoPagePage from './pages/components/DemoPagePage.vue'
 import DemoPageAreaPage from './pages/components/DemoPageAreaPage.vue'
 import DemoPageMainPage from './pages/components/DemoPageMainPage.vue'
 import DemoFooterPage from './pages/components/DemoFooterPage.vue'
+import DemoHeroPage from './pages/components/DemoHeroPage.vue'
 import DemoSocialItemPage from './pages/components/DemoSocialItemPage.vue'
 import DemoSocialListPage from './pages/components/DemoSocialListPage.vue'
 import DemoPaginationPage from './pages/components/DemoPaginationPage.vue'
 import DemoPanelPage from './pages/components/DemoPanelPage.vue'
 import DemoPlaceholderPage from './pages/components/DemoPlaceholderPage.vue'
+import DemoPlatePage from './pages/components/DemoPlatePage.vue'
 import DemoProgressPage from './pages/components/DemoProgressPage.vue'
 import DemoProgressBarPage from './pages/components/DemoProgressBarPage.vue'
 import DemoQuantityPage from './pages/components/DemoQuantityPage.vue'
@@ -1229,6 +1231,11 @@ export const routes: RouteRecordRaw[] = [
     component: DemoFooterPage
   },
   {
+    path: '/component-hero',
+    name: 'component-hero',
+    component: DemoHeroPage
+  },
+  {
     path: '/component-social-item',
     name: 'component-social-item',
     component: DemoSocialItemPage
@@ -1257,6 +1264,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-placeholder',
     name: 'component-placeholder',
     component: DemoPlaceholderPage
+  },
+  {
+    path: '/component-plate',
+    name: 'component-plate',
+    component: DemoPlatePage
   },
   {
     path: '/component-progress',

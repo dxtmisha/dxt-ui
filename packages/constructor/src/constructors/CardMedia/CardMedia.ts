@@ -5,7 +5,7 @@ import {
   DesignLogicAbstract
 } from '@dxtmisha/functional'
 
-import { ActionsInclude } from '../Actions'
+import { ActionsInclude, type ActionsPropsInclude } from '../Actions'
 import { CarouselInclude } from '../Carousel'
 import { ImageInclude } from '../Image'
 import { SkeletonInclude } from '../Skeleton'
@@ -52,7 +52,7 @@ export class CardMedia extends DesignLogicAbstract<
       item: ActionsInclude,
       canCreate: () => ActionsInclude.is(this.props),
       parameters: () => [
-        this.props,
+        () => this.getActionsProps(),
         this.naming,
         this.components,
         () => this.props.actionsInert ? { inert: true } : {},
@@ -126,5 +126,17 @@ export class CardMedia extends DesignLogicAbstract<
       badges: this.props.badges ?? [],
       badgesDirection: this.props.badgesDirection ?? 'vertical'
     }
+  }
+
+  /**
+   * Returns the button props, with skeleton buttons in the loading state.
+   *
+   * Возвращает свойства кнопок, в состоянии загрузки — с кнопками-скелетонами.
+   * @returns actions inclusion properties / свойства подключения действий
+   */
+  protected getActionsProps(): ActionsPropsInclude {
+    return this.props.isSkeleton
+      ? ActionsInclude.getSkeletonProps(this.props)
+      : this.props
   }
 }

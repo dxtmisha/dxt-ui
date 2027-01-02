@@ -17,6 +17,7 @@ import { wikiMdxFooter } from './Footer/wikiMdxFooter'
 import { wikiMdxFormattedDate } from './FormattedDate/wikiMdxFormattedDate'
 import { wikiMdxNotificationItem } from './NotificationItem/wikiMdxNotificationItem'
 import { wikiMdxNotificationList } from './NotificationList/wikiMdxNotificationList'
+import { wikiMdxPlate } from './Plate/wikiMdxPlate'
 import { wikiMdxPrice } from './Price/wikiMdxPrice'
 import { wikiMdxProductCard } from './ProductCard/wikiMdxProductCard'
 import { wikiMdxQuote } from './Quote/wikiMdxQuote'
@@ -140,6 +141,7 @@ import { wikiMdxGridItem } from './GridItem/wikiMdxGridItem'
 import { wikiMdxGroup } from './Group/wikiMdxGroup'
 import { wikiMdxHeader } from './Header/wikiMdxHeader'
 import { wikiMdxHeadroom } from './Headroom/wikiMdxHeadroom'
+import { wikiMdxHero } from './Hero/wikiMdxHero'
 import { wikiMdxHorizontalScroll } from './HorizontalScroll/wikiMdxHorizontalScroll'
 import { wikiMdxIcon } from './Icon/wikiMdxIcon'
 import { wikiMdxImage } from './Image/wikiMdxImage'
@@ -268,6 +270,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxFormattedDate,
   wikiMdxNotificationItem,
   wikiMdxNotificationList,
+  wikiMdxPlate,
   wikiMdxPrice,
   wikiMdxProductCard,
   wikiMdxQuote,
@@ -391,6 +394,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxGroup,
   wikiMdxHeader,
   wikiMdxHeadroom,
+  wikiMdxHero,
   wikiMdxHorizontalScroll,
   wikiMdxIcon,
   wikiMdxImage,

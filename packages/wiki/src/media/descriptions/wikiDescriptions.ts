@@ -123,6 +123,7 @@ import { wikiDescriptionsGridItem } from './wikiDescriptionsGridItem'
 import { wikiDescriptionsGroup } from './wikiDescriptionsGroup'
 import { wikiDescriptionsHeader } from './wikiDescriptionsHeader'
 import { wikiDescriptionsHeadroom } from './wikiDescriptionsHeadroom'
+import { wikiDescriptionsHero } from './wikiDescriptionsHero'
 import { wikiDescriptionsHorizontalScroll } from './wikiDescriptionsHorizontalScroll'
 import { wikiDescriptionsIcon } from './wikiDescriptionsIcon'
 import { wikiDescriptionsImage } from './wikiDescriptionsImage'
@@ -185,6 +186,7 @@ import { wikiDescriptionsPageMain } from './wikiDescriptionsPageMain'
 import { wikiDescriptionsPagination } from './wikiDescriptionsPagination'
 import { wikiDescriptionsPanel } from './wikiDescriptionsPanel'
 import { wikiDescriptionsPlaceholder } from './wikiDescriptionsPlaceholder'
+import { wikiDescriptionsPlate } from './wikiDescriptionsPlate'
 import { wikiDescriptionsPrice } from './wikiDescriptionsPrice'
 import { wikiDescriptionsProductCard } from './wikiDescriptionsProductCard'
 import { wikiDescriptionsProgress } from './wikiDescriptionsProgress'
@@ -369,6 +371,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsGroup,
   wikiDescriptionsHeader,
   wikiDescriptionsHeadroom,
+  wikiDescriptionsHero,
   wikiDescriptionsHorizontalScroll,
   wikiDescriptionsIcon,
   wikiDescriptionsImage,
@@ -431,6 +434,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsPagination,
   wikiDescriptionsPanel,
   wikiDescriptionsPlaceholder,
+  wikiDescriptionsPlate,
   wikiDescriptionsPrice,
   wikiDescriptionsProductCard,
   wikiDescriptionsProgress,

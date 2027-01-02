@@ -40,6 +40,16 @@
       @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
     }
     
+    &--inverse {
+      @include ui.color(#{var(--d1-sys-palette-inverseOnSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-inverseSurface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-medium)});
+      
+      @include ui.borderOpacity(#{0}); @include ui.borderColor('init');
+    }
+    
     &--blur {
       backdrop-filter: var(--d1-sys-blur-xl);
     }

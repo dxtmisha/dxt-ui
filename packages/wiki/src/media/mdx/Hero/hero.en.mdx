@@ -1,0 +1,38 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Hero` component is the first screen of a page. It gathers a headline, a title, a description, action buttons and a picture or any other media into one semantic `<section>`.
+
+The title is rendered as `<h1>` and names the section, the buttons are built by `Actions`, the picture by `Image` as a real `<img>` tag. The two columns wrap under each other when they become narrower than the `columnWidth` design variable, so no breakpoints are needed.
+
+**Key features:**
+
+- **Media position:** `mediaPosition` puts the media on any side or behind the content
+- **Alignment:** `align` places the content at the start, center or end
+- **Semantics:** `<section>` with `aria-labelledby` and `aria-describedby`, the title as `h1`
+- **Reading order:** the DOM order follows the visual order
+- **Loading state:** `isSkeleton` turns the texts, the media and the buttons into skeletons
+- **Design variables:** paddings, gaps, widths, minimum height and media proportions are set by the design system
+
+**Common use cases:**
+
+- Landing page and promo page openings
+- Product or documentation home screens
+
+<Source
+    code={`
+<template>
+  <Hero
+    headline="New release"
+    label="Interfaces in days, not months"
+    description="One architecture for every design system."
+    image="/cover.jpg"
+    :image-attrs="{ alt: 'Cover' }"
+    :actions-list="[{ label: 'Get started', value: 'start' }]"
+    @actions="onActions"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> Hero builds the first screen from properties and stays open for custom content through slots.

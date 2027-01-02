@@ -42,15 +42,6 @@ function registerStubs(): void {
       })
     },
     {
-      name: 'header',
-      component: defineComponent({
-        props: ['label'],
-        setup(props) {
-          return () => h('h1', { class: 'test-header' }, props.label)
-        }
-      })
-    },
-    {
       name: 'page-main',
       component: defineComponent({
         setup(_props, { slots }) {
@@ -67,6 +58,14 @@ function registerStubs(): void {
       })
     },
     {
+      name: 'plate-inverse',
+      component: defineComponent({
+        setup(_props, { slots }) {
+          return () => h('div', { class: 'test-plate' }, slots.default?.())
+        }
+      })
+    },
+    {
       name: 'surface-card',
       component: defineComponent({
         setup(_props, { slots }) {
@@ -75,11 +74,10 @@ function registerStubs(): void {
       })
     },
     {
-      name: 'text-description-sm',
+      name: 'footer',
       component: defineComponent({
-        props: ['tag', 'description'],
-        setup(props) {
-          return () => h(props.tag || 'div', { class: 'test-text-description' }, props.description)
+        setup(_props, { slots }) {
+          return () => h('footer', { class: 'test-footer' }, slots.default?.())
         }
       })
     }
@@ -128,9 +126,9 @@ describe('CmsAuthorizationPage', () => {
       expect((backgroundValue ?? '').length).toBeGreaterThan(0)
     })
 
-    expect(host.querySelector('.test-header')?.textContent).toBe(CMS_DEFAULT_TITLE)
+    expect(host.querySelector('.cms-authorization-page__title')?.textContent?.trim()).toBe(CMS_DEFAULT_TITLE)
     expect(host.querySelector('.test-surface-card .test-cms-authorization')).not.toBeNull()
-    expect(host.querySelector('.cms-authorization-page__footer')?.textContent?.trim()).toBe(CMS_DEFAULT_FOOTER)
+    expect(host.querySelector('.cms-authorization-page__copyright')?.textContent?.trim()).toBe(CMS_DEFAULT_FOOTER)
   })
 
   it('invokes custom background resolver function from GlobalServer', async () => {
@@ -170,7 +168,7 @@ describe('CmsAuthorizationPage', () => {
     const host = mountPage()
 
     expect(host.querySelector('.test-image-cover')).toBeNull()
-    expect(host.querySelector('.test-header')?.textContent).toBe('My Admin Panel')
-    expect(host.querySelector('.cms-authorization-page__footer')?.textContent?.trim()).toBe('© 2026 Acme Corp · v2.0.0')
+    expect(host.querySelector('.cms-authorization-page__title')?.textContent?.trim()).toBe('My Admin Panel')
+    expect(host.querySelector('.cms-authorization-page__copyright')?.textContent?.trim()).toBe('© 2026 Acme Corp · v2.0.0')
   })
 })

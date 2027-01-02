@@ -141,6 +141,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Group" name="component-group"/>
         <DemoLink label="Header" name="component-header"/>
         <DemoLink label="Headroom" name="component-headroom"/>
+        <DemoLink label="Hero" name="component-hero"/>
         <DemoLink label="HorizontalScroll" name="component-horizontal-scroll"/>
         <DemoLink label="Icon" name="component-icon"/>
         <DemoLink label="Image" name="component-image"/>
@@ -202,6 +203,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Pagination" name="component-pagination"/>
         <DemoLink label="Panel" name="component-panel"/>
         <DemoLink label="Placeholder" name="component-placeholder"/>
+        <DemoLink label="Plate" name="component-plate"/>
         <DemoLink label="Price" name="component-price"/>
         <DemoLink label="ProductCard" name="component-product-card"/>
         <DemoLink label="ArticleCard" name="component-article-card"/>

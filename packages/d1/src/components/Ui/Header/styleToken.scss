@@ -151,6 +151,26 @@
       }
     }
     
+    &--align {
+      &--start {
+        @include ui.justifyContent(#{flex-start});
+        
+        @include ui.textAlign(#{start});
+      }
+      
+      &--center {
+        @include ui.justifyContent(#{center});
+        
+        @include ui.textAlign(#{center});
+      }
+      
+      &--end {
+        @include ui.justifyContent(#{flex-end});
+        
+        @include ui.textAlign(#{end});
+      }
+    }
+    
     @media screen and (max-width: calc(640px - 1px)) {
       flex-wrap: wrap;
       

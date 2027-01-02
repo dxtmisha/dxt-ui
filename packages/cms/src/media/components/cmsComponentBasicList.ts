@@ -4,6 +4,7 @@ import { D1Alert } from '@dxtmisha/d1/D1Alert'
 import { D1Block } from '@dxtmisha/d1/D1Block'
 import { D1Button } from '@dxtmisha/d1/D1Button'
 import { D1Cell } from '@dxtmisha/d1/D1Cell'
+import { D1Footer } from '@dxtmisha/d1/D1Footer'
 import { D1Form } from '@dxtmisha/d1/D1Form'
 import { D1Header } from '@dxtmisha/d1/D1Header'
 import { D1Image } from '@dxtmisha/d1/D1Image'
@@ -15,6 +16,7 @@ import { D1MotionAxis } from '@dxtmisha/d1/D1MotionAxis'
 import { D1NavigationPanel } from '@dxtmisha/d1/D1NavigationPanel'
 import { D1Page } from '@dxtmisha/d1/D1Page'
 import { D1PageMain } from '@dxtmisha/d1/D1PageMain'
+import { D1Plate } from '@dxtmisha/d1/D1Plate'
 import { D1Section } from '@dxtmisha/d1/D1Section'
 import { D1SegmentControl } from '@dxtmisha/d1/D1SegmentControl'
 import { D1Sidebar } from '@dxtmisha/d1/D1Sidebar'
@@ -55,6 +57,10 @@ export const cmsComponentBasicList: ComponentStorageList = [
   {
     name: 'cell',
     component: D1Cell
+  },
+  {
+    name: 'footer',
+    component: D1Footer
   },
   {
     name: 'form',
@@ -103,6 +109,10 @@ export const cmsComponentBasicList: ComponentStorageList = [
   {
     name: 'page-main',
     component: D1PageMain
+  },
+  {
+    name: 'plate',
+    component: D1Plate
   },
   {
     name: 'password-reset-form',

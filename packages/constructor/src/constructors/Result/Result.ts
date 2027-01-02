@@ -223,32 +223,15 @@ export class Result extends DesignLogicAbstract<
   }
 
   /**
-   * Returns actions inclusion props with skeleton button flags merged when skeleton mode is active.
+   * Returns the button props, with skeleton buttons in the loading state.
    *
-   * Возвращает свойства подключения действий со слитыми флагами скелетона кнопок при активном режиме скелетона.
+   * Возвращает свойства кнопок, в состоянии загрузки — с кнопками-скелетонами.
    * @returns actions inclusion properties / свойства подключения действий
    */
   protected getActionsProps(): ActionsPropsInclude {
-    if (!this.props.isSkeleton) {
-      return this.props
-    }
-
-    return {
-      actionsList: this.props.actionsList,
-      actionsSecondary: this.props.actionsSecondary,
-      actionsHide: this.props.actionsHide,
-      actionsAttrs: {
-        ...this.props.actionsAttrs,
-        buttonAttrs: {
-          ...this.props.actionsAttrs?.buttonAttrs,
-          isSkeleton: true
-        },
-        buttonSecondaryAttrs: {
-          ...this.props.actionsAttrs?.buttonSecondaryAttrs,
-          isSkeleton: true
-        }
-      }
-    }
+    return this.props.isSkeleton
+      ? ActionsInclude.getSkeletonProps(this.props)
+      : this.props
   }
 
   /**

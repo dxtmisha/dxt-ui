@@ -17,3 +17,5 @@ src/components/Ui/ChartSeriesLine/D1ChartSeriesLine.vue
 src/components/Ui/ChartSeriesLine
 src/components/Ui/ChartTooltip/D1ChartTooltip.vue
 src/components/Ui/ChartTooltip
+src/components/Ui/Plate/D1Plate.vue
+src/components/Ui/Plate

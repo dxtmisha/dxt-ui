@@ -9,7 +9,7 @@ import {
   isFilledOrNumber
 } from '@dxtmisha/functional'
 
-import { ActionsInclude } from '../Actions'
+import { ActionsInclude, type ActionsPropsInclude } from '../Actions'
 import { AlertLinkInclude } from '../AlertLink'
 import { ButtonInclude } from '../Button'
 import { IconTrailingInclude } from '../Icon'
@@ -75,10 +75,10 @@ export class Alert extends DesignLogicAbstract<
       item: ActionsInclude,
       canCreate: () => ActionsInclude.is(this.props),
       parameters: () => [
-        this.props,
+        () => this.getActionsProps(),
         this.naming,
         this.components,
-        () => this.getSkeletonActionsBinds(),
+        undefined,
         undefined,
         this.emits
       ]
@@ -225,6 +225,18 @@ export class Alert extends DesignLogicAbstract<
   }
 
   /**
+   * Returns the button props, with skeleton buttons in the loading state.
+   *
+   * Возвращает свойства кнопок, в состоянии загрузки — с кнопками-скелетонами.
+   * @returns actions inclusion properties / свойства подключения действий
+   */
+  protected getActionsProps(): ActionsPropsInclude {
+    return this.props.isSkeleton
+      ? ActionsInclude.getSkeletonProps(this.props)
+      : this.props
+  }
+
+  /**
    * Returns the skeleton flag for a single nested button (trailing and close).
    *
    * Возвращает флаг скелетона для одиночной вложенной кнопки (правая и закрытия).
@@ -232,21 +244,6 @@ export class Alert extends DesignLogicAbstract<
    */
   protected getSkeletonButtonBinds(): ConstrBind {
     return this.props.isSkeleton ? { isSkeleton: true } : {}
-  }
-
-  /**
-   * Returns the skeleton flag for the buttons of the actions block.
-   *
-   * Возвращает флаг скелетона для кнопок блока действий.
-   * @returns skeleton bindings / привязки скелетона
-   */
-  protected getSkeletonActionsBinds(): ConstrBind {
-    return this.props.isSkeleton
-      ? {
-          buttonAttrs: { isSkeleton: true },
-          buttonSecondaryAttrs: { isSkeleton: true }
-        }
-      : {}
   }
 
   /**

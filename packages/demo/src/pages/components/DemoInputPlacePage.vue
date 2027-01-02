@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, type ShallowUnwrapRef } from 'vue'
 import type { FieldValidationItem } from '@dxtmisha/constructor'
 import type { FormElementsValues, FormExpose } from '@dxtmisha/constructor/Form'
 import type {
@@ -202,7 +202,7 @@ const handleD1FormReset = (): void => {
 }
 
 // 8. Expose API
-const exposedPlaceRef = ref<InputPlaceExpose>()
+const exposedPlaceRef = ref<ShallowUnwrapRef<InputPlaceExpose>>()
 const exposeOutput = ref<string>('No expose action executed yet')
 
 const handleInspectExpose = (): void => {

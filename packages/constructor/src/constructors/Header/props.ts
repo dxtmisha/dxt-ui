@@ -7,6 +7,7 @@ import type { IconPropsBasic, IconPropsInclude } from '../Icon'
 type HeaderPropsToken = {
   // :type [!] System label / Системная метка
   tag?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+  align?: 'stretch' | 'start' | 'center' | 'end'
   // :type [!] System label / Системная метка
 }
 
@@ -32,7 +33,8 @@ export const defaultsHeader: HeaderProps = {
   area: 'header',
   ...{
     // :default [!] System label / Системная метка
-    tag: 'h3'
+    tag: 'h3',
+    align: 'stretch'
     // :default [!] System label / Системная метка
   }
 }

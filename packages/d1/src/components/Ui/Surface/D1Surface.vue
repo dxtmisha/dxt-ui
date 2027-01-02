@@ -30,6 +30,7 @@ const classesToken = computed<ConstrClasses>(() => ({
     'd1-surface': true,
     'd1-surface--primary': props.primary,
     'd1-surface--secondary': props.secondary,
+    'd1-surface--inverse': props.inverse,
     'd1-surface--blur': props.blur,
     [`d1-surface--elevation--${props.elevation}`]: inArray(propsValues.elevation, props.elevation),
     [`d1-palette d1-palette--${props.palette}`]: inArray(propsValues.palette, props.palette)

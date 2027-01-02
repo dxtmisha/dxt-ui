@@ -1083,6 +1083,14 @@
     "./D1Ticker": {
       "types": "./dist/library/D1Ticker.d.ts",
       "default": "./dist/library/D1Ticker.js"
+    },
+    "./D1Plate": {
+      "types": "./dist/library/D1Plate.d.ts",
+      "default": "./dist/library/D1Plate.js"
+    },
+    "./D1Hero": {
+      "types": "./dist/library/D1Hero.d.ts",
+      "default": "./dist/library/D1Hero.js"
     }
   },
   "buildOptions": {

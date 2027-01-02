@@ -17,14 +17,16 @@ export const wikiDescriptionsHeader: StorybookComponentsDescriptionItem = {
       'built-in support for icons and accessible captions',
       'customizable trailing content via slots with automatic spacer',
       'automatic reactive area value propagation',
-      'standardized typography and spacing'
+      'standardized typography and spacing',
+      'content alignment with align'
     ],
     ru: [
       'поддержка семантических HTML-тегов заголовков (h1-h6)',
       'встроенная поддержка иконок и доступных подписей',
       'настраиваемый правый контент через слоты с автоматическим разделителем',
       'автоматическая реактивная передача значения области',
-      'стандартизированная типографика и отступы'
+      'стандартизированная типографика и отступы',
+      'выравнивание содержимого через align'
     ]
   },
   import: [
@@ -96,6 +98,30 @@ await step('Toggle icon turn state', async () => {
     expect(iconElement?.className).toContain('--turn')
   })
 })
+      `
+    },
+    {
+      id: 'HeaderAlign',
+      name: {
+        en: 'Alignment',
+        ru: 'Выравнивание'
+      },
+      propsName: ['align'],
+      template: `
+        <div class="wiki-storybook-flex-column">
+          <DesignComponent align="stretch" label="stretch"/>
+          <DesignComponent align="start" label="start"/>
+          <DesignComponent align="center" label="center"/>
+          <DesignComponent align="end" label="end"/>
+        </div>
+      `,
+      play: `
+const headers = canvasElement.querySelectorAll('.design-component')
+await expect(headers.length).toBe(4)
+await expect(headers[0]).toHaveClass('design-component--align--stretch')
+await expect(headers[1]).toHaveClass('design-component--align--start')
+await expect(headers[2]).toHaveClass('design-component--align--center')
+await expect(headers[3]).toHaveClass('design-component--align--end')
       `
     },
     {
@@ -248,6 +274,9 @@ await step('Update area prop reactively', async () => {
     body: `
 <StorybookDescriptions componentName={'Header'} type={'header'}/>
 <Canvas of={Component.HeaderIcons}/>
+
+<StorybookDescriptions componentName={'Header'} type={'align'}/>
+<Canvas of={Component.HeaderAlign}/>
     `,
     events: ``,
     expose: ``,

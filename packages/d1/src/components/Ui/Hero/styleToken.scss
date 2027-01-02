@@ -1,0 +1,116 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as Hero;
+
+@include ui.initDesignBasic('d1.hero') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include Hero.mixinHero;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-hero-paddingX: var(--d1-layout-paddingX);
+    --d1-hero-paddingY: var(--d1-sys-spacing-block-xl);
+    --d1-hero-gap: var(--d1-layout-gapX);
+    --d1-hero-bodyGap: var(--d1-sys-spacing-md);
+    --d1-hero-bodyWidth: calc(var(--d1-ref-spacing-px) * 640);
+    --d1-hero-columnWidth: calc(var(--d1-ref-spacing-px) * 320);
+    --d1-hero-mediaAspectRatio: 4 / 3;
+    
+    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    
+    &__headline {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-xs);
+      
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__label {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-displaySmall)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-displaySmall)});
+      letter-spacing: var(--d1-sys-letterSpacing-none);
+      
+      @media screen and (min-width: 768px) {
+        font-family: var(--d1-sys-font-family-basic), sans-serif;
+        @include ui.fontSize(#{var(--d1-sys-font-size-displayMedium)});
+        font-weight: var(--d1-sys-font-weight-regular);
+        @include ui.lineHeight(#{var(--d1-sys-lineHeight-displayMedium)});
+        letter-spacing: var(--d1-sys-letterSpacing-none);
+      }
+    }
+    
+    &__description {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-md)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-md)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
+    }
+    
+    &__actions {
+      padding-top: var(--d1-sys-spacing-xs);
+    }
+    
+    &__media {
+      border-radius: var(--d1-sys-rounded-xl);
+    }
+    
+    &--mediaPosition {
+      &--background {
+        --d1-hero-minHeight: calc(var(--d1-ref-spacing-px) * 480);
+        
+        & .d1-hero__media {
+          border-radius: var(--d1-sys-rounded-none);
+        }
+        
+        &.d1-hero--media:has(> .d1-hero__media:not(:empty)) {
+          @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+          @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
+          
+          & .d1-hero__headline {
+            @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+          }
+          
+          & .d1-hero__description {
+            @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)}); @include ui.color('init');
+          }
+          
+          & .d1-hero__media {
+            &::after {
+              content: ' ';
+              position: absolute;
+              @include ui.inset(#{0});
+              
+              @include ui.backgroundColor(#{var(--d1-sys-palette-scrim)});
+              @include ui.backgroundOpacity(#{var(--d1-ref-opacity-64)});
+            }
+          }
+        }
+      }
+      
+      &--top {
+        --d1-hero-mediaAspectRatio: 16 / 9;
+      }
+      
+      &--bottom {
+        --d1-hero-mediaAspectRatio: 16 / 9;
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

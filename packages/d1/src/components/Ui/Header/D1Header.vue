@@ -28,7 +28,8 @@ const classesToken = computed<ConstrClasses>(() => ({
   main: {
     // :classes-values [!] System label / Системная метка
     'd1-header': true,
-    [`d1-header--tag--${props.tag}`]: inArray(propsValues.tag, props.tag)
+    [`d1-header--tag--${props.tag}`]: inArray(propsValues.tag, props.tag),
+    [`d1-header--align--${props.align}`]: inArray(propsValues.align, props.align)
     // :classes-values [!] System label / Системная метка
   }
 }))

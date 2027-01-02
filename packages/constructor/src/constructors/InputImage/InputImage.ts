@@ -21,7 +21,7 @@ import { FieldValidationInclude } from '../../classes/Field/FieldValidationInclu
 import { FieldValueInclude } from '../../classes/Field/FieldValueInclude'
 import { TextInclude } from '../../classes/TextInclude'
 
-import { ActionsInclude } from '../Actions'
+import { ActionsInclude, type ActionsPropsInclude } from '../Actions'
 import { DropzoneInclude } from '../Dropzone'
 import { FieldLabelInclude } from '../FieldLabel'
 import { FieldMessageInclude } from '../FieldMessage'
@@ -96,11 +96,11 @@ export class InputImage extends DesignLogicAbstract<
       item: ActionsInclude,
       canCreate: () => this.i('files').hasImage() && !this.props.disabled && !this.props.readonly,
       parameters: () => [
-        this.props,
+        () => this.getActionsProps(),
         this.naming,
         this.components,
-        () => ({
-          list: [
+        () => {
+          const list = [
             {
               icon: this.props.iconUpload,
               label: this.i('text').change,
@@ -112,7 +112,9 @@ export class InputImage extends DesignLogicAbstract<
               onClick: this.clear
             }
           ]
-        })
+
+          return { list: this.props.isSkeleton ? ActionsInclude.toSkeletonList(list) : list }
+        }
       ]
     },
     attributes: {
@@ -339,5 +341,17 @@ export class InputImage extends DesignLogicAbstract<
    */
   focus(): void {
     this.i('elementItem').focus('input[type="file"]')
+  }
+
+  /**
+   * Returns the button props, with skeleton buttons in the loading state.
+   *
+   * Возвращает свойства кнопок, в состоянии загрузки — с кнопками-скелетонами.
+   * @returns actions inclusion properties / свойства подключения действий
+   */
+  protected getActionsProps(): ActionsPropsInclude {
+    return this.props.isSkeleton
+      ? ActionsInclude.getSkeletonProps(this.props)
+      : this.props
   }
 }

@@ -1,0 +1,70 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks'
+import { StorybookMain } from '@dxtmisha/wiki/storybook'
+
+import * as Component from './CmsAuthorizationBackgroundImage.stories'
+
+<Meta of={Component}/>
+<StorybookMain
+    name={'CmsAuthorizationBackgroundImage'}
+    description={'CMS authorization page background'}
+    story={Component.Component}
+/>
+
+Decorative background image of the authorization page, rendered through `ComponentStorageOutlet` (`image-cover`). It fills the nearest positioned parent, stays behind the content and is hidden from assistive technologies. It is an internal element of `@dxtmisha/cms` and is not exported from the library.
+
+**Key Features:**
+
+- Takes a static URL or a resolver from `GlobalServer` through `useCmsAuthorizationBackground`
+- Tints the image according to the time of day
+- Renders nothing when the image is empty
+
+**Typical Use Cases:**
+
+- Background of the sign-in page
+- Background of other guest-only CMS screens
+
+## Basic Usage
+
+The parent needs `position: relative` and `isolation: isolate`.
+
+<Source
+  code={`
+<script setup lang="ts">
+import CmsAuthorizationBackgroundImage from '../components/elements/CmsAuthorizationBackgroundImage/CmsAuthorizationBackgroundImage.vue'
+</script>
+
+<template>
+  <div class="page">
+    <CmsAuthorizationBackgroundImage />
+    <h1>Sign in</h1>
+  </div>
+</template>
+
+<style lang="scss">
+.page {
+  position: relative;
+  isolation: isolate;
+}
+</style>
+`}
+  language="html"
+/>
+
+## Background Source
+
+The component has no props. The picture is configured globally with a URL or a resolver function, synchronous or asynchronous. An empty string turns the background off.
+
+<Source
+  code={`
+import { CmsGlobalKey, initCmsGlobal } from '@dxtmisha/cms'
+
+initCmsGlobal({
+  [CmsGlobalKey.authorizationBackground]: async () => '/background.jpg'
+})
+`}
+  language="ts"
+/>
+
+## Time of Day
+
+The root element receives the `--morning`, `--day`, `--evening` or `--night` modifier, and the matching `--cms-background-filter-*` variable tints the image.

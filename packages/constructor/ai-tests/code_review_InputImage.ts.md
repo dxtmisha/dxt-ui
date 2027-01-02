@@ -37,3 +37,10 @@
     3. `FieldLabelInclude.ts:206` вызывает `mergeProps(binds, getObjectNoUndefined(this.fieldCounter.bindsIntermediary))`, где `bindsIntermediary.counterShow === false` (не `undefined`!) **перезаписывает** `extra.counterShow: true` на `false`.
     4. **Подтверждено в Chromium:** на `Profile Banner` (`:max-pixel="2000"`) `fieldLabelProps = { counter: 600, maxlength: 2000, counterShow: false }`, а `.d1-fieldCounter` отсутствует в DOM. `InputImage.test.ts:226` скрывал баг, явно передавая `counterShow: true`.
   - **Рекомендуемый корневой фикс:** в `FieldLabelInclude.ts:206` (общий класс для `Input`, `Textarea`, `InputCode`, `InputImage` — требуется согласование!) не давать `props.counterShow: false` затирать вычисленный `extra.counterShow: true`, когда `this.showCounter()` истинен.
+
+## Дополнение 2027-01-02: скелетон кнопок
+
+- **Было:** `isSkeleton` не доходил до кнопок замены и удаления картинки.
+- **Исправлено:** помечаются свои кнопки (`toSkeletonList`) и свойства действий (`getActionsProps()`). Добавлен тест.
+
+Проверено только это изменение, повторного полного ревью файла не было. `vitest` по восьми папкам конструкторов: 323/323; `vue-tsc`, `eslint`, сборки `constructor` и `d1` без ошибок; story-тесты пяти компонентов: 26/26.

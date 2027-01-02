@@ -57,6 +57,32 @@ describe('ActionsInclude (Embedding Helper)', () => {
     })
   })
 
+  describe('Static getSkeletonProps()', () => {
+    it('should mark the buttons of both lists without changing the source lists', () => {
+      const actionsList = [{ label: 'OK' }]
+      const result = ActionsInclude.getSkeletonProps({
+        actionsList,
+        actionsAttrs: {
+          listSecondary: [{ label: 'Cancel' }],
+          buttonAttrs: { primary: true }
+        }
+      })
+
+      expect(result.actionsList).toEqual([{ label: 'OK', isSkeleton: true }])
+      expect(result.actionsSecondary).toEqual([{ label: 'Cancel', isSkeleton: true }])
+      expect(result.actionsAttrs?.buttonAttrs).toEqual({ primary: true })
+      expect(actionsList).toEqual([{ label: 'OK' }])
+    })
+
+    it('should leave missing lists undefined and keep actionsHide', () => {
+      const result = ActionsInclude.getSkeletonProps({ actionsHide: true })
+
+      expect(result.actionsHide).toBe(true)
+      expect(result.actionsList).toBeUndefined()
+      expect(result.actionsSecondary).toBeUndefined()
+    })
+  })
+
   describe('Visibility logic (is getter)', () => {
     it('should return false when props are undefined, empty, or contain empty arrays', () => {
       const includeUndefined = new ActionsInclude(undefined, naming)

@@ -17,6 +17,7 @@ Concise index of all `@dxtmisha/d1` components grouped by role. Import from `@dx
 - **`D1PageArea`**: Renders the next area level under its parent (`page` → `D1Section`, `section` → `D1Block`, `block` → `D1Group`).
 - **`D1PageMain`**: Bare `<main>` landmark that sets the `page` area, without a heading.
 - **`D1Footer`**: `<footer>` landmark that sets the `footer` area, optional top divider.
+- **`D1Hero`**: First screen of a page: headline, `h1` title, description, action buttons and media on any side or behind the content.
 - **`D1Area`**: Dynamic slot switcher driven by injected `"area"` context.
 - **`D1Container`**: Layout wrapper constraining content width with configurable horizontal alignment.
 - **`D1Grid`**: Responsive CSS Grid container (12 columns by default) for multi-column layouts.

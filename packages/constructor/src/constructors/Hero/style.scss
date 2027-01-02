@@ -1,0 +1,155 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinHero {
+  @include ui.initByCustom('paddingX', 0);
+  @include ui.initByCustom('paddingY', 0);
+  @include ui.initByCustom('gap', 0);
+  @include ui.initByCustom('bodyGap', 0);
+  @include ui.initByCustom('bodyWidth', none);
+  @include ui.initByCustom('columnWidth', 0);
+  @include ui.initByCustom('minHeight', auto);
+  @include ui.initByCustom('mediaAspectRatio', auto);
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  @include ui.fluid;
+
+  gap: ui.v('??gap');
+  min-height: ui.v('??minHeight');
+  @include ui.paddingX(ui.v('??paddingX'));
+  @include ui.paddingY(ui.v('??paddingY'));
+
+  // The columns wrap under each other when they are narrower than `columnWidth`
+  &__body,
+  &__media {
+    flex: 1 1 ui.v('??columnWidth');
+    min-width: 0;
+  }
+
+  &__body {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: ui.v('??bodyGap');
+    text-align: start;
+  }
+
+  &__headline,
+  &__label,
+  &__description {
+    @include ui.wrapAnywhere;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  &__extra {
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  &__actions {
+    max-width: 100%;
+
+    &:not(.#{ui.n('?actions')}) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: ui.v('??bodyGap');
+    }
+  }
+
+  &__media {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: ui.v('??mediaAspectRatio');
+
+    > * {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  // A slot can render nothing: its wrapper must not take space
+  &__headline,
+  &__extra,
+  &__actions,
+  &__media {
+    &:empty {
+      display: none;
+    }
+  }
+
+  &--mediaPosition--top,
+  &--mediaPosition--bottom {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: center;
+
+    > .#{ui.n('?hero__body')},
+    > .#{ui.n('?hero__media')} {
+      flex: 0 0 auto;
+    }
+
+    > .#{ui.n('?hero__body')} {
+      width: 100%;
+      max-width: ui.v('??bodyWidth');
+      margin-inline: auto;
+    }
+  }
+
+  &--mediaPosition--background {
+    // Keeps the layers of the background and the content inside the block
+    isolation: isolate;
+
+    > .#{ui.n('?hero__body')} {
+      position: relative;
+      z-index: 1;
+      flex: 0 1 100%;
+      max-width: ui.v('??bodyWidth');
+    }
+
+    > .#{ui.n('?hero__media')} {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      aspect-ratio: auto;
+    }
+  }
+
+  &--align--center {
+    justify-content: center;
+
+    > .#{ui.n('?hero__body')} {
+      align-items: center;
+      text-align: center;
+    }
+
+    .#{ui.n('?hero__actions')}:not(.#{ui.n('?actions')}) {
+      justify-content: center;
+    }
+
+    // `Actions` takes the whole column, so it is shrunk to keep both button groups in the center
+    .#{ui.n('?hero__actions')}.#{ui.n('?actions')} {
+      width: auto;
+    }
+  }
+
+  &--align--end {
+    justify-content: flex-end;
+
+    > .#{ui.n('?hero__body')} {
+      align-items: flex-end;
+      text-align: end;
+    }
+
+    .#{ui.n('?hero__actions')}:not(.#{ui.n('?actions')}) {
+      justify-content: flex-end;
+    }
+  }
+}

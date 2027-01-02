@@ -52,6 +52,21 @@
     }
   }
 
+  // A slot can render nothing: its wrapper must not take space.
+  // `div` keeps the empty wrapper of a slot apart from the status icon, which has no content either
+  &__subtitle,
+  &__image,
+  &__extra,
+  &__actions {
+    &:empty {
+      display: none;
+    }
+  }
+
+  &__media:has(> div.#{ui.n('?result__icon')}:empty, > .#{ui.n('?result__image')}:empty) {
+    display: none;
+  }
+
   @at-root #{&}#{&} {
     @include ui.mediaForcedColors {
       &.#{ui.n('?result--bordered')} {

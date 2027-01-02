@@ -2,7 +2,8 @@
 import { computed } from 'vue'
 import {
   type ConstrClasses,
-  type ConstrStyles
+  type ConstrStyles,
+  inArray
 } from '@dxtmisha/functional'
 import {
   FooterDesign,
@@ -10,7 +11,7 @@ import {
   type FooterSlots
 } from '@dxtmisha/constructor/Footer'
 
-import { defaults, type FooterProps } from './props'
+import { defaults, type FooterProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
@@ -25,6 +26,7 @@ const classesToken = computed<ConstrClasses>(() => ({
   main: {
     // :classes-values [!] System label / Системная метка
     'd1-footer': true,
+    [`d1-footer--align--${props.align}`]: inArray(propsValues.align, props.align),
     'd1-footer--divider': props.divider
     // :classes-values [!] System label / Системная метка
   }

@@ -124,6 +124,7 @@ import _D1GridItem from '../components/Ui/GridItem/D1GridItem.vue'
 import _D1Group from '../components/Ui/Group/D1Group.vue'
 import _D1Header from '../components/Ui/Header/D1Header.vue'
 import _D1Headroom from '../components/Ui/Headroom/D1Headroom.vue'
+import _D1Hero from '../components/Ui/Hero/D1Hero.vue'
 import _D1HorizontalScroll from '../components/Ui/HorizontalScroll/D1HorizontalScroll.vue'
 import _D1Icon from '../components/Ui/Icon/D1Icon.vue'
 import _D1Image from '../components/Ui/Image/D1Image.vue'
@@ -186,6 +187,7 @@ import _D1PageMain from '../components/Ui/PageMain/D1PageMain.vue'
 import _D1Pagination from '../components/Ui/Pagination/D1Pagination.vue'
 import _D1Panel from '../components/Ui/Panel/D1Panel.vue'
 import _D1Placeholder from '../components/Ui/Placeholder/D1Placeholder.vue'
+import _D1Plate from '../components/Ui/Plate/D1Plate.vue'
 import _D1Price from '../components/Ui/Price/D1Price.vue'
 import _D1ProductCard from '../components/Ui/ProductCard/D1ProductCard.vue'
 import _D1Progress from '../components/Ui/Progress/D1Progress.vue'
@@ -371,6 +373,7 @@ declare module '@vue/runtime-core' {
     D1Group: typeof _D1Group
     D1Header: typeof _D1Header
     D1Headroom: typeof _D1Headroom
+    D1Hero: typeof _D1Hero
     D1HorizontalScroll: typeof _D1HorizontalScroll
     D1Icon: typeof _D1Icon
     D1Image: typeof _D1Image
@@ -433,6 +436,7 @@ declare module '@vue/runtime-core' {
     D1Pagination: typeof _D1Pagination
     D1Panel: typeof _D1Panel
     D1Placeholder: typeof _D1Placeholder
+    D1Plate: typeof _D1Plate
     D1Price: typeof _D1Price
     D1ProductCard: typeof _D1ProductCard
     D1Progress: typeof _D1Progress

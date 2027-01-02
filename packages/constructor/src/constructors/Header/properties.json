@@ -11,5 +11,21 @@
     "~h5": {},
     "~h6": {},
     "_default": "h3"
+  },
+  "~align": {
+    "~stretch": {},
+    "~start": {
+      "justify-content": "flex-start",
+      "text-align": "start"
+    },
+    "~center": {
+      "justify-content": "center",
+      "text-align": "center"
+    },
+    "~end": {
+      "justify-content": "flex-end",
+      "text-align": "end"
+    },
+    "_default": "stretch"
   }
 }

@@ -86,6 +86,19 @@ export const SurfaceSlots: Story = {
     await expect(component?.querySelector('[data-testid="surface-default-slot"]')).toHaveTextContent('Default content slot')
   }
 }
+export const SurfaceInverse: Story = {
+  name: 'Инверсия',
+  render: () => ({
+    components: { D1Surface },
+    template: `
+        
+        <D1Surface inverse blur>
+          <p>Inverse surface</p>
+        </D1Surface>
+      
+    `
+  })
+}
 export const SurfaceTestPropsAndCellAttrs: Story = {
   name: 'Тест: Семантический тег, свойства иконок, cellAttrs, числовой ноль и минимальный режим',
   render: () => ({
@@ -137,22 +150,22 @@ export const SurfaceTestPropsAndCellAttrs: Story = {
     `
   }),
   play: async ({ canvasElement }) => {
-    await waitFor(() => {
+    await waitFor(async () => {
       const semantic = canvasElement.querySelector('[data-testid="surface-semantic"]')
-      expect(semantic?.tagName).toBe('SECTION')
-      expect(semantic?.querySelector('#wiki-surface-lbl-id')).toHaveTextContent('Explicit IDs')
-      expect(semantic?.querySelector('#wiki-surface-desc-id')).toHaveTextContent('Explicit description ID')
-      expect(semantic?.querySelector('.d1-surface__head')).toHaveClass('wiki-custom-surface-cell')
-      expect(semantic?.querySelector('[data-surface-icon="ok"]')).toBeInTheDocument()
+      await expect(semantic?.tagName).toBe('SECTION')
+      await expect(semantic?.querySelector('#wiki-surface-lbl-id')).toHaveTextContent('Explicit IDs')
+      await expect(semantic?.querySelector('#wiki-surface-desc-id')).toHaveTextContent('Explicit description ID')
+      await expect(semantic?.querySelector('.d1-surface__head')).toHaveClass('wiki-custom-surface-cell')
+      await expect(semantic?.querySelector('[data-surface-icon="ok"]')).toBeInTheDocument()
 
       const minimal = canvasElement.querySelector('[data-testid="surface-minimal"]')
-      expect(minimal).toHaveClass('wiki-custom-surface')
-      expect(minimal?.querySelector('.d1-surface__head')).toBeNull()
-      expect(minimal).toHaveTextContent('Only default content')
+      await expect(minimal).toHaveClass('wiki-custom-surface')
+      await expect(minimal?.querySelector('.d1-surface__head')).toBeNull()
+      await expect(minimal).toHaveTextContent('Only default content')
 
       const zeroSurface = canvasElement.querySelector('[data-testid="surface-zero"]')
-      expect(zeroSurface?.querySelector('.d1-surface__head')).toBeInTheDocument()
-      expect(zeroSurface).toHaveTextContent('0')
+      await expect(zeroSurface?.querySelector('.d1-surface__head')).toBeInTheDocument()
+      await expect(zeroSurface).toHaveTextContent('0')
     })
   }
 }

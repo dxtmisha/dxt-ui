@@ -124,6 +124,7 @@ import D1GridItem from '../../src/components/Ui/GridItem/D1GridItemAiWiki.vue'
 import D1Group from '../../src/components/Ui/Group/D1GroupAiWiki.vue'
 import D1Header from '../../src/components/Ui/Header/D1HeaderAiWiki.vue'
 import D1Headroom from '../../src/components/Ui/Headroom/D1HeadroomAiWiki.vue'
+import D1Hero from '../../src/components/Ui/Hero/D1HeroAiWiki.vue'
 import D1HorizontalScroll from '../../src/components/Ui/HorizontalScroll/D1HorizontalScrollAiWiki.vue'
 import D1Icon from '../../src/components/Ui/Icon/D1IconAiWiki.vue'
 import D1Image from '../../src/components/Ui/Image/D1ImageAiWiki.vue'
@@ -186,6 +187,7 @@ import D1PageMain from '../../src/components/Ui/PageMain/D1PageMainAiWiki.vue'
 import D1Pagination from '../../src/components/Ui/Pagination/D1PaginationAiWiki.vue'
 import D1Panel from '../../src/components/Ui/Panel/D1PanelAiWiki.vue'
 import D1Placeholder from '../../src/components/Ui/Placeholder/D1PlaceholderAiWiki.vue'
+import D1Plate from '../../src/components/Ui/Plate/D1PlateAiWiki.vue'
 import D1Price from '../../src/components/Ui/Price/D1PriceAiWiki.vue'
 import D1ProductCard from '../../src/components/Ui/ProductCard/D1ProductCardAiWiki.vue'
 import D1Progress from '../../src/components/Ui/Progress/D1ProgressAiWiki.vue'
@@ -370,6 +372,7 @@ export const aiList: any[] = [
   D1Group,
   D1Header,
   D1Headroom,
+  D1Hero,
   D1HorizontalScroll,
   D1Icon,
   D1Image,
@@ -432,6 +435,7 @@ export const aiList: any[] = [
   D1Pagination,
   D1Panel,
   D1Placeholder,
+  D1Plate,
   D1Price,
   D1ProductCard,
   D1Progress,
