@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `executeCmsApiUpdate`
 
-Thực thi luồng API cập nhật bản ghi thực thể CMS chuẩn bên trong `executeCmsApi()`. Hàm khởi tạo thực thể qua `callback(databaseInstance)`, tải bản ghi theo `options.id` bằng `item.load()`, áp dụng các thay đổi từng phần qua `.setData(options).update()` và trả về bản chụp JSON cập nhật từ `toJSON()`. ID không hợp lệ (`invalidId`), không tìm thấy (`notFound`), khóa bảo vệ bản ghi hệ thống (`isSystem()`) và lỗi xác thực cột được tự động chuyển thành `CmsApiErrorResponse`.
+Thực thi luồng API cập nhật bản ghi thực thể CMS chuẩn bên trong `executeCmsApi()`. Hàm khởi tạo thực thể qua `callback(databaseInstance)`, tải bản ghi theo `options.id` bằng `item.load()`, áp dụng các thay đổi từng phần qua `.setData(options).update()` và trả về bản chụp JSON cập nhật từ `toJSON()`. ID không hợp lệ (`invalidId`), không tìm thấy (`notFound`) và lỗi xác thực cột được tự động chuyển thành `CmsApiErrorResponse`.
 
 **Tham số:**
 - `callback: (databaseInstance?: CmsDbInstance) => TItem` — Hàm nhà máy trả về thực thể mới.

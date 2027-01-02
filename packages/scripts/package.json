@@ -99,7 +99,7 @@
   },
   "dependencies": {
     "@dxtmisha/ai": ">=0.1.2",
-    "@dxtmisha/config": ">=0.1.2",
+    "@dxtmisha/config": ">=0.1.3",
     "@dxtmisha/functional-basic": ">=2.7.0",
     "@dxtmisha/media": ">=1.3.0",
     "sass": ">=1.108.2",

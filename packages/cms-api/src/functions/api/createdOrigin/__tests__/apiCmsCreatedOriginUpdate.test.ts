@@ -161,22 +161,20 @@ describe('apiCmsCreatedOriginUpdate', () => {
     })
   })
 
-  it('rejects updating a system created origin without modifying the database', async () => {
+  it('updates a system created origin while keeping its code', async () => {
     const systemOrigin = makeCreatedOrigin({ id: 1, code: 'system', name: 'System Origin' })
     vi.spyOn(CmsDbQuery, 'findOne').mockResolvedValueOnce(systemOrigin)
     const updateSpy = vi.spyOn(CmsDbQuery, 'update')
+      .mockResolvedValueOnce({ ...systemOrigin, name: 'Updated System' })
 
     const result = await apiCmsCreatedOriginUpdate(
       { id: 1, code: 'custom', name: 'Updated System' },
       dbInstance
     )
 
-    expect(updateSpy).not.toHaveBeenCalled()
-    expect(isApiSuccess<unknown>(result)).toBe(false)
-    expect(result).toEqual({
-      status: 'error',
-      code: 'update',
-      message: 'Failed to update CMS created origin.'
-    })
+    expect(updateSpy).toHaveBeenCalledTimes(1)
+    expect(updateSpy.mock.calls[0]?.[3]).toMatchObject({ name: 'Updated System' })
+    expect(updateSpy.mock.calls[0]?.[3]).not.toHaveProperty('code')
+    expect(isApiSuccess<unknown>(result)).toBe(true)
   })
 })

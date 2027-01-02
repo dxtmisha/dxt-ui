@@ -42,6 +42,8 @@ export default {
   'cms-password_reset-error_verify': 'Mã thông báo hoặc mã xác minh không hợp lệ hoặc đã hết hạn',
   'cms-password_reset-error_confirm': 'Không thể đặt lại mật khẩu. Vui lòng kiểm tra lại và thử lại',
 
+  'cms-navigation-open': 'Mở menu',
+
   'cms-theme-aria': 'Giao diện màu sắc',
   'cms-theme-auto': 'Tự động',
   'cms-theme-light': 'Sáng',

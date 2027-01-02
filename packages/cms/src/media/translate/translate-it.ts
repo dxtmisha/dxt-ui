@@ -42,6 +42,8 @@ export default {
   'cms-password_reset-error_verify': 'Token di reimpostazione o codice di verifica non valido o scaduto',
   'cms-password_reset-error_confirm': 'Impossibile reimpostare la password. Controlla la password e riprova',
 
+  'cms-navigation-open': 'Apri menu',
+
   'cms-theme-aria': 'Tema colore',
   'cms-theme-auto': 'Auto',
   'cms-theme-light': 'Chiaro',

@@ -113,6 +113,26 @@ export class PropertiesConfig {
   }
 
   /**
+   * Returns the short description of the design system.
+   *
+   * Возвращает краткое описание дизайн-системы.
+   * @returns description string, empty if not set / строка описания, пустая, если не задана
+   */
+  static getDesignDescription(): string {
+    return this.config?.description ?? ''
+  }
+
+  /**
+   * Returns the address of the design system image.
+   *
+   * Возвращает адрес картинки дизайн-системы.
+   * @returns image address, empty if not set / адрес картинки, пустой, если не задан
+   */
+  static getDesignImage(): string {
+    return this.config?.image ?? ''
+  }
+
+  /**
    * Retrieves the primary design system name.
    *
    * Получает основное название дизайн-системы.

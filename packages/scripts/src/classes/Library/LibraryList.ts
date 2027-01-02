@@ -48,6 +48,8 @@ export class LibraryList {
         '',
         `// count: ${this.items.getCount()}`,
         `export const designName: string = '${PropertiesConfig.getDesignName()}'`,
+        `export const designDescription: string = ${this.getStringLiteral(PropertiesConfig.getDesignDescription())}`,
+        `export const designImage: string = ${this.getStringLiteral(PropertiesConfig.getDesignImage())}`,
         `export const packageName: string = '${this.packageName}'`,
         `export const componentsReg: RegExp = ${listReg}`,
         `export const styleVarsReg: RegExp = ${this.getVarsReg()}`,
@@ -151,6 +153,19 @@ export class LibraryList {
       name => toKebabCase(name)
         .replace(/-/g, '-?')
     ).join('|')
+  }
+
+  /**
+   * Returns a value as a string literal of the generated code.
+   *
+   * Возвращает значение в виде строкового литерала генерируемого кода.
+   * @param text value from the configuration / значение из конфигурации
+   * @returns string literal in single quotes / строковый литерал в одинарных кавычках
+   */
+  protected getStringLiteral(text: string): string {
+    const value = JSON.stringify(text).slice(1, -1)
+
+    return `'${value.replace(/\\"/g, '"').replace(/'/g, '\\\'')}'`
   }
 
   /**

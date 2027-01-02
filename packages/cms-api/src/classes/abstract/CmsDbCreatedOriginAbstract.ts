@@ -3,12 +3,13 @@ import { ErrorCenterThrow } from '@dxtmisha/functional-basic'
 import { CmsDbSystemStatusAbstract } from './CmsDbSystemStatusAbstract'
 import { CmsVerification } from '../CmsVerification'
 import type { CmsCreatedOriginItem } from '../tables/CmsCreatedOriginItem'
-import type {
-  CmsCreatedOrigin,
-  CmsDbCreatedOriginData,
-  CmsDbCreatedOriginJson,
-  CmsDbUpdateValidator,
-  CmsIdTable
+import {
+  type CmsCreatedOrigin,
+  type CmsDbCreatedOriginData,
+  type CmsDbCreatedOriginJson,
+  type CmsDbUpdateValidator,
+  type CmsIdTable,
+  CmsSystemStatus
 } from '../../types/cmsDbTypes'
 
 /** System created origin code / Код системного источника создания записей */
@@ -93,31 +94,19 @@ export abstract class CmsDbCreatedOriginAbstract<
   }
 
   /**
-   * Updates the local record snapshot via `super.setData()`, ignoring modifications on persisted system records (`isSystem()`).
+   * Persists unsaved changes via `super.update()`. Persisted system records (`isSystem()`) can be edited, but moving them to `systemStatus: 'deleted'` throws `errorGroup:delete`.
    *
-   * Обновляет локальный снимок записи через `super.setData()`, игнорируя изменения сохранённых системных записей (`isSystem()`).
-   * @param data Optional partial or full entity record data / Необязательные частичные или полные данные записи сущности
-   * @returns Current item instance / Текущий экземпляр сущности
-   */
-  override setData(data?: Partial<TData>): this {
-    if (this.isSystem()) {
-      return this
-    }
-
-    return super.setData(data)
-  }
-
-  /**
-   * Persists unsaved changes via `super.update()`, throwing `errorGroup:update` when attempting to update a persisted system record (`isSystem()`).
-   *
-   * Сохраняет несохранённые изменения через `super.update()`, выбрасывая ошибку `errorGroup:update` при попытке обновить сохранённую системную запись (`isSystem()`).
+   * Сохраняет несохранённые изменения через `super.update()`. Сохранённые системные записи (`isSystem()`) можно изменять, но перевод в `systemStatus: 'deleted'` выбрасывает ошибку `errorGroup:delete`.
    * @returns Current item instance / Текущий экземпляр сущности
    */
   override async update(): Promise<this> {
-    if (this.isSystem()) {
+    if (
+      this.isSystem()
+      && this.getChangedData()?.systemStatus === CmsSystemStatus.deleted
+    ) {
       ErrorCenterThrow.on({
         group: this.errorGroup,
-        code: 'update',
+        code: 'delete',
         details: { id: this.getId() }
       })
     }
@@ -193,6 +182,18 @@ export abstract class CmsDbCreatedOriginAbstract<
     }
 
     return code
+  }
+
+  /**
+   * Returns columns forbidden for updates, locking `createdOrigin` on persisted system records so they cannot lose their delete protection.
+   *
+   * Возвращает колонки, запрещённые к обновлению, блокируя `createdOrigin` у сохранённых системных записей, чтобы они не лишились защиты от удаления.
+   * @returns List of forbidden column names / Список запрещённых имён колонок
+   */
+  protected override getForbiddenUpdateColumns(): readonly string[] {
+    const columns = super.getForbiddenUpdateColumns()
+
+    return this.isSystem() ? [...columns, 'createdOrigin'] : columns
   }
 
   /**

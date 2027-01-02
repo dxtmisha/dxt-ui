@@ -18,7 +18,7 @@ Lớp `Plugin` là **nền tảng của plugin Vite** tự động import compon
 - `styleVarsReg: RegExp` — tìm biến style.
 - `componentsList: PluginComponentImports` — các component có thể import.
 - `name?: string` — tên plugin, mặc định `'vite-plugin-design-ui'`.
-- `options?: PluginOptions` — `style`, `styleNamespace`, `styleMain`, `styleClean`, `styleCleanKeep`, `styleCleanRemove`, `component`, `map`.
+- `options?: PluginOptions` — `style`, `styleNamespace`, `styleMain`, `styleClean`, `styleCleanKeep`, `styleCleanRemove`, `component`, `map`, `description`, `image`, `bootLoader`. `description` và `image` được hiển thị trên màn hình tải của dev server, plugin được sinh ra lấy chúng từ `design.config.json`. `bootLoader` tắt chỉ báo tải của dev server bằng `false`, hoặc đặt `text` (mặc định là tên package) và `image`.
 
 ## Phương thức
 

@@ -77,7 +77,7 @@
   "dependencies": {
     "@dxtmisha/functional": ">=2.9.0",
     "@dxtmisha/functional-basic": ">=2.7.0",
-    "nitro": ">=3.0.261103-rc",
+    "nitro": ">=3.0.26123000",
     "unctx": ">=3.0.1",
     "vue": ">=3.5.47",
     "vue-router": ">=5.6.1"

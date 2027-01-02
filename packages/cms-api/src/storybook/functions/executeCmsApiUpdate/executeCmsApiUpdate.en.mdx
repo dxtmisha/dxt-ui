@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `executeCmsApiUpdate`
 
-Executes a standard CMS entity update API flow inside `executeCmsApi()`. It instantiates the entity item via `callback(databaseInstance)`, loads the target record by `options.id` via `item.load()`, applies validated partial updates via `.setData(options).update()`, and returns the updated JSON snapshot from `toJSON()`. Invalid IDs (`invalidId`), missing records (`notFound`), persisted system-record locks (`isSystem()`), and column validation errors are automatically converted into `CmsApiErrorResponse`.
+Executes a standard CMS entity update API flow inside `executeCmsApi()`. It instantiates the entity item via `callback(databaseInstance)`, loads the target record by `options.id` via `item.load()`, applies validated partial updates via `.setData(options).update()`, and returns the updated JSON snapshot from `toJSON()`. Invalid IDs (`invalidId`), missing records (`notFound`) and column validation errors are automatically converted into `CmsApiErrorResponse`.
 
 **Parameters:**
 - `callback: (databaseInstance?: CmsDbInstance) => TItem` — Factory function returning a new entity item instance.

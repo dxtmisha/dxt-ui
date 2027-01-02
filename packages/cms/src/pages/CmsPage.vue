@@ -3,7 +3,9 @@ import { computed } from 'vue'
 import { ComponentStorageOutlet, useTranslateRef } from '@dxtmisha/functional'
 import { GlobalServer } from '@dxtmisha/functional-basic'
 
+import { useCmsNavigation } from '../composables/useCmsNavigation'
 import { useCmsUser } from '../composables/useCmsUser'
+import { CmsIcon } from '../classes/CmsIcon'
 import { CMS_GLOBAL_DEFAULTS } from '../functions/initCms/initCmsGlobal'
 
 import CmsThemeSwitch from '../components/CmsThemeSwitch/CmsThemeSwitch.vue'
@@ -17,8 +19,11 @@ defineOptions({
 
 const { userItem } = useCmsUser()
 
+const { navigationOpen, toggleNavigationOpen } = useCmsNavigation()
+
 const translate = useTranslateRef([
-  'cms-auth-already_authenticated'
+  'cms-auth-already_authenticated',
+  'cms-navigation-open'
 ] as const)
 
 /** Page title resolved from `GlobalServer` / Заголовок страницы из `GlobalServer` */
@@ -32,6 +37,17 @@ const userLabel = computed(() => userItem.value.getFullName() || userItem.value.
   <CmsLayoutDefault>
     <main class="cms-page">
       <header class="cms-page__header">
+        <ComponentStorageOutlet
+          name="button-text"
+          class="cms-page__menu"
+          :aria-label="translate['cms-navigation-open']"
+          :aria-expanded="navigationOpen"
+          :props="{
+            icon: CmsIcon.get('menu')
+          }"
+          @click="toggleNavigationOpen(true)"
+        />
+
         <ComponentStorageOutlet
           v-if="title"
           name="header"
@@ -64,6 +80,8 @@ const userLabel = computed(() => userItem.value.getFullName() || userItem.value.
 </template>
 
 <style lang="scss">
+@use '@dxtmisha/d1/ui-properties' as ui;
+
 .cms-page {
   display: flex;
   flex-direction: column;
@@ -75,9 +93,28 @@ const userLabel = computed(() => userItem.value.getFullName() || userItem.value.
 
   &__header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: var(--cms-header-gap);
+  }
+
+  // The side menu is a drawer below this width, so it needs a button to open it
+  &__menu {
+    flex: none;
+
+    @include ui.mediaMinWidth('md') {
+      display: none;
+    }
+  }
+
+  &__title {
+    flex: 1 1 auto;
+  }
+
+  &__theme {
+    flex: none;
+    margin-inline-start: auto;
+    white-space: nowrap;
   }
 
   &__content {

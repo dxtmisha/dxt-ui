@@ -26,6 +26,8 @@ Configuration specification for DXT UI packages and monorepo root.
 - `project` (`string`, default: `'ui'`): Project / namespace identifier (e.g. `"Ui"`, `"Basic"`), used in component prefixes and story paths.
 - `name` (`string`, default: `'ui'`): Design system package name (e.g. `"d1"`, `"functional-basic"`).
 - `alternativeName` (`string[]`): Array of alternative aliases or abbreviations for the design system.
+- `description` (`string`): Short description of the design system, shown on the loading screen of the dev server.
+- `image` (`string`): Address of the design system image (usually an external one), shown on the loading screen of the dev server.
 - `typesPaths` (`string[]`, default: `['src']`): Whitelist of directory paths to scan for TypeScript declarations during `dxt-types`.
 - `typesMatch` (`string | string[]`): Regex or substring patterns to include in declaration scanning.
 - `typesExclude` (`string | string[]`): Regex or substring patterns to exclude from declaration scanning (e.g. `["\\.wiki\\.d\\.ts$", "wiki/", "library/"]`).

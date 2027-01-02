@@ -21,7 +21,9 @@ describe('LibraryPlugin', () => {
       'plugin',
       expect.arrayContaining([
         expect.stringContaining('export function uiDxtVitePlugin('),
-        expect.stringContaining('\'vite-plugin-dxt-ui\'')
+        expect.stringContaining('\'vite-plugin-dxt-ui\''),
+        expect.stringContaining('description: designDescription,'),
+        expect.stringContaining('image: designImage,')
       ])
     )
   })

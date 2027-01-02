@@ -42,6 +42,8 @@ export default {
   'cms-password_reset-error_verify': 'Недействительный или истёкший токен или код подтверждения',
   'cms-password_reset-error_confirm': 'Не удалось сбросить пароль. Проверьте пароль и попробуйте ещё раз',
 
+  'cms-navigation-open': 'Открыть меню',
+
   'cms-theme-aria': 'Тема',
   'cms-theme-auto': 'Авто',
   'cms-theme-light': 'Светлая',

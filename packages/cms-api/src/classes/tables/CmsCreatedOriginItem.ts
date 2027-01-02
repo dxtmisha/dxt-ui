@@ -46,4 +46,16 @@ export class CmsCreatedOriginItem extends CmsDbBasicInfoAbstract<
         || CmsVerification.normalizeCode(this.getCode(), false) === SYSTEM_CREATED_ORIGIN_CODE
     )
   }
+
+  /**
+   * Returns columns forbidden for updates, additionally locking `code` on the system origin so it keeps its delete protection.
+   *
+   * Возвращает колонки, запрещённые к обновлению, дополнительно блокируя `code` у системного источника, чтобы он сохранял защиту от удаления.
+   * @returns List of forbidden column names / Список запрещённых имён колонок
+   */
+  protected override getForbiddenUpdateColumns(): readonly string[] {
+    const columns = super.getForbiddenUpdateColumns()
+
+    return this.isSystem() ? [...columns, 'code'] : columns
+  }
 }

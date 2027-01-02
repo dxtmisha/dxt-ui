@@ -42,6 +42,8 @@ export default {
   'cms-password_reset-error_verify': 'Nieprawidłowy lub wygasły token resetowania lub kod weryfikacyjny',
   'cms-password_reset-error_confirm': 'Nie udało się zresetować hasła. Sprawdź hasło i spróbuj ponownie',
 
+  'cms-navigation-open': 'Otwórz menu',
+
   'cms-theme-aria': 'Motyw kolorystyczny',
   'cms-theme-auto': 'Auto',
   'cms-theme-light': 'Jasny',

@@ -103,6 +103,16 @@ export class CookieStorage {
   }
 
   /**
+   * Returns the raw cookie string provided by `getListenerRaw`, for example to forward the request cookies during SSR.
+   *
+   * Возвращает сырую строку cookie от `getListenerRaw`, например для передачи cookie запроса при SSR.
+   * @returns raw cookie string or an empty string without a listener / сырая строка cookie или пустая строка без обработчика
+   */
+  static getRaw(): string {
+    return this.getListenerRaw?.() ?? ''
+  }
+
+  /**
    * Saving data to storage.
    *
    * Сохранение данных в хранилище.
@@ -306,23 +316,39 @@ export class CookieStorage {
    * @returns record of cookie values / запись значений cookie
    */
   protected static initItems(): Record<string, unknown> {
-    return ServerStorage.get(SERVER_STORAGE_KEY, () => {
-      if (this.hasDom()) {
-        try {
-          return this.parse(document.cookie)
-        } catch {
-          return Object.create(null)
-        }
+    // Without a request context the storage is shared by all visitors, so cookies are not remembered there
+    if (
+      !this.hasDom()
+      && !ServerStorage.hasContext()
+    ) {
+      return this.readItems()
+    }
+
+    return ServerStorage.get(SERVER_STORAGE_KEY, () => this.readItems())
+  }
+
+  /**
+   * Reads and parses the cookies of the current environment.
+   *
+   * Читает и разбирает cookie текущего окружения.
+   * @returns record of cookie values / запись значений cookie
+   */
+  protected static readItems(): Record<string, unknown> {
+    if (this.hasDom()) {
+      try {
+        return this.parse(document.cookie)
+      } catch {
+        return Object.create(null)
       }
+    }
 
-      const rawCookie = this.getListenerRaw?.()
+    const rawCookie = this.getListenerRaw?.()
 
-      if (isFilled(rawCookie)) {
-        return this.parse(rawCookie)
-      }
+    if (isFilled(rawCookie)) {
+      return this.parse(rawCookie)
+    }
 
-      return Object.create(null)
-    })
+    return Object.create(null)
   }
 
   /**

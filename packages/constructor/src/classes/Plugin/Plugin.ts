@@ -1,5 +1,6 @@
 import type { SourceMap } from 'magic-string'
-import type { Plugin as VitePlugin, Rolldown } from 'vite'
+import type { Plugin as VitePlugin, Rolldown, ViteDevServer } from 'vite'
+import { vitePluginBootLoader, type VitePluginBootLoader } from '@dxtmisha/configuration/vitePluginBootLoader'
 
 import { PluginClean } from './PluginClean'
 import { PluginCode } from './PluginCode'
@@ -27,6 +28,10 @@ export class Plugin {
   protected mode: string = 'production'
   /** Whether source maps are enabled / Включена ли генерация карт исходного кода */
   protected sourcemap: boolean = true
+  /** Whether the dev server is running / Запущен ли dev-сервер */
+  protected serve: boolean = false
+  /** Loading indicator of the dev server / Индикатор загрузки dev-сервера */
+  protected readonly bootLoader: VitePluginBootLoader
 
   /**
    * Constructor.
@@ -49,6 +54,14 @@ export class Plugin {
     protected readonly name: string = 'vite-plugin-design-ui',
     protected readonly options: PluginOptions = {}
   ) {
+    const bootLoader = typeof options.bootLoader === 'object' ? options.bootLoader : {}
+
+    this.bootLoader = vitePluginBootLoader({
+      ...bootLoader,
+      text: bootLoader.text ?? packageName,
+      description: bootLoader.description ?? options.description,
+      image: bootLoader.image ?? options.image
+    })
     this.data = new PluginData(
       design,
       packageName,
@@ -70,13 +83,33 @@ export class Plugin {
       enforce: 'pre',
       apply: (config, env): boolean => {
         this.mode = env.mode
+        this.serve = env.command === 'serve' && env.mode !== 'test'
         this.sourcemap = Boolean(
           config?.build?.sourcemap
           || PluginTool.isDev(env.mode)
         )
         return true
       },
+      configureServer: {
+        order: 'pre',
+        handler: (server: ViteDevServer): void => {
+          if (this.isBootLoader()) {
+            this.bootLoader.configureServer.handler(server)
+          }
+        }
+      },
+      transformIndexHtml: (html: string): string => {
+        return this.isBootLoader() ? this.bootLoader.transformIndexHtml(html) : html
+      },
       transform: (code: string, id: string): Rolldown.TransformResult => {
+        if (this.isBootLoader()) {
+          const result = this.bootLoader.transform(code, id)
+
+          if (result) {
+            return result
+          }
+        }
+
         return this.transform(code, id)
       },
       generateBundle: {
@@ -87,6 +120,16 @@ export class Plugin {
       },
       ...this.options?.viteOptions
     }
+  }
+
+  /**
+   * Checks whether the loading indicator of the dev server is needed.
+   *
+   * Проверяет, нужен ли индикатор загрузки dev-сервера.
+   * @returns true on the dev server unless `bootLoader` is `false` / true на dev-сервере, если `bootLoader` не равен `false`
+   */
+  protected isBootLoader(): boolean {
+    return this.serve && Boolean(this.options?.bootLoader ?? true)
   }
 
   /**

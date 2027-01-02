@@ -101,6 +101,7 @@ Hỗ trợ phương pháp nối chuỗi (chaining methods) trả về đối tư
 - `headers?: Record<string, string> | null` — tiêu đề bổ sung. `null` — tắt tất cả tiêu đề.
 - `type?: string` — giá trị `Content-Type`. Mặc định: `'application/json;charset=UTF-8'`.
 - `auth?: boolean` — thêm tiêu đề xác thực.
+- `ssrCookie?: boolean` — chỉ dành cho máy chủ: chuyển tiếp cookie của người truy cập tới API của bạn khi SSR. Mặc định: `true`. Không áp dụng khi có `api: false`, `pathFull`, `cache`, `headers: null`, URL cơ sở tuyệt đối hoặc header `cookie` riêng.
 - `toData?: boolean` — nếu `true`, tự động giải gói `data` từ cấu trúc `{ data: ... }`. Mặc định: `true`.
 - `global?: boolean` — sử dụng bộ nhớ đệm phản hồi toàn cục.
 - `devMode?: boolean` — bật nhật ký phát triển.

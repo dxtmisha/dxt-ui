@@ -42,6 +42,8 @@ export default {
   'cms-password_reset-error_verify': '재설정 토큰 또는 인증 코드가 올바르지 않거나 만료되었습니다',
   'cms-password_reset-error_confirm': '비밀번호 재설정에 실패했습니다. 비밀번호를 확인하고 다시 시도하세요',
 
+  'cms-navigation-open': '메뉴 열기',
+
   'cms-theme-aria': '색상 테마',
   'cms-theme-auto': '자동',
   'cms-theme-light': '라이트',

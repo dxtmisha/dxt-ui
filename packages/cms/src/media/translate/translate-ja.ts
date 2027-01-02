@@ -42,6 +42,8 @@ export default {
   'cms-password_reset-error_verify': 'リセットトークンまたは確認コードが無効か期限切れです',
   'cms-password_reset-error_confirm': 'パスワードのリセットに失敗しました。パスワードを確認してもう一度お試しください',
 
+  'cms-navigation-open': 'メニューを開く',
+
   'cms-theme-aria': 'カラーテーマ',
   'cms-theme-auto': '自動',
   'cms-theme-light': 'ライト',

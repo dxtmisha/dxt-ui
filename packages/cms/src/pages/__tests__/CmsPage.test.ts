@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { computed, createApp, defineComponent, h, ref } from 'vue'
+import { computed, createApp, defineComponent, h, nextTick, ref } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ComponentStorage } from '@dxtmisha/functional'
 import { GlobalServer } from '@dxtmisha/functional-basic'
 
 import { CmsUserItem } from '../../classes/CmsUserItem'
+import { useCmsNavigation } from '../../composables/useCmsNavigation'
 import { CMS_DEFAULT_TITLE } from '../../functions/initCms/initCmsGlobal'
 
 import { CmsGlobalKey } from '../../types/cmsInitTypes'
@@ -33,6 +34,14 @@ const cleanups: Array<() => void> = []
 
 function registerStubs(): void {
   ComponentStorage.addList([
+    {
+      name: 'button-text',
+      component: defineComponent({
+        setup() {
+          return () => h('button', { type: 'button' })
+        }
+      })
+    },
     {
       name: 'navigation',
       component: defineComponent({
@@ -96,6 +105,7 @@ function mountPage(): HTMLDivElement {
 describe('CmsPage', () => {
   beforeEach(() => {
     currentUser.value = undefined
+    useCmsNavigation().toggleNavigationOpen(false)
     registerStubs()
   })
 
@@ -154,5 +164,17 @@ describe('CmsPage', () => {
 
     expect(host.querySelector('.test-header')?.textContent).toBe('Custom CMS')
     expect(host.querySelector('.test-alert-success')?.getAttribute('data-description')).toBe('')
+  })
+
+  it('opens the navigation by the menu button and reports the state to assistive technologies', async () => {
+    const button = mountPage().querySelector<HTMLButtonElement>('.cms-page__menu')!
+
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+
+    button.click()
+    await nextTick()
+
+    expect(useCmsNavigation().navigationOpen.value).toBe(true)
+    expect(button.getAttribute('aria-expanded')).toBe('true')
   })
 })

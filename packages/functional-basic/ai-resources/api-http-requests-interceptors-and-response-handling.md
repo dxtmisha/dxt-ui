@@ -66,6 +66,7 @@ await Api.post({ path: 'profile/avatar', request: formData })
 ```
 
 ### Request Flags
+- `ssrCookie` (server only, default `true`) — forwards the visitor's cookies to the own API during SSR. Skipped for `api: false`, `pathFull`, `cache`, `headers: null`, an absolute base URL or an own `cookie` header. Pass `false` if the response must stay anonymous.
 - `headers: null` — omits default headers and `Content-Type` (e.g. signed S3/CDN uploads).
 - `hideLoading: true` — suppresses the global `Loading` indicator.
 - `hideError: true` — suppresses `ErrorCenter` reporting and `errorObject` creation.

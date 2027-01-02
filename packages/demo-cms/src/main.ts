@@ -6,11 +6,13 @@ import '@dxtmisha/d1/style.css'
 import '@dxtmisha/cms/style.css'
 
 import App from './App.vue'
+import { initNavigation } from './navigation'
 import { routes } from './router'
 
 import './style.scss'
 
 d1MakeIcons()
+initNavigation()
 
 export function createApp() {
   return uiCreateApp(App, {

@@ -61,6 +61,7 @@ CookieStorage.init(
 - **Omitted parameters**:
   - Without `getListenerRaw` in SSR, initial cookie storage starts empty (`{}`). In the browser, `document.cookie` is used automatically.
   - Without `setListener` in SSR, writes stay in-memory for the current request only. In the browser, writes go directly to `document.cookie`.
+- Without a request context on the server (`ServerStorage.hasContext()` is `false`) cookies are not remembered: `set()` only calls `setListener`, and `get()` re-reads `getListenerRaw`.
 - Call `CookieStorage.reset()` in tests to clear listeners and the current request's cookie cache.
 
 ---

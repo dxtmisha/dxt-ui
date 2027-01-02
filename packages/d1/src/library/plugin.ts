@@ -7,6 +7,8 @@ import { type PluginOptions, Plugin } from '@dxtmisha/constructor/plugin'
 import {
   componentsList,
   componentsReg,
+  designDescription,
+  designImage,
   designName,
   packageName,
   styleVarsReg
@@ -28,7 +30,11 @@ export function uiD1VitePlugin(
     styleVarsReg,
     componentsList,
     'vite-plugin-d1-ui',
-    options
+    {
+      description: designDescription,
+      image: designImage,
+      ...options
+    }
   )
     .init()
 }

@@ -249,8 +249,7 @@ describe('CookieStorage', () => {
       expect(CookieStorage.get('blockedKey')).toBeUndefined()
 
       const blockedCalls = cookieSpy.mock.calls.filter(call =>
-        call[0].includes('blockedKey')
-      )
+        call[0].includes('blockedKey'))
       expect(blockedCalls.length).toBe(0)
     })
   })
@@ -354,6 +353,8 @@ describe('CookieStorage', () => {
   describe('SSR / Non-DOM environment', () => {
     it('should update in-memory items but not access document.cookie if hasDom is false', () => {
       vi.mocked(isDomRuntimeModule.isDomRuntime).mockReturnValue(false)
+      const context = {}
+      ServerStorage.init(() => context)
 
       CookieStorage.set('ssrKey', 'ssrValue')
       expect(CookieStorage.get('ssrKey')).toBe('ssrValue')
@@ -613,6 +614,8 @@ describe('CookieStorage', () => {
 
     it('should not update if not in DOM runtime', () => {
       vi.mocked(isDomRuntimeModule.isDomRuntime).mockReturnValue(false)
+      const context = {}
+      ServerStorage.init(() => context)
 
       CookieStorage.set('ssrKey', 'ssrValue')
       const beforeUpdate = CookieStorage.get('ssrKey')
@@ -671,5 +674,13 @@ describe('CookieStorage', () => {
       expect(CookieStorage.get('domKey')).toBe('domValue')
       expect(CookieStorage.get('rawKey')).toBeUndefined()
     })
+  })
+
+  it('getRaw() returns the raw listener string and an empty string without a listener', () => {
+    CookieStorage.init(undefined, () => 'session=abc; theme=dark')
+    expect(CookieStorage.getRaw()).toBe('session=abc; theme=dark')
+
+    CookieStorage.init()
+    expect(CookieStorage.getRaw()).toBe('')
   })
 })

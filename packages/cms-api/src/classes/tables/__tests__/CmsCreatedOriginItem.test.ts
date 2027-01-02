@@ -250,23 +250,26 @@ describe('CmsCreatedOriginItem', () => {
       ])
     })
 
-    it('forbids updating or deleting a persisted system created origin (code === "system")', async () => {
+    it('locks the code of a persisted system created origin and forbids deleting it (code === "system")', async () => {
       const updateSpy = vi.spyOn(CmsDbQuery, 'update')
       const deleteSpy = vi.spyOn(CmsDbQuery, 'delete')
       const systemItem = new CmsCreatedOriginItem(makeCreatedOrigin({ id: 1, code: 'system' }), dbInstance)
 
-      systemItem.setData({ code: 'custom', name: 'Hacked' })
+      updateSpy.mockResolvedValueOnce(makeCreatedOrigin({ id: 1, code: 'system', name: 'Renamed' }))
+
+      systemItem.setData({ code: 'custom', name: 'Renamed' })
       expect(systemItem.getCode()).toBe('system')
-      await expect(systemItem.update()).rejects.toThrow(ErrorCenterError)
+      await systemItem.update()
+      await expect(systemItem.softDelete().update()).rejects.toThrow(ErrorCenterError)
       await expect(systemItem.delete()).rejects.toThrow(ErrorCenterError)
-      expect(updateSpy).not.toHaveBeenCalled()
+      expect(updateSpy).toHaveBeenCalledTimes(1)
       expect(deleteSpy).not.toHaveBeenCalled()
       expect(systemItem.hasId()).toBe(true)
       expect(capturedErrors.slice(-2)).toEqual([
         {
           group: CMS_CREATED_ORIGIN_ERROR_GROUP,
-          code: 'update',
-          message: 'Failed to update CMS created origin.'
+          code: 'delete',
+          message: 'Failed to delete CMS created origin.'
         },
         {
           group: CMS_CREATED_ORIGIN_ERROR_GROUP,

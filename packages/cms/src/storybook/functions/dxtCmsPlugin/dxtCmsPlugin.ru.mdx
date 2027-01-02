@@ -25,7 +25,7 @@ import App from './App.vue'
 const app = createApp(App)
 
 app.use(dxtCmsPlugin, {
-  apiBasePath: '/api/cms',
+  apiBasePath: 'cms',
   global: {
     [CmsGlobalKey.title]: 'Панель управления',
     [CmsGlobalKey.passwordResetSms]: true

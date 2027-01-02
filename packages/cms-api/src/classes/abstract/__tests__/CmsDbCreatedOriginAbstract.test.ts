@@ -375,31 +375,27 @@ describe('CmsDbCreatedOriginAbstract', () => {
       expect(findOneSpy).toHaveBeenCalledTimes(2)
     })
 
-    it('forbids updating persisted system records (isSystem() === true) and ignores setData() mutations on them', async () => {
-      const unconfiguredDb = new CmsDbInstance()
-      const getDbSpy = vi.spyOn(unconfiguredDb, 'get')
+    it('allows editing persisted system records but keeps createdOrigin locked', async () => {
       const updateSpy = vi.spyOn(CmsDbQuery, 'update')
+      const systemItem = new TestCreatedOriginEntity(makeRecord({ id: 1, createdOrigin: 'system' }), dbInstance)
 
-      const systemItem = new TestCreatedOriginEntity(makeRecord({ id: 1, createdOrigin: 'system' }), unconfiguredDb)
-
-      // setData() cannot overwrite createdOrigin or any other field on a persisted system record
-      expect(systemItem.setData({ createdOrigin: 'admin' })).toBe(systemItem)
+      systemItem.setData({ createdOrigin: 'admin' })
       expect(systemItem.getCreatedOrigin()).toBe('system')
       expect(systemItem.isSystem()).toBe(true)
 
-      await expect(systemItem.update()).rejects.toThrow(ErrorCenterError)
-      await expect(systemItem.save()).rejects.toThrow(ErrorCenterError)
-      expect(getDbSpy).not.toHaveBeenCalled()
-      expect(updateSpy).not.toHaveBeenCalled()
+      updateSpy.mockResolvedValueOnce(makeRecord({ id: 1, createdOrigin: 'system', systemStatus: CmsSystemStatus.blocked }))
+      await systemItem.block().update()
 
-      // Non-system persisted records still update normally
-      const adminItem = new TestCreatedOriginEntity(makeRecord({ id: 2, createdOrigin: 'admin' }), dbInstance)
-      const updatedRecord = makeRecord({ id: 2, createdOrigin: 'api' })
-      updateSpy.mockResolvedValueOnce(updatedRecord)
-
-      await adminItem.setData({ createdOrigin: 'api' }).update()
       expect(updateSpy).toHaveBeenCalledTimes(1)
-      expect(adminItem.getCreatedOrigin()).toBe('api')
+      expect(systemItem.getSystemStatus()).toBe(CmsSystemStatus.blocked)
+    })
+
+    it('forbids soft deleting persisted system records', async () => {
+      const updateSpy = vi.spyOn(CmsDbQuery, 'update')
+      const systemItem = new TestCreatedOriginEntity(makeRecord({ id: 1, createdOrigin: 'system' }), dbInstance)
+
+      await expect(systemItem.softDelete().update()).rejects.toThrow(ErrorCenterError)
+      expect(updateSpy).not.toHaveBeenCalled()
     })
 
     it('forbids deleting persisted system records (isSystem() === true) while allowing non-system deletes', async () => {

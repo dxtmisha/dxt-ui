@@ -42,6 +42,8 @@ export default {
   'cms-password_reset-error_verify': 'Ungültiger oder abgelaufener Reset-Token oder Bestätigungscode',
   'cms-password_reset-error_confirm': 'Passwort konnte nicht zurückgesetzt werden. Überprüfen Sie Ihr Passwort und versuchen Sie es erneut',
 
+  'cms-navigation-open': 'Menü öffnen',
+
   'cms-theme-aria': 'Farbdesign',
   'cms-theme-auto': 'Automatisch',
   'cms-theme-light': 'Hell',

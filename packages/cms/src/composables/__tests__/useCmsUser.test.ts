@@ -23,7 +23,7 @@ vi.mock('@dxtmisha/functional', async (importOriginal) => {
   return {
     ...actual,
     executeUseLocal: (callback: () => unknown) => callback,
-    useApiRef: (path: string) => {
+    useApiAsyncRef: (path: string) => {
       const dataRef = ref<unknown>(undefined)
       const errorRef = ref<unknown>(undefined)
       const loadingRef = ref(false)
@@ -58,10 +58,10 @@ describe('useCmsUser', () => {
     vi.restoreAllMocks()
   })
 
-  it('derives user, userSession, and isUserAuthenticated directly from useApiRef(/api/cms/auth/me)', async () => {
+  it('derives user, userSession, and isUserAuthenticated directly from useApiAsyncRef(cms/auth/me)', async () => {
     const cmsUser = useCmsUser()
 
-    expect(mockUseApiRef).toHaveBeenCalledWith('/api/cms/auth/me')
+    expect(mockUseApiRef).toHaveBeenCalledWith('cms/auth/me')
     expect(cmsUser.user.value).toBeUndefined()
     expect(cmsUser.userItem.value.hasData()).toBe(false)
     expect(cmsUser.userSession.value.hasData()).toBe(false)

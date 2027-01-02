@@ -52,7 +52,7 @@ if (existing.hasId()) {
 
 #### `isSystem`
 
-Overrides `CmsDbCreatedOriginAbstract.isSystem()` to check whether this persisted created origin represents the system origin (`this.hasId() && (super.isSystem() || CmsVerification.normalizeCode(this.getCode(), false) === 'system')`). Returns `false` for unsaved drafts (`!hasId()`).
+Overrides `CmsDbCreatedOriginAbstract.isSystem()` to check whether this persisted created origin represents the system origin (`this.hasId() && (super.isSystem() || CmsVerification.normalizeCode(this.getCode(), false) === 'system')`). Returns `false` for unsaved drafts (`!hasId()`). The `code` of a persisted system origin is locked, so it keeps its deletion protection.
 
 **Parameters:** None.
 

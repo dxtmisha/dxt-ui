@@ -56,6 +56,9 @@ Design-system packages built with `dxt-ui` expose a generated Vite plugin at `<p
 | `styleCleanKeep` | `readonly (string \| RegExp)[]` | `[]` | Custom property prefixes or patterns never removed by `PluginClean` |
 | `styleCleanRemove` | `readonly (string \| RegExp)[]` | `[]` | Restrict `PluginClean` removal only to matching prefixes or patterns (empty removes all unused) |
 | `component` | `boolean` | `true` | Auto-import UI components inside `.vue` templates |
+| `bootLoader` | `boolean \| { text?: string, image?: string }` | `true` | Dev server only: startup page and loading counters instead of a white window (`vitePluginBootLoader` from `@dxtmisha/configuration`). The middle shows the package name of the design system (`text` overrides it) and under it `description`; above it the `image` of the options below or of `bootLoader`: a URL or a path to a file |
+| `description` | `string` | from `design.config.json` | Dev server only: text under the name on the loading screen |
+| `image` | `string` | from `design.config.json` | Dev server only: image on the loading screen, usually an external address |
 | `map` | `boolean` | `sourcemap \|\| isDev` | Generate source maps for plugin transforms |
 | `viteOptions` | `VitePlugin` | `undefined` | Extra Vite plugin hook overrides merged into the returned plugin object |
 

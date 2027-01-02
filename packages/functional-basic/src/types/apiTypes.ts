@@ -154,6 +154,12 @@ export type ApiFetch = {
   /** Include authentication headers/ Включить заголовки аутентификации */
   auth?: boolean
 
+  /**
+   * Server only: forward the visitor's cookies to the own API during SSR (default: true) /
+   * Только для сервера: передавать cookie посетителя в свой API при SSR (по умолчанию: true)
+   */
+  ssrCookie?: boolean
+
   /** Custom headers (null = no headers)/ Пользовательские заголовки (null = без заголовков) */
   headers?: Record<string, string> | null
 

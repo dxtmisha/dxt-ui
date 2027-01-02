@@ -95,4 +95,29 @@ describe('LibraryList', () => {
       ])
     )
   })
+
+  it('writes the design description as a safe string literal', () => {
+    vi.spyOn(PropertiesConfig, 'getDesignDescription').mockReturnValue('Team\'s "UI"')
+
+    const items = new LibraryItems()
+    const writeSpy = vi.spyOn(items, 'write').mockImplementation(() => {})
+
+    new LibraryList(items).make()
+
+    expect(writeSpy.mock.calls[0]?.[1]).toContain('export const designDescription: string = \'Team\\\'s "UI"\'')
+  })
+
+  it.each([
+    ['an external address', 'https://example.com/logo.png?size=2', '\'https://example.com/logo.png?size=2\''],
+    ['no image', '', '\'\'']
+  ])('writes the design image for %s', (_title, image, literal) => {
+    vi.spyOn(PropertiesConfig, 'getDesignImage').mockReturnValue(image)
+
+    const items = new LibraryItems()
+    const writeSpy = vi.spyOn(items, 'write').mockImplementation(() => {})
+
+    new LibraryList(items).make()
+
+    expect(writeSpy.mock.calls[0]?.[1]).toContain(`export const designImage: string = ${literal}`)
+  })
 })

@@ -94,6 +94,26 @@ export class ServerStorage {
   }
 
   /**
+   * Checks whether the storage is bound to its own context: always in the browser,
+   * and on the server only while the listener returns the context of the current request.
+   *
+   * Проверяет, привязано ли хранилище к своему контексту: в браузере всегда,
+   * а на сервере только пока обработчик возвращает контекст текущего запроса.
+   * @returns false when data would be shared between requests / false, если данные были бы общими для запросов
+   */
+  static hasContext(): boolean {
+    if (isDomRuntime()) {
+      return true
+    }
+
+    try {
+      return Boolean(this.listener?.())
+    } catch {
+      return false
+    }
+  }
+
+  /**
    * Checks if a value exists in storage.
    *
    * Проверяет наличие значения в хранилище.

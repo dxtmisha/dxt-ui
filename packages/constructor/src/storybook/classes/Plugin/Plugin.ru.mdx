@@ -18,7 +18,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 - `styleVarsReg: RegExp` — находит стилевые переменные.
 - `componentsList: PluginComponentImports` — компоненты, доступные для импорта.
 - `name?: string` — имя плагина, по умолчанию `'vite-plugin-design-ui'`.
-- `options?: PluginOptions` — `style`, `styleNamespace`, `styleMain`, `styleClean`, `styleCleanKeep`, `styleCleanRemove`, `component`, `map`.
+- `options?: PluginOptions` — `style`, `styleNamespace`, `styleMain`, `styleClean`, `styleCleanKeep`, `styleCleanRemove`, `component`, `map`, `description`, `image`, `bootLoader`. `description` и `image` выводятся на экране загрузки dev-сервера, сгенерированный плагин берёт их из `design.config.json`. `bootLoader` отключает индикатор загрузки dev-сервера значением `false` или задаёт его `text` (по умолчанию имя пакета) и `image`.
 
 ## Методы
 

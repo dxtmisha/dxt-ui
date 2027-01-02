@@ -1099,6 +1099,7 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
+    "@dxtmisha/configuration": ">=1.6.0",
     "@dxtmisha/functional": ">=2.9.0",
     "@dxtmisha/functional-basic": ">=2.7.0",
     "@dxtmisha/maps": ">=0.2.0",

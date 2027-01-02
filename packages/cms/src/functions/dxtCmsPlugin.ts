@@ -18,7 +18,7 @@ import type { CmsInitOptions } from '../types/cmsInitTypes'
  *
  * const app = createApp(App)
  * app.use(dxtCmsPlugin, {
- *   apiBasePath: '/api/cms'
+ *   apiBasePath: 'cms'
  * })
  * ```
  */

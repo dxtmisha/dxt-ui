@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import type { ConfigEnv, Rolldown, UserConfig } from 'vite'
 import { Plugin } from '../Plugin'
+import type { PluginOptions } from '../../../types/pluginTypes'
 
 type TransformFn = (code: string, id: string) => Rolldown.TransformResult
 
@@ -119,5 +120,44 @@ describe('Plugin', () => {
         expect(result.map).toBeNull()
       }
     }
+  })
+
+  it('should add the loading indicator on the dev server only and allow turning it off', () => {
+    const template = 'export default "<body><!--ssr-outlet--></body>"'
+    const apply = (command: 'serve' | 'build', bootLoader?: boolean) => {
+      const config = new Plugin('DesignA', 'pkg-a', componentsReg, styleVarsReg, componentsList, 'plugin', { bootLoader, styleMain: false }).init()
+
+      if (typeof config.apply === 'function') {
+        config.apply({}, { mode: 'development', command })
+      }
+
+      return (config.transform as TransformFn)(template, '/project/src/main.html?raw')
+    }
+
+    expect(JSON.stringify(apply('serve'))).toContain('dxt-boot-loader')
+    expect(apply('serve', false)).toBeNull()
+    expect(apply('build')).toBeNull()
+  })
+
+  it('should show the package name in the loading indicator unless own text is passed', () => {
+    const transformPage = (options: PluginOptions) => {
+      const config = new Plugin('DesignA', 'pkg-a', componentsReg, styleVarsReg, componentsList, 'plugin', options).init()
+
+      if (typeof config.apply === 'function') {
+        config.apply({}, { mode: 'development', command: 'serve' })
+      }
+
+      return (config.transformIndexHtml as (html: string) => string)('<body></body>')
+    }
+
+    expect(transformPage({})).toContain('<span>pkg-a</span>')
+    expect(transformPage({ description: 'About A' })).toContain('>About A</span>')
+    expect(transformPage({ bootLoader: { text: 'My project' } })).toContain('<span>My project</span>')
+    expect(transformPage({ image: '' })).not.toContain('<img')
+    expect(transformPage({ image: 'https://example.com/a.png' })).toContain('src="https://example.com/a.png"')
+    expect(transformPage({
+      image: 'https://example.com/a.png',
+      bootLoader: { image: 'https://example.com/b.png' }
+    })).toContain('src="https://example.com/b.png"')
   })
 })

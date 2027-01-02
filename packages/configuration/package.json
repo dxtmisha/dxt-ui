@@ -1,7 +1,7 @@
 {
   "name": "@dxtmisha/configuration",
   "private": false,
-  "version": "1.5.0",
+  "version": "1.6.0",
   "type": "module",
   "description": "Shared Vite build presets, custom Vite plugins, and TypeScript configurations for DXT UI Vue, React, and TypeScript packages",
   "keywords": [
@@ -87,6 +87,10 @@
     "./vitePurgeCss": {
       "types": "./viteconfig/vitePurgeCss.config.d.ts",
       "default": "./viteconfig/vitePurgeCss.config.js"
+    },
+    "./vitePluginBootLoader": {
+      "types": "./functions/vitePluginBootLoader.d.ts",
+      "default": "./functions/vitePluginBootLoader.js"
     },
     "./vitePluginComponents": {
       "types": "./functions/vitePluginComponents.d.ts",

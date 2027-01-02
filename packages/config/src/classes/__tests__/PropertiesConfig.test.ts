@@ -55,6 +55,18 @@ describe('PropertiesConfig', () => {
     expect(PropertiesConfig.getPackagePrefix()).toBeUndefined()
   })
 
+  describe('getDesignImage', () => {
+    it('returns the address from config or an empty string', () => {
+      const configTarget = PropertiesConfig as unknown as { config: { image?: string } }
+
+      configTarget.config = { image: 'https://example.com/logo.png' }
+      expect(PropertiesConfig.getDesignImage()).toBe('https://example.com/logo.png')
+
+      configTarget.config = {}
+      expect(PropertiesConfig.getDesignImage()).toBe('')
+    })
+  })
+
   describe('getPromptExclude', () => {
     it('returns array from config or wraps single string', () => {
       const configTarget = PropertiesConfig as any

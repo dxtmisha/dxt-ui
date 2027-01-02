@@ -1,3 +1,4 @@
+import type { VitePluginBootLoaderOptions } from '@dxtmisha/configuration/vitePluginBootLoader'
 import type { Plugin as VitePlugin, Rolldown } from 'vite'
 
 /** Library component item with name and regex / Элемент компонента библиотеки с именем и регулярным выражением */
@@ -41,6 +42,12 @@ export type PluginOptions = {
   styleCleanKeep?: readonly PluginCleanMatch[]
   /** Custom properties that may be removed: string is a prefix, RegExp is tested against the name. If not set, all unused ones are removed / Свойства, которые можно удалять: строка — префикс, RegExp — проверка имени. Если не передано, удаляются все неиспользуемые */
   styleCleanRemove?: readonly PluginCleanMatch[]
+  /** Description of the design system for the loading screen / Описание дизайн-системы для экрана загрузки */
+  description?: string
+  /** Address of the design system image for the loading screen / Адрес картинки дизайн-системы для экрана загрузки */
+  image?: string
+  /** Loading indicator of the dev server: `false` turns it off, an object sets its text and image / Индикатор загрузки dev-сервера: `false` отключает, объект задаёт текст и картинку */
+  bootLoader?: boolean | VitePluginBootLoaderOptions
   /** Whether to include components / Включать ли компоненты */
   component?: boolean
   /** Whether to generate source maps / Генерировать ли карты исходного кода */

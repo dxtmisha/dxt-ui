@@ -11,8 +11,8 @@ describe('CmsApiPath', () => {
   it('returns default base path, resolves endpoint codes, updates them, and restores via reset()', () => {
     expect(CmsApiPath.getBasePath()).toBe(DEFAULT_CMS_BASE_PATH)
     expect(CmsApiPath.getPath('auth:me')).toBe('/auth/me')
-    expect(CmsApiPath.getUrl('auth:me')).toBe('/api/cms/auth/me')
-    expect(CmsApiPath.getUrl('/custom/raw')).toBe('/api/cms/custom/raw')
+    expect(CmsApiPath.getUrl('auth:me')).toBe('cms/auth/me')
+    expect(CmsApiPath.getUrl('/custom/raw')).toBe('cms/custom/raw')
 
     expect(CmsApiPath.setBasePath('/custom/cms')).toBe(CmsApiPath)
     expect(CmsApiPath.getBasePath()).toBe('/custom/cms')
@@ -26,7 +26,7 @@ describe('CmsApiPath', () => {
 
     expect(CmsApiPath.reset()).toBe(CmsApiPath)
     expect(CmsApiPath.getBasePath()).toBe(DEFAULT_CMS_BASE_PATH)
-    expect(CmsApiPath.getUrl('auth:me')).toBe('/api/cms/auth/me')
+    expect(CmsApiPath.getUrl('auth:me')).toBe('cms/auth/me')
     expect(CmsApiPath.getPath('auth:login')).toBe('/auth/login')
   })
 
@@ -52,6 +52,6 @@ describe('CmsApiPath', () => {
     expect(CmsApiPath.getPath('__proto__')).toBe('__proto__')
     expect(CmsApiPath.getPath('constructor')).toBe('constructor')
     expect(CmsApiPath.getPath('prototype')).toBe('prototype')
-    expect(CmsApiPath.getUrl('auth:login')).toBe('/api/cms/login')
+    expect(CmsApiPath.getUrl('auth:login')).toBe('cms/login')
   })
 })

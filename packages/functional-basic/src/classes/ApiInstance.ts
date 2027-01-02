@@ -24,6 +24,7 @@ import { ApiHydration } from './ApiHydration'
 import { ApiPreparation } from './ApiPreparation'
 import { ApiResponse } from './ApiResponse'
 import { ApiStatus } from './ApiStatus'
+import { CookieStorage } from './CookieStorage'
 
 import {
   type ApiDefaultValue,
@@ -750,6 +751,8 @@ export class ApiInstance {
       }
     }
 
+    this.initSsrCookie(apiFetch, fetchInit)
+
     const timeoutId = this.initController(apiFetch, fetchInit)
 
     try {
@@ -763,6 +766,49 @@ export class ApiInstance {
       }
 
       throw error
+    }
+  }
+
+  /**
+   * Adds the visitor's cookies to a server request, as the browser would do on its own.
+   * Only requests to the own API are affected: a relative base URL without `pathFull`.
+   * Cached requests are skipped, because their responses are shared between all visitors.
+   *
+   * Добавляет cookie посетителя в серверный запрос, как это сделал бы сам браузер.
+   * Затрагиваются только запросы в свой API: относительный базовый URL без `pathFull`.
+   * Кешируемые запросы пропускаются, так как их ответы общие для всех посетителей.
+   * @param apiFetch fetch configuration / конфигурация запроса
+   * @param fetchInit options of the request / опции запроса
+   */
+  protected initSsrCookie(
+    apiFetch: ApiFetch,
+    fetchInit: RequestInit
+  ): void {
+    const {
+      ssrCookie = true,
+      api = true,
+      pathFull,
+      cache
+    } = apiFetch
+    const headers = fetchInit.headers as Record<string, string> | undefined
+
+    if (
+      !ssrCookie
+      || !api
+      || pathFull !== undefined
+      || cache
+      || !headers
+      || Object.keys(headers).some(name => name.toLowerCase() === 'cookie')
+      || isDomRuntime()
+      || !/^\//.test(this.url)
+    ) {
+      return
+    }
+
+    const cookie = CookieStorage.getRaw()
+
+    if (cookie) {
+      fetchInit.headers = { ...headers, cookie }
     }
   }
 }

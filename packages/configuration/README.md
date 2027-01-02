@@ -12,6 +12,16 @@ Configuring Vite build pipelines and TypeScript options across multiple packages
 
 `configuration` centralizes standardized build presets (Vite configs, TypeScript bases, rollup plugins, MDX support) into reusable exports, ensuring consistent build outputs and zero boilerplate across packages.
 
+## Dev server boot loader
+
+`vitePluginBootLoader` (`@dxtmisha/configuration/vitePluginBootLoader`) replaces the white window of a starting dev server: a startup page until the first response, a counter while the browser loads files, and a small counter at the top for files loaded later. It does not affect production builds or tests. The `ui…VitePlugin` of every design system includes it; pass `bootLoader: false` to turn it off.
+
+The middle of the screen shows `dxt.ui`, and in the `ui…VitePlugin` of a design system its package name. Set your own text and image (a URL or a path to a file) with options:
+
+```ts
+uiD1VitePlugin({ bootLoader: { text: 'My project', image: 'src/assets/logo.svg' } })
+```
+
 ## Presets & Configurations
 
 ### Vite Presets

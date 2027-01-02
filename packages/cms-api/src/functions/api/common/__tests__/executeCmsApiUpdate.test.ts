@@ -97,12 +97,14 @@ describe('executeCmsApiUpdate', () => {
     )
   })
 
-  it('returns invalidId, notFound, validation, and system errors via executeCmsApi', async () => {
+  it('returns invalidId, notFound, validation errors, and allows system record updates via executeCmsApi', async () => {
     const findOneSpy = vi.spyOn(CmsDbQuery, 'findOne')
       .mockResolvedValueOnce(undefined)
       .mockResolvedValueOnce(makePermission({ id: 7 }))
       .mockResolvedValueOnce(makePermission({ id: 1, createdOrigin: 'system' }))
+      .mockResolvedValueOnce(undefined)
     const updateSpy = vi.spyOn(CmsDbQuery, 'update')
+      .mockResolvedValueOnce(makePermission({ id: 1, createdOrigin: 'system' }))
 
     const invalidIdResult = await executeCmsApiUpdate(
       database => new CmsPermissionItem(undefined, database),
@@ -142,13 +144,9 @@ describe('executeCmsApiUpdate', () => {
       { id: 1, name: 'Modified' },
       dbInstance
     )
-    expect(systemResult).toEqual({
-      status: 'error',
-      code: 'update',
-      message: 'Failed to update CMS permission.'
-    })
-    expect(findOneSpy).toHaveBeenCalledTimes(3)
-    expect(updateSpy).not.toHaveBeenCalled()
+    expect(systemResult).toMatchObject({ status: 'success' })
+    expect(findOneSpy).toHaveBeenCalledTimes(4)
+    expect(updateSpy).toHaveBeenCalledTimes(1)
   })
 
   it('skips DB update on no-op payload, handles id = 0, preserves caller options, and forwards undefined databaseInstance', async () => {

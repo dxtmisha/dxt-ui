@@ -89,7 +89,7 @@ describe('executeCmsApiDelete', () => {
     })
   })
 
-  it('returns invalidId, notFound, and system update errors via executeCmsApi', async () => {
+  it('returns invalidId, notFound, and system delete errors via executeCmsApi', async () => {
     const findOneSpy = vi.spyOn(CmsDbQuery, 'findOne')
       .mockResolvedValueOnce(undefined)
       .mockResolvedValueOnce(makePermission({ id: 1, createdOrigin: 'system' }))
@@ -124,8 +124,8 @@ describe('executeCmsApiDelete', () => {
     )
     expect(systemResult).toEqual({
       status: 'error',
-      code: 'update',
-      message: 'Failed to update CMS permission.'
+      code: 'delete',
+      message: 'Failed to delete CMS permission.'
     })
     expect(findOneSpy).toHaveBeenCalledTimes(2)
     expect(updateSpy).not.toHaveBeenCalled()

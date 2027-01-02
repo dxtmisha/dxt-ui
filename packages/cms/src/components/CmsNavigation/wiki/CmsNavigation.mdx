@@ -19,6 +19,7 @@ Side navigation component for `@dxtmisha/cms` composed strictly through `Compone
 - Strips router-only fields (`path`, `name`, `component`, `redirect`, `meta`, `children`) before rendering navigation items
 - Binds item `onClick` to `Registry.execute(entry.id)` when `entry.execute` is defined
 - Adapts between a static desktop panel (full / compact rail) and a modal mobile sidebar drawer (`D1Sidebar` with `adaptive: 'staticMd'`), auto-closing on item click
+- Highlights the section of the opened route, also after a direct visit and on nested child pages of the section
 - Controlled externally through reactive refs in `useCmsNavigation()` without component props, emits, or slots
 
 **Typical Use Cases:**

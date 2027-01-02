@@ -1,5 +1,5 @@
-/** Default CMS API base path prefix / Базовый префикс пути CMS API по умолчанию */
-export const DEFAULT_CMS_BASE_PATH = '/api/cms'
+/** Default CMS API base path, relative to the `Api` base URL (`/api/`) / Базовый путь CMS API по умолчанию, относительно базового URL `Api` (`/api/`) */
+export const DEFAULT_CMS_BASE_PATH = 'cms'
 
 /**
  * Map of CMS API endpoint codes to relative or absolute URLs /

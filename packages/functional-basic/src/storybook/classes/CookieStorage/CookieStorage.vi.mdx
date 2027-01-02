@@ -20,6 +20,16 @@ Bao gồm tích hợp chặt chẽ với `CookieBlock` để kiểm soát truy c
 
 ### Hành động
 
+Trên máy chủ, khi không có ngữ cảnh yêu cầu, cookie không được ghi nhớ: mỗi lần đọc sẽ phân tích giá trị hiện tại của `getListenerRaw`, nên người truy cập này không thể nhận cookie của người khác.
+
+#### `getRaw`
+
+Trả về chuỗi cookie thô từ `getListenerRaw`, hoặc chuỗi rỗng nếu không có listener. Dùng để chuyển tiếp cookie của yêu cầu tới API của bạn khi SSR.
+
+```typescript
+const cookie = CookieStorage.getRaw()
+```
+
 #### `get`
 
 Lấy giá trị cookie theo tên với chuyển đổi kiểu tự động. Nếu giá trị không tồn tại và có chỉ định giá trị mặc định, nó sẽ được thiết lập và lưu trữ.

@@ -42,6 +42,8 @@ export default {
   'cms-password_reset-error_verify': 'Invalid or expired reset token or verification code',
   'cms-password_reset-error_confirm': 'Failed to reset password. Check your password and try again',
 
+  'cms-navigation-open': 'Open menu',
+
   'cms-theme-aria': 'Theme',
   'cms-theme-auto': 'Auto',
   'cms-theme-light': 'Light',

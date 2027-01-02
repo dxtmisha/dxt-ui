@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `executeCmsApiUpdate`
 
-Выполняет типовой API-сценарий обновления записи сущности CMS внутри обёртки `executeCmsApi()`. Создаёт экземпляр элемента через `callback(databaseInstance)`, загружает запись по `options.id` методом `item.load()`, применяет частичные изменения через `.setData(options).update()` и возвращает обновлённый снимок `toJSON()`. Некорректные ID (`invalidId`), отсутствие записи (`notFound`), защита системных записей (`isSystem()`) и ошибки валидации колонок автоматически преобразуются в `CmsApiErrorResponse`.
+Выполняет типовой API-сценарий обновления записи сущности CMS внутри обёртки `executeCmsApi()`. Создаёт экземпляр элемента через `callback(databaseInstance)`, загружает запись по `options.id` методом `item.load()`, применяет частичные изменения через `.setData(options).update()` и возвращает обновлённый снимок `toJSON()`. Некорректные ID (`invalidId`), отсутствие записи (`notFound`) и ошибки валидации колонок автоматически преобразуются в `CmsApiErrorResponse`.
 
 **Параметры:**
 - `callback: (databaseInstance?: CmsDbInstance) => TItem` — фабрика, возвращающая новый экземпляр сущности.

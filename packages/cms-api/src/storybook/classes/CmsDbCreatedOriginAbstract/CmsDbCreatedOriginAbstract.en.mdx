@@ -8,7 +8,7 @@ The `CmsDbCreatedOriginAbstract` class is an **Abstract Base Class** extending `
 
 ## Key Features
 
-- **Type-Narrowed Origin Getter & System Guard** — exposes `getCreatedOrigin()`, automatically narrowing its return type inside `if (item.hasId())` checks to `string | null` for entities with a `createdOrigin` column (and `undefined` for tables without it), `isSystem()` to check whether a persisted entity (`hasId()`) has normalized origin code `'system'`, and mutation/deletion protection preventing updates or deletions on system records (`isSystem()`).
+- **Type-Narrowed Origin Getter & System Guard** — exposes `getCreatedOrigin()`, automatically narrowing its return type inside `if (item.hasId())` checks to `string | null` for entities with a `createdOrigin` column (and `undefined` for tables without it), `isSystem()` to check whether a persisted entity (`hasId()`) has normalized origin code `'system'`, and deletion protection for system records (`isSystem()`), which can be edited but not deleted.
 - **Instance-Scoped Related Origin Cache** — lazily imports and caches the loaded `CmsCreatedOriginItem` per instance (avoiding circular ESM initialization) and automatically invalidates or guards it against stale in-flight responses when `createdOrigin` changes, becomes empty/invalid, is missing in the database, or `reset()` is called.
 - **Separate Item & Record Accessors** — provides `getCreatedOriginItem()` to work with the full `CmsCreatedOriginItem` class instance and `getCreatedOriginData()` to retrieve a cloned `CmsCreatedOrigin` record snapshot.
 - **Enriched Async JSON Serialization** — overrides `toJSON()` to resolve `getCreatedOriginData()` and attach `createdOriginData` to the serialized record snapshot when available.
@@ -76,22 +76,9 @@ if (originItem?.hasId()) {
 }
 ```
 
-#### `setData`
-
-Delegates to `super.setData(data)` unless the entity is a persisted system record (`isSystem()`), in which case mutations are ignored to preserve system-record integrity.
-
-**Parameters:**
-- `data?: Partial<TData>` — Optional partial or full record data.
-
-**Returns:** `this` — Current item instance.
-
-```typescript
-item.setData({ createdOrigin: 'admin' })
-```
-
 #### `update`
 
-Persists unsaved changes via `super.update()`, throwing `this.errorGroup:update` immediately before touching the database if the entity is a persisted system record (`isSystem()`).
+Persists unsaved changes via `super.update()`. Persisted system records (`isSystem()`) can be edited, except for `createdOrigin`, which is locked. Moving a system record to `systemStatus: 'deleted'` throws `this.errorGroup:delete` before touching the database.
 
 **Parameters:** None.
 
@@ -196,4 +183,4 @@ const values = item.buildCreateValues({
 - `CmsDbItemAbstract<TTable, TData, TFilled>` — Local snapshot, dirty tracking, lazy `CmsDbRelation`, and CRUD methods.
 - `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Automatic `createdAt` and `updatedAt` management.
 - `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — `systemStatus` getter, synchronous setters (`activate`, `block`, `softDelete`), and enum validation.
-- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — `isSystem()` guard, system-record `setData()`/`update()`/`delete()` protection, `createdOrigin` getter, cached `CmsCreatedOriginItem` / `CmsCreatedOrigin` lookup, enriched async `toJSON()`, and payload normalization.
+- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — `isSystem()` guard, system-record deletion protection in `update()`/`delete()`, `createdOrigin` getter, cached `CmsCreatedOriginItem` / `CmsCreatedOrigin` lookup, enriched async `toJSON()`, and payload normalization.

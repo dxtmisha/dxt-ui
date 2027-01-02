@@ -101,6 +101,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `headers?: Record<string, string> | null` — дополнительные заголовки запроса. `null` — отключить все заголовки.
 - `type?: string` — значение `Content-Type`. По умолчанию: `'application/json;charset=UTF-8'`.
 - `auth?: boolean` — добавить заголовки аутентификации.
+- `ssrCookie?: boolean` — только для сервера: передаёт cookie посетителя в свой API при SSR. По умолчанию: `true`. Не применяется при `api: false`, `pathFull`, `cache`, `headers: null`, абсолютном базовом URL или своём заголовке `cookie`.
 - `toData?: boolean` — если `true`, автоматически разворачивает `data` из обертки `{ data: ... }`. По умолчанию: `true`.
 - `global?: boolean` — использовать глобальный кэш ответов.
 - `devMode?: boolean` — включить логирование разработки.

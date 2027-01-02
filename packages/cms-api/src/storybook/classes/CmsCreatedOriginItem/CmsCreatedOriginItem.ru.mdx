@@ -52,7 +52,7 @@ if (existing.hasId()) {
 
 #### `isSystem`
 
-Переопределяет `CmsDbCreatedOriginAbstract.isSystem()`, проверяя, является ли данный сохранённый источник создания системным (`this.hasId() && (super.isSystem() || CmsVerification.normalizeCode(this.getCode(), false) === 'system')`). Для несохранённых черновиков (`!hasId()`) возвращает `false`.
+Переопределяет `CmsDbCreatedOriginAbstract.isSystem()`, проверяя, является ли данный сохранённый источник создания системным (`this.hasId() && (super.isSystem() || CmsVerification.normalizeCode(this.getCode(), false) === 'system')`). Для несохранённых черновиков (`!hasId()`) возвращает `false`. Поле `code` сохранённого системного источника заблокировано для изменения, чтобы он не лишился защиты от удаления.
 
 **Параметры:** нет.
 

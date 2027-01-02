@@ -42,6 +42,8 @@ export default {
   'cms-password_reset-error_verify': '重置令牌或验证码无效或已过期',
   'cms-password_reset-error_confirm': '重置密码失败，请检查密码后重试',
 
+  'cms-navigation-open': '打开菜单',
+
   'cms-theme-aria': '颜色主题',
   'cms-theme-auto': '自动',
   'cms-theme-light': '浅色',

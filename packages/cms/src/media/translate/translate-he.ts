@@ -42,6 +42,8 @@ export default {
   'cms-password_reset-error_verify': 'אסימון האיפוס או קוד האימות אינם תקינים או שפג תוקפם',
   'cms-password_reset-error_confirm': 'איפוס הסיסמה נכשל. בדוק את הסיסמה ונסה שוב',
 
+  'cms-navigation-open': 'פתיחת התפריט',
+
   'cms-theme-aria': 'ערכת נושא',
   'cms-theme-auto': 'אוטומטי',
   'cms-theme-light': 'בהיר',

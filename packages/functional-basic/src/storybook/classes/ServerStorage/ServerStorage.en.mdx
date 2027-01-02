@@ -63,6 +63,7 @@ ServerStorage.set('theme', 'dark', true)
 ### Utility & Lifecycle
 
 - `has(key: string): boolean` — Checks for the existence of a key in the current context.
+- `hasContext(): boolean` — `true` in the browser, and on the server only while the listener returns a request context.
 - `setErrorStatus(hide: boolean): void` — Sets whether to hide context missing errors in `ErrorCenter`.
 - `remove(key: string): void` — Removes a value by key from the storage.
 - `reset(): void` — Resets the storage, clearing all stored data and the listener. Useful for performing cleanup.

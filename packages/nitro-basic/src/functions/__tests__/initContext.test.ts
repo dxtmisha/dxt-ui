@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { appContext } from '../initContext'
 
 describe('initContext (appContext)', () => {
@@ -73,8 +73,7 @@ describe('initContext (appContext)', () => {
         appContext.call(payload, () => {
           expect(appContext.tryUse()).toBe(payload)
           throw new Error('Sync failure')
-        })
-      ).toThrow('Sync failure')
+        })).toThrow('Sync failure')
 
       expect(appContext.tryUse()).toBeNull()
     })
@@ -154,6 +153,17 @@ describe('initContext (appContext)', () => {
       expect(res2).toEqual({ cookie: 'user=2', code: 2001, header: '2' })
       expect(res3).toEqual({ cookie: 'user=3', code: 3001, header: '3' })
       expect(appContext.tryUse()).toBeNull()
+    })
+  })
+
+  describe('Module re-evaluation', () => {
+    it('should keep one request context when the module is evaluated again', async () => {
+      vi.resetModules()
+      const evaluatedAgain = (await import('../initContext')).appContext
+
+      await appContext.callAsync({ storage: 'request' }, async () => {
+        expect(evaluatedAgain.tryUse()).toEqual({ storage: 'request' })
+      })
     })
   })
 })

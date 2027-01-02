@@ -42,6 +42,8 @@ export default {
   'cms-password_reset-error_verify': 'Jeton de réinitialisation ou code de vérification invalide ou expiré',
   'cms-password_reset-error_confirm': 'Échec de la réinitialisation du mot de passe. Vérifiez votre mot de passe et réessayez',
 
+  'cms-navigation-open': 'Ouvrir le menu',
+
   'cms-theme-aria': 'Thème de couleur',
   'cms-theme-auto': 'Auto',
   'cms-theme-light': 'Clair',

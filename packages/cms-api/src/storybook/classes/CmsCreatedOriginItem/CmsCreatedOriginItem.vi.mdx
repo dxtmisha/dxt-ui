@@ -52,7 +52,7 @@ if (existing.hasId()) {
 
 #### `isSystem`
 
-Ghi đè `CmsDbCreatedOriginAbstract.isSystem()` để kiểm tra xem nguồn tạo đã lưu này có phải là nguồn hệ thống hay không (`this.hasId() && (super.isSystem() || CmsVerification.normalizeCode(this.getCode(), false) === 'system')`). Trả về `false` đối với bản nháp chưa lưu (`!hasId()`).
+Ghi đè `CmsDbCreatedOriginAbstract.isSystem()` để kiểm tra xem nguồn tạo đã lưu này có phải là nguồn hệ thống hay không (`this.hasId() && (super.isSystem() || CmsVerification.normalizeCode(this.getCode(), false) === 'system')`). Trả về `false` đối với bản nháp chưa lưu (`!hasId()`). Trường `code` của nguồn hệ thống đã lưu bị khóa để giữ nguyên cơ chế chặn xóa.
 
 **Tham số:** Không có.
 

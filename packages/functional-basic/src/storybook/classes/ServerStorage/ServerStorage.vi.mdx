@@ -63,6 +63,7 @@ ServerStorage.set('theme', 'dark', true)
 ### Tiện ích và vòng đời
 
 - `has(key: string): boolean` — Kiểm tra sự tồn tại của một khóa trong ngữ cảnh hiện tại.
+- `hasContext(): boolean` — `true` trên trình duyệt, còn trên máy chủ chỉ khi listener trả về ngữ cảnh của yêu cầu.
 - `setErrorStatus(hide: boolean): void` — Thiết lập việc ẩn lỗi thiếu ngữ cảnh trong `ErrorCenter`.
 - `remove(key: string): void` — Xóa một giá trị theo khóa khỏi kho lưu trữ.
 - `reset(): void` — Đặt lại kho lưu trữ, xóa tất cả dữ liệu đã lưu và bộ lắng nghe. Hữu ích cho việc dọn dẹp.

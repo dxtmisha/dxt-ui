@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { createApp, defineComponent, h, nextTick } from 'vue'
+import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ComponentStorage } from '@dxtmisha/functional'
 import { Registry } from '@dxtmisha/functional-basic'
@@ -42,7 +43,7 @@ function registerNavigationStubs(): void {
       name: 'navigation-panel',
       component: defineComponent({
         props: ['listTop', 'listBottom', 'selected', 'compact', 'adaptive', 'tag'],
-        emits: ['click', 'update:compact'],
+        emits: ['click', 'clickTo', 'update:compact'],
         setup(panelProps, { emit, slots }) {
           const renderItems = (items: CmsNavigationItemRecord[] | undefined, section: string) => {
             return (items ?? []).map(item => h('button', {
@@ -77,7 +78,12 @@ function registerNavigationStubs(): void {
               type: 'button',
               class: 'test-emit-compact',
               onClick: () => emit('update:compact', !panelProps.compact)
-            }, 'toggle-compact')
+            }, 'toggle-compact'),
+            h('button', {
+              type: 'button',
+              class: 'test-emit-click-to',
+              onClick: () => emit('clickTo', { type: 'click', value: 'users', detail: undefined })
+            }, 'route-item')
           ])
         }
       })
@@ -85,13 +91,17 @@ function registerNavigationStubs(): void {
   ])
 }
 
-function mountNavigation() {
+function mountNavigation(router?: Router) {
   const host = document.createElement('div')
   document.body.appendChild(host)
 
   const app = createApp({
     render: () => h(CmsNavigation)
   })
+
+  if (router) {
+    app.use(router)
+  }
 
   app.mount(host)
   cleanups.push(() => {
@@ -237,6 +247,49 @@ describe('CmsNavigation', () => {
 
     expect(executeSpy).toHaveBeenCalledTimes(1)
     expect(useCmsNavigation().navigationOpen.value).toBe(false)
+  })
+
+  it('closes mobile drawer when a route item reports clickTo instead of click', async () => {
+    const { host } = mountNavigation()
+    const navigation = useCmsNavigation()
+
+    navigation.navigationOpen.value = true
+    await nextTick()
+
+    host.querySelector<HTMLButtonElement>('.test-emit-click-to')!.click()
+    await nextTick()
+
+    expect(navigation.navigationOpen.value).toBe(false)
+  })
+
+  it.each([
+    ['the section page', '/users'],
+    ['a nested page of the section', '/users/5']
+  ])('highlights the section after a direct visit of %s', async (_title, path) => {
+    const page = defineComponent({ render: () => null })
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        {
+          path: '/users',
+          name: 'users',
+          component: page,
+          children: [{ path: ':id', name: 'user-card', component: page }]
+        }
+      ]
+    })
+
+    Registry.add({
+      id: 'users',
+      group: CmsNavigationGroup.top,
+      data: { label: 'Users' }
+    })
+
+    await router.push(path)
+    const { host } = mountNavigation(router)
+    await nextTick()
+
+    expect(host.querySelector('.test-navigation-panel')?.getAttribute('data-selected')).toBe('users')
   })
 
   it('resolves logical icons via CmsIcon and falls back to entry id when label is omitted', () => {

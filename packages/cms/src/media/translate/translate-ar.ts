@@ -42,6 +42,8 @@ export default {
   'cms-password_reset-error_verify': 'رمز إعادة التعيين أو رمز التحقق غير صالح أو منتهي الصلاحية',
   'cms-password_reset-error_confirm': 'فشل إعادة تعيين كلمة المرور. تحقق من كلمة المرور وحاول مرة أخرى',
 
+  'cms-navigation-open': 'فتح القائمة',
+
   'cms-theme-aria': 'سمة الألوان',
   'cms-theme-auto': 'تلقائي',
   'cms-theme-light': 'فاتح',

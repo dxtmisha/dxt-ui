@@ -1,7 +1,7 @@
 import { computed, type ComputedRef, type Ref } from 'vue'
 import {
   executeUseLocal,
-  useApiRef
+  useApiAsyncRef
 } from '@dxtmisha/functional'
 
 import { CmsApiPath } from '../classes/CmsApiPath'
@@ -58,7 +58,7 @@ export interface UseCmsUserReturn {
  */
 export const useCmsUser = /* #__PURE__ */ executeUseLocal((): UseCmsUserReturn => {
   /** Reactive API request for the current session / Реактивный API-запрос текущей сессии */
-  const meRequest = useApiRef<CmsUserSession>(
+  const meRequest = useApiAsyncRef<CmsUserSession>(
     CmsApiPath.getUrl('auth:me')
   )
 

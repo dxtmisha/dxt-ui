@@ -120,8 +120,8 @@ describe('apiCmsCreatedOriginDelete', () => {
     expect(isApiSuccess<unknown>(result)).toBe(false)
     expect(result).toEqual({
       status: 'error',
-      code: 'update',
-      message: 'Failed to update CMS created origin.'
+      code: 'delete',
+      message: 'Failed to delete CMS created origin.'
     })
     expect(deleteSpy).not.toHaveBeenCalled()
     expect(updateSpy).not.toHaveBeenCalled()

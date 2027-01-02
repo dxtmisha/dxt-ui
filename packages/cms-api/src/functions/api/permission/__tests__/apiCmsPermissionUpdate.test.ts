@@ -106,12 +106,14 @@ describe('apiCmsPermissionUpdate', () => {
     )
   })
 
-  it('returns notFound, invalidId, validation, and system errors', async () => {
+  it('returns notFound, invalidId, validation errors, and allows system record updates', async () => {
     const findOneSpy = vi.spyOn(CmsDbQuery, 'findOne')
       .mockResolvedValueOnce(undefined)
       .mockResolvedValueOnce(makePermission({ id: 5 }))
       .mockResolvedValueOnce(makePermission({ id: 1, createdOrigin: 'system' }))
+      .mockResolvedValueOnce(undefined)
     const updateSpy = vi.spyOn(CmsDbQuery, 'update')
+      .mockResolvedValueOnce(makePermission({ id: 1, createdOrigin: 'system' }))
 
     const notFoundResult = await apiCmsPermissionUpdate(
       { id: 404, name: 'Missing' },
@@ -147,13 +149,9 @@ describe('apiCmsPermissionUpdate', () => {
       { id: 1, name: 'Updated System' },
       dbInstance
     )
-    expect(systemResult).toEqual({
-      status: 'error',
-      code: 'update',
-      message: 'Failed to update CMS permission.'
-    })
+    expect(systemResult).toMatchObject({ status: 'success' })
 
-    expect(findOneSpy).toHaveBeenCalledTimes(3)
-    expect(updateSpy).not.toHaveBeenCalled()
+    expect(findOneSpy).toHaveBeenCalledTimes(4)
+    expect(updateSpy).toHaveBeenCalledTimes(1)
   })
 })

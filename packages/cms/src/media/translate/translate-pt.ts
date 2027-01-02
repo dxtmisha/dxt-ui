@@ -42,6 +42,8 @@ export default {
   'cms-password_reset-error_verify': 'Token de redefinição ou código de verificação inválido ou expirado',
   'cms-password_reset-error_confirm': 'Falha ao redefinir a senha. Verifique sua senha e tente novamente',
 
+  'cms-navigation-open': 'Abrir menu',
+
   'cms-theme-aria': 'Tema de cor',
   'cms-theme-auto': 'Auto',
   'cms-theme-light': 'Claro',

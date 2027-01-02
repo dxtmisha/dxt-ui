@@ -18,7 +18,7 @@ The `Plugin` class is the **base of the Vite plugin** that automates component i
 - `styleVarsReg: RegExp` — finds style variables.
 - `componentsList: PluginComponentImports` — components that can be imported.
 - `name?: string` — plugin name, `'vite-plugin-design-ui'` by default.
-- `options?: PluginOptions` — `style`, `styleNamespace`, `styleMain`, `styleClean`, `styleCleanKeep`, `styleCleanRemove`, `component`, `map`.
+- `options?: PluginOptions` — `style`, `styleNamespace`, `styleMain`, `styleClean`, `styleCleanKeep`, `styleCleanRemove`, `component`, `map`, `description`, `image`, `bootLoader`. `description` and `image` are shown on the loading screen of the dev server, and the generated plugin takes them from `design.config.json`. `bootLoader` turns the dev server loading indicator off with `false` or sets its `text` (default: the package name) and `image`.
 
 ## Methods
 

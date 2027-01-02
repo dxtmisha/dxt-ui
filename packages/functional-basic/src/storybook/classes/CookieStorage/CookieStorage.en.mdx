@@ -20,6 +20,16 @@ Includes tight integration with `CookieBlock` for access control and supports UR
 
 ### Action
 
+On the server without a request context, cookies are not remembered: each read parses the current `getListenerRaw` value, so one visitor cannot receive the cookie of another.
+
+#### `getRaw`
+
+Returns the raw cookie string provided by `getListenerRaw`, or an empty string without a listener. Use it to forward the request cookies to your own API during SSR.
+
+```typescript
+const cookie = CookieStorage.getRaw()
+```
+
 #### `get`
 
 Retrieves a cookie value by name with automatic type conversion. If the value doesn't exist and a default is provided, it will be set and stored.

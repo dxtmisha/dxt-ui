@@ -42,6 +42,8 @@ export default {
   'cms-password_reset-error_verify': 'Geçersiz veya süresi dolmuş sıfırlama belirteci ya da doğrulama kodu',
   'cms-password_reset-error_confirm': 'Şifre sıfırlanamadı. Şifrenizi kontrol edip tekrar deneyin',
 
+  'cms-navigation-open': 'Menüyü aç',
+
   'cms-theme-aria': 'Renk teması',
   'cms-theme-auto': 'Otomatik',
   'cms-theme-light': 'Açık',

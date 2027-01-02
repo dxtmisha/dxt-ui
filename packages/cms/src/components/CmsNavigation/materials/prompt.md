@@ -11,6 +11,7 @@ Side navigation component for `@dxtmisha/cms` combining a responsive mobile side
   - Declares no public props, emits, slots, or exposed methods (`CmsNavigationProps = {}`, `CmsNavigationEmits = {}`, `CmsNavigationSlots = {}`); all state is managed externally via `useCmsNavigation()` and `useCmsSections()`.
 - **State Management (`useCmsNavigation`)**:
   - Request-isolated singleton (`executeUseLocal`) owning `navigationSelected: Ref<string | undefined>`, `navigationCompact: Ref<boolean>`, `navigationOpen: Ref<boolean>`, `resetNavigation()`, `toggleNavigationCompact(value?: unknown)`, and `toggleNavigationOpen(value?: unknown)`.
+  - The section of the opened route is highlighted, also after a direct visit; a nested page belongs to the section of its closest parent route (`route.matched`).
   - Clicking any menu item calls `toggleNavigationOpen(false)` to auto-close the mobile drawer.
   - `@update:open` and `@update:compact` bind directly to `toggleNavigationOpen` and `toggleNavigationCompact`.
 - **Registry Sections (`useCmsSections`)**:

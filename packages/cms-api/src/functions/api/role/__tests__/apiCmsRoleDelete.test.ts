@@ -121,8 +121,8 @@ describe('apiCmsRoleDelete', () => {
     expect(isApiSuccess<unknown>(result)).toBe(false)
     expect(result).toEqual({
       status: 'error',
-      code: 'update',
-      message: 'Failed to update CMS role.'
+      code: 'delete',
+      message: 'Failed to delete CMS role.'
     })
     expect(deleteSpy).not.toHaveBeenCalled()
     expect(updateSpy).not.toHaveBeenCalled()

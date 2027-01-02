@@ -42,6 +42,8 @@ export default {
   'cms-password_reset-error_verify': 'Token de restablecimiento o código de verificación no válido o caducado',
   'cms-password_reset-error_confirm': 'No se pudo restablecer la contraseña. Verifica tu contraseña e inténtalo de nuevo',
 
+  'cms-navigation-open': 'Abrir menú',
+
   'cms-theme-aria': 'Tema de color',
   'cms-theme-auto': 'Auto',
   'cms-theme-light': 'Claro',

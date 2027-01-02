@@ -3,15 +3,15 @@
  *
  * Тип ИИ-провайдера для генерации кода и контента.
  */
-export type AiType
-  = | 'antigravity-cli'
-    | 'claude'
-    | 'claude-agent'
-    | 'claude-cli'
-    | 'gemini'
-    | 'gemini-cli'
-    | 'openai'
-    | 'zai'
+export type AiType =
+  | 'antigravity-cli'
+  | 'claude'
+  | 'claude-agent'
+  | 'claude-cli'
+  | 'gemini'
+  | 'gemini-cli'
+  | 'openai'
+  | 'zai'
 
 /**
  * Configuration structure for the design system UI project (`d-ui.json`).
@@ -32,6 +32,18 @@ export type DesignUiConfig = {
 
   /** Alternative design system names / Альтернативные названия дизайн-системы */
   alternativeName?: string[]
+
+  /**
+   * Short description of the design system, shown on the loading screen of the dev server /
+   * Краткое описание дизайн-системы, выводится на экране загрузки dev-сервера
+   */
+  description?: string
+
+  /**
+   * Address of the design system image (usually an external one), shown on the loading screen of the dev server /
+   * Адрес картинки дизайн-системы (обычно внешний), выводится на экране загрузки dev-сервера
+   */
+  image?: string
 
   /** Package prefix for generating package names / Префикс пакета для генерации названий пакетов */
   packagePrefix?: string
