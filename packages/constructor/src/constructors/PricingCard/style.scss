@@ -81,7 +81,7 @@
     }
 
     > .#{ui.n('?pricingCard__actions')} {
-      width: auto;
+      align-self: stretch;
     }
   }
 }
